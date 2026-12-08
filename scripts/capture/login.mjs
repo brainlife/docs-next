@@ -11,7 +11,9 @@ const email = process.argv[2];
 const callback = encodeURIComponent('https://connects.brainlife.io/dashboard');
 await page.goto(`https://brainlife.io/auth/#!/signin?app=connects&callback=${callback}`);
 if (email) {
-    await page.getByPlaceholder('Username or Email').fill(email).catch(() => {});
+    const emailBox = page.getByPlaceholder('Username or Email');
+    await emailBox.waitFor({ timeout: 30000 }).catch(() => {}); // the sign-in page builds its form after loading
+    await emailBox.fill(email).catch(() => {});
     await page.getByPlaceholder('Password').focus().catch(() => {});
 }
 console.log(
