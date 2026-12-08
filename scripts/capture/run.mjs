@@ -19,7 +19,11 @@ const written = [];
 
 // A screenshot of the page (or of `clip`), with an orange ring drawn over `highlight` (a locator or selector):
 // an overlay on top of the page, so no element's own styles or clipping can hide it.
-async function shot(page, name, { highlight, clip, fullPage = false } = {}) {
+// `blur` lists locators to blur while the shot is taken (people's names that aren't the learner's own).
+async function shot(page, name, { highlight, clip, fullPage = false, blur = [] } = {}) {
+    for (const target of blur) {
+        for (const el of await target.all()) await el.evaluate((node) => (node.style.filter = 'blur(5px)'));
+    }
     if (highlight) {
         const target = typeof highlight === 'string' ? page.locator(highlight).first() : highlight.first();
         await target.scrollIntoViewIfNeeded();
@@ -39,6 +43,9 @@ async function shot(page, name, { highlight, clip, fullPage = false } = {}) {
     const png = path.join(rawDir, `${name}.png`);
     await page.screenshot({ path: png, clip, fullPage });
     await page.evaluate(() => document.getElementById('capture-ring')?.remove());
+    for (const target of blur) {
+        for (const el of await target.all()) await el.evaluate((node) => (node.style.filter = ''));
+    }
     const webp = path.join(outDir, `${name}.webp`);
     toWebp(png, webp);
     written.push(webp);
@@ -49,14 +56,16 @@ async function clip(name, record, { trimStart = 4, signedIn = true } = {}) {
     const dir = path.join(rawDir, `clip-${name}`);
     rmSync(dir, { recursive: true, force: true });
     const session = await openSession({ signedIn, recordVideoDir: dir });
+    let fromRecord = {};
     try {
-        await record(session.page, session);
+        // `record` may return { trimStart, crop }: when the part worth showing starts, and which part of the screen
+        fromRecord = (await record(session.page, session)) || {};
     } finally {
         await session.close();
     }
     const webm = readdirSync(dir).find((f) => f.endsWith('.webm'));
     const mp4 = path.join(outDir, `${name}.mp4`);
-    ffmpeg(encodeArgs(path.join(dir, webm), mp4, { trimStart }));
+    ffmpeg(encodeArgs(path.join(dir, webm), mp4, { trimStart, ...fromRecord }));
     const posterPng = path.join(dir, 'poster.png');
     ffmpeg(posterArgs(mp4, posterPng, { at: Math.max(0, clipSeconds(mp4) - 1.5) })); // the end: what the action made
     toWebp(posterPng, path.join(outDir, `${name}.webp`));

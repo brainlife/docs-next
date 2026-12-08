@@ -141,16 +141,18 @@ In this tutorial you follow one T1-weighted MRI scan through that whole path.
 
 !!! why
     A raw T1 image comes straight from the scanner. Before it can be compared with other brains or used to guide
-    other analyses, three things need fixing, and FSL Anat[^fsl] does all three:
+    other analyses, it needs preparing, and FSL Anat[^fsl] does the main steps:
 
-    - **Orientation and alignment.** Heads sit at different angles in the scanner. FSL Anat reorients the image to
-      the standard orientation and aligns it to the AC–PC line (the line between two landmarks deep in the brain,
-      the anterior and posterior commissures), so left, right, up and down mean the same thing in every subject.
+    - **Orientation and cropping.** Heads sit at different angles in the scanner, and the field of view usually
+      includes the neck. FSL Anat turns the image to the standard orientation and crops away the neck, which later
+      steps would otherwise try to align as if it were brain.
     - **Bias field.** The scanner's coils don't record every part of the head equally, so the same tissue can look
       brighter in one place than another. FSL Anat estimates this smooth shading and removes it, so intensity
       reflects tissue, not position.
-    - **Brain extraction.** It removes the skull, scalp and neck, which later steps such as tissue segmentation and
-      registration would otherwise mistake for brain.
+    - **Alignment.** It aligns the brain to the AC–PC line (the line between two landmarks deep in the brain, the
+      anterior and posterior commissures), so left, right, up and down mean the same thing in every subject. It
+      also warps a copy onto a standard template brain (MNI152), the common space where results from many people
+      are compared.
 
 1. In your project's **2. Data**, tick the box on your `anat/t1w` row and select **Stage to process (1)** above the
    table.
@@ -196,67 +198,80 @@ In this tutorial you follow one T1-weighted MRI scan through that whole path.
 
     ![A new run, waiting for a computer](/tutorials/introduction/run-requested.webp)
 
-!!! check "Why does FSL Anat remove the bias field before extracting the brain?"
-    Brain extraction decides what is brain partly from intensity. If one side of the head is artificially brighter,
-    the boundary between brain and skull is harder to find there. Correcting the shading first makes the intensity
-    of the same tissue the same everywhere.
+!!! check "Why correct the bias field before aligning the brain to the template?"
+    Alignment works by matching intensities between the scan and the template. If one side of the head is
+    artificially brighter, the same tissue looks different on each side and the match is pulled off. Correcting the
+    shading first makes the same tissue look the same everywhere.
 
 ## Step 5: Follow the run {time=about 50 min, mostly waiting}
 
 !!! why
     Apps run on shared computers, not in your browser, so you can close the page and come back. Each run moves
-    through **requested** (waiting for a computer), **running** and then **finished** or **failed**. Its log is the
-    App's own output, which is where you look first when something goes wrong.
+    through **Requested** (waiting for a computer), **Running** and then **Finished** or **Failed**. Its log is the
+    App's own output, the first place to look when something goes wrong. When it finishes, brainlife.io checks
+    each output against its datatype and only then files it in your project.
 
-1. Open **3. Processing** → **Processes** and select your process.
-2. Watch the status. FSL Anat usually takes 30–60 minutes; this is a good time to reread the background above.
-3. When it finishes, open **Run & logs** to read what the App did, and **Results** to see what it made.
+1. Open **3. Processing** → **Processes** and select *Anatomical preprocessing*. In the **Process** panel on the
+   right, FSL Anat shows its status and what it is doing (for example *fnirt nonlinear alignment*).
+2. Wait. FSL Anat takes about 45 minutes on this scan; a good moment to reread the background above.
 
-![A finished run](/tutorials/introduction/run-finished.webp)
+    ![The finished run in the Process panel](/tutorials/introduction/run-finished.webp)
 
-![The run's log](/tutorials/introduction/run-logs.webp)
+3. When it says **Finished**, select **FSL Anat (T1)** in the panel, open **Run config and logs**, and expand
+   **Logs** to see what the App did.
+
+    ![The run's details and log](/tutorials/introduction/run-logs.webp)
 
 !!! see
-    The status **finished**, and under **Results** a new `anat/t1w` dataset with the tag `acpc_aligned`.
+    **Finished**, with the time it took and the computer that ran it. A few minutes later, six new datasets appear
+    in your project's **2. Data**, all with **FSL Anat (T1)** as their source: three `anat/t1w` images (aligned,
+    bias-corrected, and warped to the template), two transforms and a folder of everything else.
 
-    ![The run's results](/tutorials/introduction/run-results.webp)
+    ![The outputs in your project, with the aligned T1's tags shown](/tutorials/introduction/data-after-run.webp)
 
 !!! failed
-    - **Still requested after a long time.** The shared computers may be busy; the run starts when one is free.
-    - **Failed.** Open **Run & logs** and read the last lines: they usually name the problem. Then select **Retry**.
-      If it fails again, ask on the [brainlife.io Slack](https://brainlife.slack.com) with the run's link.
+    - **Requested for a long time.** The shared computers may be busy; the run starts when one is free.
+    - **Failed.** In **Run config and logs**, read the last lines of **Logs**: they usually name the problem. Then
+      use the retry button (the circular arrows) next to the status. If it fails again, ask on the
+      [brainlife.io Slack](https://brainlife.slack.com) with the run's link.
+    - **Finished, but no new datasets.** You probably left **Archive Output** off in step 4. Add the App again with
+      it ticked.
 
 ## Step 6: Look at the result {time=10 min}
 
 !!! why
-    An App finishing is not the same as an App working. Looking at the output is how you catch a bad alignment or
-    a brain extraction that cut into the brain, before those errors spread into every later analysis.
+    An App finishing is not the same as an App working. Looking at the output is how you catch a failed
+    alignment or shading left in the image, before those errors spread into every later analysis.
 
-1. In **Results** (or on **2. Data**), select **Visualize** next to the new dataset and pick a volume viewer.
+1. On **2. Data**, find the new `anat/t1w` dataset tagged `acpc_aligned`: three new rows are `anat/t1w`, so hover
+   over each row's **+2** to see its tags. Select that row's **Visualize** (eye) icon.
+2. Choose **Volume Viewer**. It opens in a panel and shows the image in three planes: sagittal, coronal and axial.
 
-    ![Choosing a viewer](/tutorials/introduction/visualize-menu.webp)
+    ![Choosing the Volume Viewer](/tutorials/introduction/visualize-menu.webp)
 
-2. Scroll through the slices.
+3. Move through the slices: click in any plane, or type slice numbers in the **I**, **J** and **K** boxes under
+   the images.
 
-!!! video "Scrolling through the preprocessed T1"
+!!! video "Moving through axial slices of the aligned T1"
     src: /tutorials/introduction/viewer-clip.mp4
     poster: /tutorials/introduction/viewer-clip.webp
 
 !!! see
+    Compare the aligned image with the scan you started from (coronal and axial planes):
+
+    ![Before: the original T1](/tutorials/introduction/viewer-before.webp)
+
+    ![After: the T1 aligned and bias-corrected by FSL Anat](/tutorials/introduction/viewer.webp)
+
     A good result:
 
-    - the brain sits upright and centred, with the midline straight up and down;
-    - the brightness of white matter is even from front to back and side to side;
-    - the skull and scalp are gone, and no brain is missing at the edges.
+    - the brain sits upright and centred, with the midline straight up and down in the coronal view;
+    - white matter is equally bright from front to back and side to side;
+    - the neck is cropped away below the brain.
 
-    ![Axial slice of the preprocessed T1](/tutorials/introduction/viewer-axial.webp)
+    A bad one has a tilted midline (alignment failed) or one side brighter than the other (bias field left in).
 
-    ![The three views of the preprocessed T1](/tutorials/introduction/viewer-three-planes.webp)
-
-    A bad one has a tilted midline (alignment failed), one side brighter than the other (bias field left in) or
-    pieces of skull left, or of brain cut away (brain extraction failed).
-
-!!! check "The brain looks fine but is tilted 15° in the sagittal view. Which of the three steps went wrong, and why does it matter later?"
+!!! check "The brain looks fine but is tilted 15° in the coronal view. Which step went wrong, and why does it matter later?"
     The alignment. Later steps assume every subject's brain is in the same standard orientation: a tilted brain
     lands in the wrong place when compared with an atlas or with other subjects.
 
@@ -267,20 +282,23 @@ In this tutorial you follow one T1-weighted MRI scan through that whole path.
     notes: it records the input dataset, the App, its version and every setting. This is the record that makes a
     brainlife.io result reproducible.
 
-1. On **2. Data**, open the new dataset.
-2. Open its **Provenance**.
+1. On **2. Data**, select the aligned T1's row (the one tagged `acpc_aligned`) to open it.
 
-![The dataset's provenance](/tutorials/introduction/dataset-provenance.webp)
+    ![The aligned T1's details](/tutorials/introduction/dataset-details.webp)
+
+2. Open the **Provenance (history)** tab.
+
+    ![The aligned T1's provenance](/tutorials/introduction/dataset-provenance.webp)
 
 !!! see
-    A chain from the copied T1 scan, through FSL Anat (T1) with its version and settings, to the dataset you just
-    opened. Its **datatype tags** (such as `acpc_aligned`) tell later Apps what has already been done to it.
-
-    ![The dataset's tags](/tutorials/introduction/dataset-tags.webp)
+    A chain from left to right: the person who first uploaded the scan, the original dataset, your copy of it, the
+    FSL Anat run (**app-fsl-anat**) and the dataset you opened. **Details** shows what produced it (FSL Anat (T1)),
+    where it ran and who stored it; its tags `preprocessed` and `acpc_aligned` tell later Apps what has already
+    been done to it.
 
 !!! check "A colleague runs FSL Anat on the same scan next year and gets a slightly different image. What would you compare first?"
-    The two provenance records: the App version and the settings. If those match, the difference comes from
-    somewhere the record can point to, such as a different input dataset.
+    The two provenance records: the App version and the settings (in the run's **Configs**). If those match, the
+    difference comes from somewhere the record can point to, such as a different input dataset.
 
 ## What you did, and where to go next
 

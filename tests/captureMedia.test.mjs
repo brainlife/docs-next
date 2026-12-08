@@ -16,10 +16,12 @@ test('trimEnd sets the clip length', () => {
     assert.deepEqual(a.slice(a.indexOf('-t'), a.indexOf('-t') + 2), ['-t', '10']);
 });
 
-test('poster is one webp frame', () => {
-    const a = posterArgs('out.mp4', 'out.webp');
+test('poster is one frame, taken after the page has drawn', () => {
+    const a = posterArgs('out.mp4', 'poster.png');
     assert.ok(a.includes('-frames:v'));
-    assert.equal(a.at(-1), 'out.webp');
+    assert.deepEqual(a.slice(a.indexOf('-ss'), a.indexOf('-ss') + 2), ['-ss', '2']);
+    assert.equal(a.at(-1), 'poster.png');
+    assert.deepEqual(posterArgs('a.mp4', 'b.png', { at: 5 }).slice(1, 3), ['-ss', '5']);
 });
 
 test('budgets: 400 KB per screenshot, 5 MB per clip', () => {
@@ -34,4 +36,9 @@ test('screenshots become WebP through Pillow, not ffmpeg', () => {
     assert.equal(cmd, 'python3');
     assert.match(args.join(' '), /PIL/);
     assert.deepEqual(args.slice(-2), ['in.png', 'out.webp']);
+});
+
+test('a clip can be cropped to part of the screen before scaling', () => {
+    const a = encodeArgs('in.webm', 'out.mp4', { crop: { x: 668, y: 132, width: 726, height: 363 } });
+    assert.equal(a[a.indexOf('-vf') + 1], 'crop=726:363:668:132,scale=1280:-2');
 });

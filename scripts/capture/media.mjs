@@ -4,14 +4,16 @@ import { execFileSync } from 'node:child_process';
 export const BUDGET = { webp: 400 * 1024, mp4: 5 * 1024 * 1024 };
 
 // ffmpeg arguments for a silent, web-ready H.264 clip, 1280 px wide.
-export function encodeArgs(input, output, { trimStart = 0, trimEnd } = {}) {
+// `crop` ({ x, y, width, height } in recorded pixels) keeps only that part of the screen.
+export function encodeArgs(input, output, { trimStart = 0, trimEnd, crop } = {}) {
+    const cropFilter = crop ? `crop=${Math.round(crop.width)}:${Math.round(crop.height)}:${Math.round(crop.x)}:${Math.round(crop.y)},` : '';
     return [
         '-y',
         '-ss', String(trimStart),
         '-i', input,
         ...(trimEnd !== undefined ? ['-t', String(trimEnd - trimStart)] : []),
         '-an',
-        '-vf', 'scale=1280:-2',
+        '-vf', `${cropFilter}scale=1280:-2`,
         '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-pix_fmt', 'yuv420p',
         '-movflags', '+faststart',
         output,
