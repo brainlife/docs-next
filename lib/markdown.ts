@@ -2,6 +2,7 @@ import { marked } from 'marked';
 import path from 'path';
 import type { TocHeading } from '../components/TableOfContents';
 import { getAssetPath } from './basePath.ts';
+import { TUTORIAL_BLOCKS } from './tutorialBlocks.ts';
 
 export interface ProcessedMarkdown {
     html: string;
@@ -74,6 +75,12 @@ function parseAdmonitions(text: string): string {
                         break;
                     }
                 }
+            }
+
+            const tutorialBlock = TUTORIAL_BLOCKS[type];
+            if (tutorialBlock) {
+                output.push(tutorialBlock(rawTitle, contentLines.join('\n').trim()));
+                continue;
             }
 
             let borderClass = 'border-l-4 border-bl-accent bg-bl-band/70 text-bl-ink';
