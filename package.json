@@ -10,7 +10,8 @@
     "lint": "eslint",
     "test": "node --test tests/*.test.mjs",
     "capture": "node scripts/capture/run.mjs",
-    "capture:login": "node scripts/capture/login.mjs"
+    "capture:login": "node scripts/capture/login.mjs",
+    "capture:chrome-token": "node scripts/capture/chromeToken.mjs"
   },
   "dependencies": {
     "@chakra-ui/icons": "^2.2.4",
