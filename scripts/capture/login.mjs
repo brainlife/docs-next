@@ -1,5 +1,5 @@
 // Signs in to the tutorial account once: opens a Chrome window on brainlife; sign in there and the token is saved
-// to ~/.config/brainlife/tutorial-jwt (only you can read it). npm run capture:login
+// to ~/.config/brainlife/tutorial-jwt (only you can read it). npm run capture:login [-- <email to fill in>]
 // Use the account's email and password: Google sign-in refuses to run in a window controlled by a script.
 import { chromium } from 'playwright';
 import { saveToken, tokenFile } from './token.mjs';
@@ -7,7 +7,13 @@ import { saveToken, tokenFile } from './token.mjs';
 const browser = await chromium.launch({ headless: false, channel: 'chrome' }); // a visible window in the installed Google Chrome
 const context = await browser.newContext();
 const page = await context.newPage();
-await page.goto('https://connects.brainlife.io/');
+const email = process.argv[2];
+const callback = encodeURIComponent('https://connects.brainlife.io/dashboard');
+await page.goto(`https://brainlife.io/auth/#!/signin?app=connects&callback=${callback}`);
+if (email) {
+    await page.getByPlaceholder('Username or Email').fill(email).catch(() => {});
+    await page.getByPlaceholder('Password').focus().catch(() => {});
+}
 console.log(
     'In the Chrome window: select Login and sign in to the TUTORIAL account with its email and password\n' +
         '(not Google: it refuses windows run by a script). Waiting up to 10 minutes...'
