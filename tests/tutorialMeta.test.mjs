@@ -36,3 +36,11 @@ test('step heading carries number and time', () => {
 test('ordinary headings are unchanged', () => {
     assert.doesNotMatch(processMarkdown('## Background\n').html, /data-step/);
 });
+
+test('step headings can wrap their Done control onto a new line on phones', () => {
+    assert.match(processMarkdown('## Step 1: Sign in {time=5 min}\n').html, /<h2[^>]*data-step="1"[^>]*class="[^"]*flex-wrap/);
+});
+
+test('a step time is escaped in its attribute', () => {
+    assert.match(processMarkdown('## Step 1: X {time=5 "min}\n').html, /data-time="5 &quot;min"/);
+});

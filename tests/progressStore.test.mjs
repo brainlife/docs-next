@@ -20,3 +20,8 @@ test('null storage and junk values', () => {
     assert.deepEqual(progressStore({ getItem: () => '{bad', setItem() {} }, 'k').load(), []);
     assert.deepEqual(progressStore({ getItem: () => '{"a":1}', setItem() {} }, 'k').load(), []);
 });
+
+test('ticks for steps no longer on the page are not counted', () => {
+    const s = { getItem: () => '["1","2","9"]', setItem() {} };
+    assert.deepEqual(progressStore(s, 'k').load(['1', '2', '3']), ['1', '2']);
+});

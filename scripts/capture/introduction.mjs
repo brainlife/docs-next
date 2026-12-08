@@ -47,6 +47,7 @@ async function launch({ openSession, shot, clip }) {
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Title *').fill(PROJECT_TITLE);
     await dialog.getByPlaceholder('Describe the research question and planned analyses').fill(PROJECT_DESCRIPTION);
+    await settle(page, 1200); // the dialog fades in
     await shot(page, 'create-project', { highlight: dialog.getByRole('button', { name: 'Create project' }) });
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await s.close();
@@ -125,6 +126,7 @@ async function launch({ openSession, shot, clip }) {
     const stage = s3.page.getByRole('dialog');
     await stage.getByText('Create a new process').click();
     await stage.getByPlaceholder('Process name').fill(PROCESS_NAME);
+    await settle(s3.page, 1200); // the dialog fades in
     await shot(s3.page, 'stage-to-process', { highlight: stage.getByRole('button', { name: 'Add and open editor' }) });
     await stage.getByRole('button', { name: 'Cancel' }).click();
     await s3.close();

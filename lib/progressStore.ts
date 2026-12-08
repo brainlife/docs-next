@@ -5,10 +5,12 @@ type StepStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 export function progressStore(storage: StepStorage | null, key: string) {
     return {
-        load(): string[] {
+        // `steps`: the step numbers on the page now; ticks for steps since removed or renumbered are dropped
+        load(steps?: string[]): string[] {
             try {
                 const parsed = JSON.parse(storage?.getItem(key) || '[]');
-                return Array.isArray(parsed) ? parsed.map(String) : [];
+                const ticked = Array.isArray(parsed) ? parsed.map(String) : [];
+                return steps ? ticked.filter((step) => steps.includes(step)) : ticked;
             } catch {
                 return [];
             }

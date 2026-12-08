@@ -1,7 +1,7 @@
 ---
 title: Introduction to brainlife.io
 summary: Make your first project, bring in open MRI data, run an analysis App on it and check the result in your browser. No software to install and no data of your own needed.
-time: about 90 minutes (about 30 of them waiting for the App to finish)
+time: about 90 minutes (about 45 of them waiting for the App to finish)
 level: Beginner
 captured: 2026-12-08
 before:
@@ -53,7 +53,8 @@ In this tutorial you follow one T1-weighted MRI scan through that whole path.
 ![The sign-in page](/tutorials/introduction/signin.webp)
 
 !!! see
-    After signing in you land on your **Dashboard**. On a new account it is mostly empty: no projects, no runs yet.
+    After signing in you land on your **Dashboard**: your projects, data, runs and compute at a glance. On a new
+    account every count is zero; the one below already shows the project made in the next step.
 
     ![The dashboard of a new account](/tutorials/introduction/dashboard.webp)
 
@@ -109,8 +110,7 @@ In this tutorial you follow one T1-weighted MRI scan through that whole path.
     ![The Project Data menu](/tutorials/introduction/data-menu.webp)
 
 2. Choose **Copy Data From another Project**. This opens the list of public projects. Open the one named
-   **Tutorial**; the quickest way is its direct link,
-   [connects.brainlife.io/projects/5e7638f6de643b02832a8246/data](https://connects.brainlife.io/projects/5e7638f6de643b02832a8246/data).
+   **Tutorial**; the quickest way is [this direct link to its data](https://connects.brainlife.io/projects/5e7638f6de643b02832a8246/data).
 3. On its **2. Data** tab, tick the box on subject **test001**'s first row, the one with datatype **anat/t1w**.
 4. Select **Copy (1)** above the table, choose **My first brainlife project**, and select **Submit**.
 
@@ -193,17 +193,18 @@ In this tutorial you follow one T1-weighted MRI scan through that whole path.
     poster: /tutorials/introduction/launch-app-clip.webp
 
 !!! see
-    FSL Anat appears on the canvas, linked to your scan and to the outputs it will make, and in the **Process**
-    panel on the right with the status **Requested**: brainlife.io is finding a computer to run it.
+    FSL Anat appears on the canvas, linked to your scan and to the outputs it will make. In the **Process** panel on
+    the right its status is first **Requested** (brainlife.io is finding a computer), then, within minutes,
+    **Running**, with what it is doing underneath.
 
-    ![A new run, waiting for a computer](/tutorials/introduction/run-requested.webp)
+    ![The run under way: Running, with its current stage](/tutorials/introduction/run-requested.webp)
 
 !!! check "Why correct the bias field before aligning the brain to the template?"
     Alignment works by matching intensities between the scan and the template. If one side of the head is
     artificially brighter, the same tissue looks different on each side and the match is pulled off. Correcting the
     shading first makes the same tissue look the same everywhere.
 
-## Step 5: Follow the run {time=about 50 min, mostly waiting}
+## Step 5: Follow the run {time=about 50 min}
 
 !!! why
     Apps run on shared computers, not in your browser, so you can close the page and come back. Each run moves
@@ -267,7 +268,7 @@ In this tutorial you follow one T1-weighted MRI scan through that whole path.
 
     - the brain sits upright and centred, with the midline straight up and down in the coronal view;
     - white matter is equally bright from front to back and side to side;
-    - the neck is cropped away below the brain.
+    - most of the neck is cropped away below the brain.
 
     A bad one has a tilted midline (alignment failed) or one side brighter than the other (bias field left in).
 

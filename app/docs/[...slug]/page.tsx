@@ -102,6 +102,7 @@ export default async function DocPage({ params }: PageProps) {
     const raw = fs.readFileSync(/*turbopackIgnore: true*/ doc.filePath, 'utf8');
     const { html, headings, tutorial } = processMarkdown(raw, doc.relativePath);
     const githubEditUrl = getGithubEditUrl(doc.relativePath);
+    const [titleHtml, bodyHtml] = splitAfterTitle(html);
 
     if (doc.relativePath === 'using_ezBIDS.md') {
         const step1Marker = '### 1. Upload Imaging Data';
@@ -149,10 +150,10 @@ export default async function DocPage({ params }: PageProps) {
                 {/* Rendered Markdown Body; a tutorial's header and checklist go right after its title */}
                 {tutorial ? (
                     <>
-                        <div className="prose-docs" dangerouslySetInnerHTML={{ __html: splitAfterTitle(html)[0] }} />
+                        <div className="prose-docs" dangerouslySetInnerHTML={{ __html: titleHtml }} />
                         <TutorialHeader meta={tutorial} />
                         <TutorialProgress slug={slug.join('/')} />
-                        <div className="prose-docs" dangerouslySetInnerHTML={{ __html: splitAfterTitle(html)[1] }} />
+                        <div className="prose-docs" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
                     </>
                 ) : (
                     <div
