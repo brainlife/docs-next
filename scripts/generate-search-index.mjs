@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
 // Clean text by stripping markdown syntax
 function stripMarkdown(md) {
@@ -67,7 +68,9 @@ function getUrl(relPath) {
     return `/docs/${withoutExt}/`;
 }
 
-function parseMarkdownSections(relPath, content) {
+export function parseMarkdownSections(relPath, rawContent) {
+    // a tutorial's front matter is not page text
+    const content = rawContent.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '');
     const lines = content.split('\n');
     const sections = [];
     const category = getCategory(relPath);
@@ -99,7 +102,8 @@ function parseMarkdownSections(relPath, content) {
         const hMatch = line.match(/^(#{1,3})\s+(.*)$/);
         if (hMatch) {
             const depth = hMatch[1].length;
-            const headingText = hMatch[2].replace(/\*\*|__|\*|_/g, '').trim();
+            // `{time=…}` on tutorial step headings is not part of the heading (the page drops it too)
+            const headingText = hMatch[2].replace(/\s*\{time=[^}]*\}\s*$/, '').replace(/\*\*|__|\*|_/g, '').trim();
 
             if (depth === 1 && !docTitle) {
                 docTitle = headingText;
@@ -155,4 +159,4 @@ export function generateSearchIndex() {
     console.log(`Successfully indexed ${index.length} sections to ${outputPath}`);
 }
 
-generateSearchIndex();
+if (process.argv[1] === fileURLToPath(import.meta.url)) generateSearchIndex();

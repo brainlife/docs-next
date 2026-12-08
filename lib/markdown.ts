@@ -2,7 +2,7 @@ import { marked } from 'marked';
 import path from 'path';
 import type { TocHeading } from '../components/TableOfContents';
 import { getAssetPath } from './basePath.ts';
-import { TUTORIAL_BLOCKS } from './tutorialBlocks.ts';
+import { TUTORIAL_BLOCKS, escapeHtml } from './tutorialBlocks.ts';
 import { parseStepHeading, parseTutorialMeta, type TutorialMeta } from './tutorialMeta.ts';
 
 export interface ProcessedMarkdown {
@@ -231,7 +231,7 @@ export function processMarkdown(rawMarkdown: string, currentDocRelPath: string =
     renderer.heading = ({ text, depth }: { text: string; depth: number }) => {
         const step = depth === 2 ? parseStepHeading(text) : null;
         const cleanText = (step ? step.text : text).replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1');
-        const stepAttrs = step ? ` data-step="${step.step}"${step.time ? ` data-time="${step.time}"` : ''}` : '';
+        const stepAttrs = step ? ` data-step="${step.step}"${step.time ? ` data-time="${escapeHtml(step.time)}"` : ''}` : '';
         const id = slugify(cleanText);
 
         if (depth === 1 && !pageTitle) {
@@ -257,7 +257,8 @@ export function processMarkdown(rawMarkdown: string, currentDocRelPath: string =
 
         const className = headingClasses[depth] || '';
 
-        return `<h${depth} id="${id}"${stepAttrs} class="${className} scroll-mt-24 group flex items-center justify-between">
+        // step headings wrap, so their Done control can drop below the title on phones
+        return `<h${depth} id="${id}"${stepAttrs} class="${className} scroll-mt-24 group flex items-center justify-between${step ? ' flex-wrap gap-y-1' : ''}">
             <span>${cleanText}</span>
             <a href="#${id}" class="opacity-0 group-hover:opacity-100 text-bl-muted hover:text-bl-accent transition-opacity ml-2 text-sm font-normal" aria-label="Link to section">#</a>
         </h${depth}>`;

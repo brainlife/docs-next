@@ -20,7 +20,7 @@ export default function TutorialProgress({ slug }: { slug: string }) {
     useEffect(() => {
         const store = progressStore(browserStorage(), `bl-tutorial:${slug}`);
         const headings = Array.from(document.querySelectorAll<HTMLElement>('[data-step]'));
-        let ticked = store.load();
+        let ticked = store.load(headings.map((heading) => heading.dataset.step as string));
         // after the headings are found: the bar shows once the page has its steps
         const frame = requestAnimationFrame(() => {
             setTotal(headings.length);
@@ -31,10 +31,10 @@ export default function TutorialProgress({ slug }: { slug: string }) {
         for (const heading of headings) {
             const step = heading.dataset.step as string;
             const controls = document.createElement('span');
-            controls.className = 'inline-flex items-center gap-3 text-sm font-normal text-bl-muted ml-3 shrink-0';
+            controls.className = 'inline-flex items-center gap-3 text-sm font-normal text-bl-muted ml-auto pl-3';
             if (heading.dataset.time) {
                 const time = document.createElement('span');
-                time.textContent = `~${heading.dataset.time}`;
+                time.textContent = /^about\b/i.test(heading.dataset.time) ? heading.dataset.time : `~${heading.dataset.time}`;
                 controls.appendChild(time);
             }
             const label = document.createElement('label');
@@ -43,6 +43,7 @@ export default function TutorialProgress({ slug }: { slug: string }) {
             box.type = 'checkbox';
             box.checked = ticked.includes(step);
             box.className = 'h-4 w-4 accent-[var(--bl-accent)]';
+            box.setAttribute('aria-label', `Step ${step} done`);
             box.addEventListener('change', () => {
                 ticked = box.checked ? [...new Set([...ticked, step])] : ticked.filter((s) => s !== step);
                 store.save(ticked);
