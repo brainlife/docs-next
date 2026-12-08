@@ -42,3 +42,7 @@ next-env.d.ts
 
 # nested subprojects
 content/tutorial/Job_search/
+
+# tutorial capture scratch
+scripts/capture/.raw/
+.superpowers/
