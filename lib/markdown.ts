@@ -1,7 +1,7 @@
 import { marked } from 'marked';
 import path from 'path';
-import { TocHeading } from '@/components/TableOfContents';
-import { getAssetPath } from '@/lib/basePath';
+import type { TocHeading } from '../components/TableOfContents';
+import { getAssetPath } from './basePath.ts';
 
 export interface ProcessedMarkdown {
     html: string;
