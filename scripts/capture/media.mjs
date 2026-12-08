@@ -18,9 +18,9 @@ export function encodeArgs(input, output, { trimStart = 0, trimEnd } = {}) {
     ];
 }
 
-// ffmpeg arguments for a clip's poster: its first frame as PNG (then made WebP with webpCommand).
-export function posterArgs(input, output) {
-    return ['-y', '-i', input, '-frames:v', '1', '-vf', 'scale=1280:-2', output];
+// ffmpeg arguments for a clip's poster: a frame `at` seconds in (the page has drawn by then) as PNG (then made WebP with webpCommand).
+export function posterArgs(input, output, { at = 2 } = {}) {
+    return ['-y', '-ss', String(at), '-i', input, '-frames:v', '1', '-vf', 'scale=1280:-2', output];
 }
 
 // The command that turns a PNG into WebP. Pillow, because Homebrew's ffmpeg has no WebP encoder.
@@ -32,6 +32,11 @@ export function webpCommand(input, output) {
 export function toWebp(input, output) {
     const [cmd, args] = webpCommand(input, output);
     execFileSync(cmd, args, { stdio: 'inherit' });
+}
+
+export function clipSeconds(file) {
+    const out = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]);
+    return Number(String(out).trim());
 }
 
 export function overBudget(file, bytes) {

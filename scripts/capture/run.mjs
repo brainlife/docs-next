@@ -3,7 +3,7 @@
 import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { openSession } from './session.mjs';
-import { ffmpeg, encodeArgs, posterArgs, toWebp, overBudget } from './media.mjs';
+import { ffmpeg, encodeArgs, posterArgs, toWebp, overBudget, clipSeconds } from './media.mjs';
 
 const [tutorial, ...rest] = process.argv.slice(2);
 if (!tutorial) {
@@ -17,34 +17,35 @@ mkdirSync(outDir, { recursive: true });
 mkdirSync(rawDir, { recursive: true });
 const written = [];
 
-// A screenshot of the page (or of `clip`), with an outline ring on `highlight` while it is taken.
+// A screenshot of the page (or of `clip`), with an orange ring drawn over `highlight` (a locator or selector):
+// an overlay on top of the page, so no element's own styles or clipping can hide it.
 async function shot(page, name, { highlight, clip, fullPage = false } = {}) {
-    let ring;
     if (highlight) {
-        ring = highlight.first ? highlight.first() : page.locator(highlight).first();
-        await ring.scrollIntoViewIfNeeded();
-        await ring.evaluate((el) => {
-            el.dataset.captureRing = el.style.outline || ' ';
-            el.style.outline = '3px solid #e57536';
-            el.style.outlineOffset = '3px';
-            el.style.borderRadius = el.style.borderRadius || '6px';
-        });
+        const target = typeof highlight === 'string' ? page.locator(highlight).first() : highlight.first();
+        await target.scrollIntoViewIfNeeded();
+        const box = await target.boundingBox();
+        if (!box) throw new Error(`${name}: the element to highlight is not visible`);
+        await page.evaluate(({ x, y, width, height }) => {
+            const ring = document.createElement('div');
+            ring.id = 'capture-ring';
+            Object.assign(ring.style, {
+                position: 'fixed', left: `${x - 5}px`, top: `${y - 5}px`, width: `${width + 10}px`, height: `${height + 10}px`,
+                border: '3px solid #e57536', borderRadius: '8px', boxShadow: '0 0 0 4px rgba(229, 117, 54, 0.3)',
+                pointerEvents: 'none', zIndex: 2147483647,
+            });
+            document.body.appendChild(ring);
+        }, box);
     }
     const png = path.join(rawDir, `${name}.png`);
     await page.screenshot({ path: png, clip, fullPage });
-    if (ring) {
-        await ring.evaluate((el) => {
-            el.style.outline = el.dataset.captureRing.trim();
-            el.style.outlineOffset = '';
-        });
-    }
+    await page.evaluate(() => document.getElementById('capture-ring')?.remove());
     const webp = path.join(outDir, `${name}.webp`);
     toWebp(png, webp);
     written.push(webp);
 }
 
 // Clips: each is its own recorded browser session (Playwright records a whole page).
-async function clip(name, record, { trimStart = 0.5, signedIn = true } = {}) {
+async function clip(name, record, { trimStart = 4, signedIn = true } = {}) {
     const dir = path.join(rawDir, `clip-${name}`);
     rmSync(dir, { recursive: true, force: true });
     const session = await openSession({ signedIn, recordVideoDir: dir });
@@ -57,7 +58,7 @@ async function clip(name, record, { trimStart = 0.5, signedIn = true } = {}) {
     const mp4 = path.join(outDir, `${name}.mp4`);
     ffmpeg(encodeArgs(path.join(dir, webm), mp4, { trimStart }));
     const posterPng = path.join(dir, 'poster.png');
-    ffmpeg(posterArgs(mp4, posterPng));
+    ffmpeg(posterArgs(mp4, posterPng, { at: Math.max(0, clipSeconds(mp4) - 1.5) })); // the end: what the action made
     toWebp(posterPng, path.join(outDir, `${name}.webp`));
     written.push(mp4, path.join(outDir, `${name}.webp`));
 }
