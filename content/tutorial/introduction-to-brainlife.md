@@ -1,159 +1,299 @@
+---
+title: Introduction to brainlife.io
+summary: Make your first project, bring in open MRI data, run an analysis App on it and check the result in your browser. No software to install and no data of your own needed.
+time: about 90 minutes (about 30 of them waiting for the App to finish)
+level: Beginner
+captured: 2026-12-08
+before:
+- A web browser (Chrome, Firefox, Safari or Edge)
+- An email address, or a Google, GitHub, ORCID, Apple or university login
+goals:
+- Explain what a project, a datatype, an App and provenance are on brainlife.io, and why each exists
+- Create a project and copy open MRI data into it
+- Run an App on a dataset and follow its run until it finishes
+- Check the result in a viewer and tell a good result from a bad one
+- Trace how any dataset was made, from its provenance
+---
 # Introduction to brainlife.io
 
-Welcome to **brainlife.io** ([connects.brainlife.io](https://connects.brainlife.io/){target=_blank}). brainlife.io is a free, open platform for brain data across scales: you bring data into a project, run reproducible analyses as Apps on shared supercomputers, look at the results in your browser, and publish them with a DOI.
+## Background: why brainlife.io works the way it does
 
-This tutorial walks you through the first steps:
-1. [Create an account](#a-create-an-account)
-2. [Create a project](#b-create-a-project)
-3. [Add data to your project](#c-add-data-to-your-project)
-4. [Run an App on your data](#d-launch-an-app-and-process-data)
-5. [Visualize results in your browser](#e-visualize-results-in-your-browser)
-6. [Archive outputs and check provenance](#f-archiving-and-data-provenance)
+Most neuroimaging results come out of long chains of software: a scan is cleaned, aligned, segmented and measured,
+each step by a different tool with its own settings. Two labs given the same data and the same question can reach
+different answers just from the choices along that chain. When 70 teams analysed one fMRI dataset, no two used the
+same pipeline, and their conclusions on several hypotheses disagreed[^narps]. A result is only as trustworthy as our
+ability to see, and repeat, exactly how it was made.
 
-![brainlife.io project overview](../img/connect_datasets/project_overview.png)
+brainlife.io is built around that problem[^brainlife]. Four ideas carry it, and you will use each of them in this
+tutorial:
 
----
+- **Projects** hold the data, the analyses and the people working on a study, and decide who can see what.
+- **Datatypes** say what kind of data a dataset is (a T1-weighted image, diffusion data, a tractogram), so the platform
+  knows which analyses can use it. Data comes in as files of a known shape, as in the BIDS standard[^bids].
+- **Apps** are analyses packaged with their software in a container and pinned to a version. Running an App on a
+  dataset always uses the same code, on whichever computer runs it.
+- **Provenance** is the record brainlife.io keeps for every dataset it makes: which App and version, which settings and
+  which input data. Any result can be traced back to the scan it came from.
 
-## A. Create an Account
+![How a dataset moves through brainlife.io: from a project's data, through an App run, to a new dataset you can view and trace](/tutorials/introduction/flow.svg)
 
-To use brainlife.io, create a free account:
+In this tutorial you follow one T1-weighted MRI scan through that whole path.
 
-1. Visit the [brainlife.io sign-in page](https://brainlife.io/auth/){target=_blank}, or select **Sign in** on brainlife.io.
-2. Choose how to sign in:
-    * **Single Sign-On (SSO)**: sign in with **Google**, **GitHub**, **ORCID**, **Apple**, or your university through institutional login.
-    * **Email & Password**: fill out the [Sign Up form](https://brainlife.io/auth/#!/signup){target=_blank} with your name, email and password.
-3. Review and accept the brainlife.io Acceptable Use and Privacy Policy, then submit.
+## Step 1: Sign in {time=5 min}
 
-After you sign in, you land on your **Dashboard**.
+!!! why
+    Everything you do on brainlife.io belongs to an account: your projects, your runs and the record of what you did.
+    The account is also what other people add to their projects when they share data with you.
 
-!!! tip "Linking Accounts"
-    You can connect several sign-in providers (such as ORCID and Google) to one brainlife.io account under **Settings > Account > Connected Accounts** on the sign-in service.
+1. Go to [connects.brainlife.io](https://connects.brainlife.io/) and select **Login** at the bottom of the left menu,
+   or open the [sign-in page](https://brainlife.io/auth/) directly.
+2. Sign in with Google, ORCID, Globus, GitHub, Apple or your institution, or with your username or email and a
+   password. New here? Select **Sign Up** at the bottom of the box.
 
----
+![The sign-in page](/tutorials/introduction/signin.webp)
 
-## B. Create a Project
+!!! see
+    After signing in you land on your **Dashboard**. On a new account it is mostly empty: no projects, no runs yet.
 
-A project is your workspace: it holds your data, processing, notebooks and publications, and you can share it with a team.
+    ![The dashboard of a new account](/tutorials/introduction/dashboard.webp)
 
-To create your first project:
+!!! failed
+    - **The sign-in page keeps coming back.** Allow cookies for brainlife.io, or try a private window.
+    - **"Email not confirmed".** Open the confirmation email brainlife.io sent you (check spam), then sign in again.
 
-1. In the sidebar, select **My Projects**.
-2. Select **Project** (the plus button).
-3. In **Create project**:
-    * **Title**: enter a clear name (for example, *Introduction Tutorial Project*).
-    * **Description**: summarize your study goals or data.
+## Step 2: Create a project {time=5 min}
+
+!!! why
+    A project is the unit of a study. It holds the data and every analysis of it, and its members decide who can
+    open it. Keeping a study in one place is what lets brainlife.io show, later, everything that was done to its data.
+
+1. In the left menu, select **My Projects**.
+2. Select **+ Project** at the top right.
+3. Give it a **Title** (for example, *My first brainlife project*) and a short **Description** of what it is for.
+   Both are required.
 4. Select **Create project**.
 
-![Create a project on brainlife.io](../img/connect_create_project_modal.png)
+![The Create project dialog, filled in](/tutorials/introduction/create-project.webp)
 
-### The five project tabs
+!!! see
+    Your new project opens on its **1. Overview** tab, with a lock next to its name (new projects are private) and
+    a note that its runs use brainlife.io's public computers. Along the top are the five numbered tabs you will use
+    for every study:
 
-Your new project has five numbered tabs:
+    ![The project's five tabs](/tutorials/introduction/project-tabs.webp)
 
-* **1. Overview**: the project ReadMe (**About**), people (Admins, Members, Guests), citations for the Apps you used, and the resources the project can use.
-* **2. Data**: the **Project Data** table of all datasets in the project, with filters for **Datatype**, **Subject**, **Session** and **Annotations**.
-* **3. Processing**: three sub-tabs: **Summary** (what needs your attention and how jobs are doing), **Processes** (the Apps you run by hand) and **Pipeline** (automations that run Apps for you).
-* **4. Analysis**: Jupyter notebooks (`brainlife/ga-python` and `brainlife/ga-octave`) that run against your project data.
-* **5. Publications**: publications that describe and share your results, each with a DOI.
+    - **1. Overview**: what the project is about, its people, and the papers to cite for the Apps you ran.
+    - **2. Data**: every dataset in the project.
+    - **3. Processing**: the Apps you run and the automations that run Apps for you.
+    - **4. Analysis**: Jupyter notebooks for statistics across subjects.
+    - **5. Publications**: releases of your results with a DOI.
 
----
+!!! check "Why keep a study's data and analyses in one project rather than downloading the data and analysing it on your laptop?"
+    Because the project keeps the record. Every App run in it is stored with its inputs, App version and settings,
+    so you (or a reviewer) can see later exactly how each result was produced and run it again. On a laptop, that
+    record lives only in your notes.
 
-## C. Add Data to Your Project
+## Step 3: Copy practice data into your project {time=10 min}
 
-To run Apps, your project needs datasets. A dataset is the files of one datatype for one subject (and session). You can copy open data from public archives or from another project.
+!!! why
+    Every analysis needs data, and every dataset on brainlife.io has a **datatype**. The datatype says what the files
+    are, so brainlife.io can offer you only the Apps that can read them. You will copy a T1-weighted anatomical
+    image, datatype `neuro/anat/t1w`, the image most MRI analyses start from: it shows the brain's anatomy in high
+    resolution, with grey matter darker than white matter.
 
-In this tutorial you copy a demo anatomical T1-weighted (`neuro/anat/t1w`) scan:
+    You don't need data of your own. You'll copy an open practice scan from the public **Tutorial** project. Copying
+    doesn't duplicate files: your project points to the same stored data.
 
-1. Open the **2. Data** tab of your project.
-2. Open the **Project Data** menu.
+1. Open your project's **2. Data** tab and select **+ Project Data**.
 
-![Project Data menu](../img/add_project_data1.png)
+    ![The Project Data menu](/tutorials/introduction/data-menu.webp)
 
-3. Choose a source:
-    * "Copy Data from Public Datasets": browse open datasets from **OpenNeuro**, **DANDI**, **EMBER**, **BossDB** or the brainlife.io **Dataset Library**, and copy what you need into your project without downloading anything to your computer.
-    * "Copy Data From another Project": open a public demo project (such as *brainlife.io Demo Data*), select a subject's `neuro/anat/t1w` dataset and copy it to your project.
-    * Your own data: "Upload Data From local Files" and "Upload Data from ezBIDS" show "Currently unavailable" in the menu. To bring in your own scans, convert them to BIDS with [ezBIDS](/using_ezBIDS/) or upload them with the brainlife.io CLI (`bl data upload` or `bl bids upload`).
+2. Choose **Copy Data From another Project**. This opens the list of public projects. Open the one named
+   **Tutorial**; the quickest way is its direct link,
+   [connects.brainlife.io/projects/5e7638f6de643b02832a8246/data](https://connects.brainlife.io/projects/5e7638f6de643b02832a8246/data).
+3. On its **2. Data** tab, tick the box on subject **test001**'s first row, the one with datatype **anat/t1w**.
+4. Select **Copy (1)** above the table, choose **My first brainlife project**, and select **Submit**.
 
-![Copy a dataset from an open project](../img/connect_datasets/copy_dataset.png)
+    ![Choosing your project as the destination](/tutorials/introduction/copy-choose-project.webp)
 
-When the copy finishes, the dataset appears in the **Project Data** table with the `anat/t1w` datatype.
+!!! video "Copying the T1 scan from the Tutorial project into yours"
+    src: /tutorials/introduction/copy-dataset-clip.mp4
+    poster: /tutorials/introduction/copy-dataset-clip.webp
 
----
+!!! see
+    One row in the **Project Data** table: subject `test001`, datatype `anat/t1w`.
 
-## D. Launch an App and Process Data
+    ![The copied dataset in your project](/tutorials/introduction/data-table-after-copy.webp)
 
-With anatomical data in your project, you can process it with an App. In this example you run **[FSL Anat (T1w)](https://brainlife.io/app/5e3c87ae9362b7166cf9c7f4){target=_blank}** for ACPC alignment, bias field correction and skull stripping.
+!!! check "You also see T2-weighted and diffusion data in the Tutorial project. Why does it matter that each has its own datatype?"
+    Apps declare which datatypes they read and write. Because the T1 is labelled `neuro/anat/t1w`, brainlife.io
+    offers it only to Apps that expect a T1 image, and an App made for diffusion data can't be run on it by
+    mistake.
 
-### Step 1: Add data to a process
+!!! failed
+    - **You can't find the Tutorial project.** Several public projects have "tutorial" in their name. Use the
+      direct link in step 2.
+    - **You copied the wrong scan** (for example `anat/t2w`). In your project's **2. Data**, tick it and select
+      **Delete (1)**, then copy again.
+    - **Nothing appears in your project.** Reload the page after a few seconds.
 
-1. On **2. Data**, select the checkbox next to your `anat/t1w` dataset.
-2. Select **Stage to process** above the table (or the **Add to process** icon on the row).
-3. In **Add to process**, choose "Create a new process", enter a name (for example, `Anatomical Preprocessing`), and select **Add and open editor**.
+## Step 4: Run FSL Anat on the scan {time=10 min}
 
-![Add data to a process](../img/connect_datasets/project_process_add_data_to_process.png)
+!!! why
+    A raw T1 image comes straight from the scanner. Before it can be compared with other brains or used to guide
+    other analyses, three things need fixing, and FSL Anat[^fsl] does all three:
 
-### Step 2: Select and configure the App
+    - **Orientation and alignment.** Heads sit at different angles in the scanner. FSL Anat reorients the image to
+      the standard orientation and aligns it to the AC–PC line (the line between two landmarks deep in the brain,
+      the anterior and posterior commissures), so left, right, up and down mean the same thing in every subject.
+    - **Bias field.** The scanner's coils don't record every part of the head equally, so the same tissue can look
+      brighter in one place than another. FSL Anat estimates this smooth shading and removes it, so intensity
+      reflects tissue, not position.
+    - **Brain extraction.** It removes the skull, scalp and neck, which later steps such as tissue segmentation and
+      registration would otherwise mistake for brain.
 
-The process editor opens with your dataset on the canvas.
+1. In your project's **2. Data**, tick the box on your `anat/t1w` row and select **Stage to process (1)** above the
+   table.
 
-1. Select **Add App**.
-2. **Select App**: search for `FSL Anat (T1)` and select it.
-3. **Configure App Settings**: review the parameters:
-    * **crop**: on (`true`, removes the neck and other non-brain tissue).
-    * **reorient**: on (`true`, matches the standard MNI orientation).
-4. **Select Inputs**: for **t1**, choose the `anat/t1w` dataset you added.
-5. **Configure Outputs**: keep **Archive Output** on to save the result as a dataset in your project.
-6. Select **Add App**.
+    ![Staging the scan for processing](/tutorials/introduction/stage-button.webp)
 
-![Configure the App](../img/connect_datasets/project_configure_app_setup.png)
+2. In **Add to process**, choose **Create a new process**, name it *Anatomical preprocessing*, and select
+   **Add and open editor**. A *process* is a workspace where you put data and the Apps that run on it.
 
-You can also start a process from **3. Processing** → **Processes** → **New Custom Process**.
+    ![Creating a new process](/tutorials/introduction/stage-to-process.webp)
 
-### Step 3: Monitor the job
+3. The process editor opens with your scan on its canvas. Select **Add App**.
 
-Follow the job in **3. Processing** → **Processes**. Each job shows its status: requested (waiting for a compute resource), running, finished or failed. Select the process to open its side panel, where **Run & logs** shows the logs and **Results** shows the outputs. If a job fails, open the logs and select **Retry**.
+    ![The process editor, before any App is added](/tutorials/introduction/editor.webp)
 
-![App complete](../img/app-freesurfer-complete-green-header.png)
+4. **Select App**: search for *FSL Anat*, select the **FSL Anat (T1)** card, then **Continue with FSL Anat (T1)**.
+   Only Apps that can read the data in your process can be selected.
 
----
+    ![Finding FSL Anat](/tutorials/introduction/app-search.webp)
 
-## E. Visualize Results in Your Browser
+5. **Configure App Settings**: every setting starts switched off. Tick **reorient**, **crop** and **bias**, the
+   three corrections explained above. Leave **seg** and **subcortseg** (tissue and subcortical segmentation) off
+   for now, and the **template** at *MNI152_1mm*. Select **Next**.
 
-brainlife.io opens outputs in browser viewers such as **NiiVue**, so you can look at volumes, cortical surfaces and tractography streamlines without downloading large files.
+    ![FSL Anat's settings with reorient, crop and bias switched on](/tutorials/introduction/app-settings.webp)
 
-To look at the preprocessed output:
+6. **Select Inputs**: your test001 T1 is already chosen for the input **t1**. Select **Next**.
 
-1. In the process side panel (**Results**), or on **2. Data**, select **Visualize** next to the output.
-2. Choose a viewer, such as the NiiVue volume viewer or a surface viewer.
+    ![The input, already chosen](/tutorials/introduction/app-inputs.webp)
 
-![Select an image to visualize](../img/connect_datasets/select_image_to_visualize.png)
+7. **Configure Outputs**: tick **Archive Output**. It starts off, and without it the results are not saved to your
+   project. Select **Add App** to start the run.
 
-3. The viewer opens in your browser. Scroll through axial, sagittal and coronal slices, adjust contrast, and check the alignment.
+    ![Archive Output ticked](/tutorials/introduction/app-outputs.webp)
 
-![Interactive visualization](../img/connect_datasets/visualization.png)
+!!! video "The whole launch, from Add App to a requested run"
+    src: /tutorials/introduction/launch-app-clip.mp4
+    poster: /tutorials/introduction/launch-app-clip.webp
 
----
+!!! see
+    FSL Anat appears on the canvas, linked to your scan and to the outputs it will make, and in the **Process**
+    panel on the right with the status **Requested**: brainlife.io is finding a computer to run it.
 
-## F. Archiving and Data Provenance
+    ![A new run, waiting for a computer](/tutorials/introduction/run-requested.webp)
 
-brainlife.io records the **provenance** of every dataset: which App, configuration and inputs produced it.
+!!! check "Why does FSL Anat remove the bias field before extracting the brain?"
+    Brain extraction decides what is brain partly from intensity. If one side of the head is artificially brighter,
+    the boundary between brain and skull is harder to find there. Correcting the shading first makes the intensity
+    of the same tissue the same everywhere.
 
-* When an App finishes, outputs with **Archive Output** turned on are saved as datasets in your project's **2. Data** tab.
-* Select any dataset to open the dataset viewer:
-  * **Provenance (history)**: traces every step that produced the dataset: the input data, the App and version, and the parameter settings.
-  * **Datatype tags**: tags such as `acpc_aligned` or `preprocessed` describe the processing state, so later Apps can use the dataset correctly.
+## Step 5: Follow the run {time=about 50 min, mostly waiting}
 
----
+!!! why
+    Apps run on shared computers, not in your browser, so you can close the page and come back. Each run moves
+    through **requested** (waiting for a computer), **running** and then **finished** or **failed**. Its log is the
+    App's own output, which is where you look first when something goes wrong.
 
-## Next Steps
+1. Open **3. Processing** → **Processes** and select your process.
+2. Watch the status. FSL Anat usually takes 30–60 minutes; this is a good time to reread the background above.
+3. When it finishes, open **Run & logs** to read what the App did, and **Results** to see what it made.
 
-You have created an account and a project, added data, run an App on a shared compute resource, and visualized the result.
+![A finished run](/tutorials/introduction/run-finished.webp)
 
-Continue with the hands-on tutorials:
+![The run's log](/tutorials/introduction/run-logs.webp)
 
-* **[Anatomical Preprocessing (T1w)](/docs/tutorial/t1w-preprocessing)**: FreeSurfer surface reconstruction, multi-atlas transfer (maTT) and regional statistics.
-* **[Diffusion MRI Preprocessing](/docs/tutorial/diffusion-preprocessing)**: denoising, Gibbs ringing removal, and motion and eddy current correction with MRtrix3 and QSIPrep.
-* **[Diffusion Tractography](/docs/tutorial/diffusion-tractography)**: whole-brain tractography, white matter tract segmentation and tract profiles.
-* **[Functional MRI Preprocessing](/docs/tutorial/fmri-preprocessing-tutorial)**: motion estimation, susceptibility distortion correction and surface registration with fMRIPrep.
-* **[Pipeline Automation](/docs/tutorial/anat-t1-pipeline-tutorial)**: process many subjects at once with automations.
-* **[Group Analysis](/docs/user/groupanalysis)**: project-level statistics and group figures in Jupyter notebooks.
+!!! see
+    The status **finished**, and under **Results** a new `anat/t1w` dataset with the tag `acpc_aligned`.
+
+    ![The run's results](/tutorials/introduction/run-results.webp)
+
+!!! failed
+    - **Still requested after a long time.** The shared computers may be busy; the run starts when one is free.
+    - **Failed.** Open **Run & logs** and read the last lines: they usually name the problem. Then select **Retry**.
+      If it fails again, ask on the [brainlife.io Slack](https://brainlife.slack.com) with the run's link.
+
+## Step 6: Look at the result {time=10 min}
+
+!!! why
+    An App finishing is not the same as an App working. Looking at the output is how you catch a bad alignment or
+    a brain extraction that cut into the brain, before those errors spread into every later analysis.
+
+1. In **Results** (or on **2. Data**), select **Visualize** next to the new dataset and pick a volume viewer.
+
+    ![Choosing a viewer](/tutorials/introduction/visualize-menu.webp)
+
+2. Scroll through the slices.
+
+!!! video "Scrolling through the preprocessed T1"
+    src: /tutorials/introduction/viewer-clip.mp4
+    poster: /tutorials/introduction/viewer-clip.webp
+
+!!! see
+    A good result:
+
+    - the brain sits upright and centred, with the midline straight up and down;
+    - the brightness of white matter is even from front to back and side to side;
+    - the skull and scalp are gone, and no brain is missing at the edges.
+
+    ![Axial slice of the preprocessed T1](/tutorials/introduction/viewer-axial.webp)
+
+    ![The three views of the preprocessed T1](/tutorials/introduction/viewer-three-planes.webp)
+
+    A bad one has a tilted midline (alignment failed), one side brighter than the other (bias field left in) or
+    pieces of skull left, or of brain cut away (brain extraction failed).
+
+!!! check "The brain looks fine but is tilted 15° in the sagittal view. Which of the three steps went wrong, and why does it matter later?"
+    The alignment. Later steps assume every subject's brain is in the same standard orientation: a tilted brain
+    lands in the wrong place when compared with an atlas or with other subjects.
+
+## Step 7: Read the provenance {time=5 min}
+
+!!! why
+    Months from now, you or a reviewer will ask how this image was made. The provenance answers without anyone's
+    notes: it records the input dataset, the App, its version and every setting. This is the record that makes a
+    brainlife.io result reproducible.
+
+1. On **2. Data**, open the new dataset.
+2. Open its **Provenance**.
+
+![The dataset's provenance](/tutorials/introduction/dataset-provenance.webp)
+
+!!! see
+    A chain from the copied T1 scan, through FSL Anat (T1) with its version and settings, to the dataset you just
+    opened. Its **datatype tags** (such as `acpc_aligned`) tell later Apps what has already been done to it.
+
+    ![The dataset's tags](/tutorials/introduction/dataset-tags.webp)
+
+!!! check "A colleague runs FSL Anat on the same scan next year and gets a slightly different image. What would you compare first?"
+    The two provenance records: the App version and the settings. If those match, the difference comes from
+    somewhere the record can point to, such as a different input dataset.
+
+## What you did, and where to go next
+
+You signed in, made a project, copied an open T1 scan into it, preprocessed it with FSL Anat on a shared computer,
+checked the result in a viewer and traced how it was made. Every tutorial that follows uses these same steps on
+more data and more Apps.
+
+- [Anatomical preprocessing (T1w)](/docs/tutorial/t1w-preprocessing): cortical surfaces, parcellations and regional
+  measures from the image you just aligned.
+- [Diffusion MRI preprocessing](/docs/tutorial/diffusion-preprocessing): cleaning diffusion data before tractography.
+- [Functional MRI preprocessing](/docs/tutorial/fmri-preprocessing-tutorial): preparing fMRI for analysis.
+
+[^brainlife]: Hayashi S, Caron BA, Heinsfeld AS, et al. brainlife.io: a decentralized and open-source cloud platform to support neuroscience research. *Nature Methods* 21:809–813 (2024). [doi:10.1038/s41592-024-02237-2](https://doi.org/10.1038/s41592-024-02237-2)
+[^narps]: Botvinik-Nezer R, et al. Variability in the analysis of a single neuroimaging dataset by many teams. *Nature* 582:84–88 (2020). [doi:10.1038/s41586-020-2314-9](https://doi.org/10.1038/s41586-020-2314-9)
+[^bids]: Gorgolewski KJ, et al. The brain imaging data structure, a format for organizing and describing outputs of neuroimaging experiments. *Scientific Data* 3:160044 (2016). [doi:10.1038/sdata.2016.44](https://doi.org/10.1038/sdata.2016.44)
+[^fsl]: Jenkinson M, Beckmann CF, Behrens TEJ, Woolrich MW, Smith SM. FSL. *NeuroImage* 62:782–790 (2012). [doi:10.1016/j.neuroimage.2011.09.015](https://doi.org/10.1016/j.neuroimage.2011.09.015)

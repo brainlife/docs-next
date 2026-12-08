@@ -10,6 +10,8 @@ const PROJECT_TITLE = 'My first brainlife project';
 const PROJECT_DESCRIPTION = 'Learning brainlife.io: one T1-weighted scan, preprocessed with FSL Anat.';
 const PROCESS_NAME = 'Anatomical preprocessing';
 const SETTINGS_ON = ['reorient', 'crop', 'bias']; // the corrections the tutorial explains; seg and subcortseg stay off
+const OUTPUT_TAG = 'acpc'; // FIXME after the first run: the tag on FSL Anat's AC-PC aligned T1 in the Data table
+const AXIAL_ABOVE_EYES = { k: 130 }; // FIXME after the first run: an axial slice above the orbits (no face)
 const settle = (page, ms = 2500) => page.waitForTimeout(ms);
 // Subject test001's anat/t1w row in the Tutorial project's data table (its first row).
 const t1Row = (page) => page.getByRole('row').filter({ hasText: 'anat/t1w' }).first();
@@ -245,7 +247,91 @@ async function findProcess(baseUrl, projectId) {
     return instances.length ? `${baseUrl}/projects/${projectId}/processing/processes/${instances[0]._id}/editor` : null;
 }
 
+// The Volume Viewer's own frame (brainlife.io/ui/volumeviewer), inside the viewer panel.
+async function viewerFrame(page) {
+    for (let i = 0; i < 30; i++) {
+        const frame = page.frames().find((f) => f.url().includes('/ui/volumeviewer'));
+        if (frame && (await frame.locator('canvas').count()) === 3) return frame;
+        await settle(page, 1000);
+    }
+    throw new Error('the Volume Viewer did not load');
+}
+
+// Moves the viewer to voxel (i, j, k) through its coordinate boxes.
+async function moveTo(frame, { i, j, k }) {
+    const boxes = frame.locator('input');
+    const labels = await boxes.evaluateAll((els) => els.map((e) => (e.previousSibling?.textContent || '').trim()));
+    for (const [label, value] of [['I:', i], ['J:', j], ['K:', k]]) {
+        const index = labels.indexOf(label);
+        if (index < 0 || value === undefined) continue;
+        await boxes.nth(index).fill(String(value));
+        await boxes.nth(index).press('Enter');
+    }
+}
+
+// The coronal and axial panels only: the sagittal midline view shows the face's profile.
+async function brainPanels(page) {
+    const iframe = await page.locator('iframe').last().boundingBox();
+    return { x: iframe.x + 363, y: iframe.y, width: 726, height: 363 };
+}
+
+async function results({ openSession, shot, clip }) {
+    const s = await openSession();
+    const { page, baseUrl } = s;
+    const projectId = await findProject(page, baseUrl);
+    const processUrl = await findProcess(baseUrl, projectId);
+    await page.goto(processUrl);
+    await settle(page, 7000);
+    await shot(page, 'run-finished', { highlight: page.getByText(/^Finished/).first().locator('xpath=ancestor::*[contains(., "FSL Anat (T1)")][1]') });
+    await s.close();
+
+    // Step 6: the archived output in the Data tab, its Visualize menu and the viewer
+    const s2 = await openSession();
+    await s2.page.goto(`${baseUrl}/projects/${projectId}/data`);
+    await settle(s2.page, 6000);
+    await shot(s2.page, 'data-after-run');
+    const output = s2.page.getByRole('row').filter({ hasText: 'anat/t1w' }).filter({ hasText: OUTPUT_TAG }).first();
+    await output.getByRole('button', { name: 'Visualize' }).click();
+    await settle(s2.page, 1500);
+    await shot(s2.page, 'visualize-menu', { highlight: s2.page.getByText('Volume Viewer', { exact: true }).locator('xpath=ancestor::*[3]') });
+    await s2.page.getByText('Volume Viewer', { exact: true }).click();
+    const frame = await viewerFrame(s2.page);
+    await moveTo(frame, AXIAL_ABOVE_EYES);
+    await settle(s2.page, 2000);
+    await shot(s2.page, 'viewer', { clip: await brainPanels(s2.page) });
+    await s2.close();
+
+    await clip('viewer-clip', async (p) => {
+        await p.goto(`${baseUrl}/projects/${projectId}/data`);
+        await settle(p, 6000);
+        const row = p.getByRole('row').filter({ hasText: 'anat/t1w' }).filter({ hasText: OUTPUT_TAG }).first();
+        await row.getByRole('button', { name: 'Visualize' }).click();
+        await settle(p, 1200);
+        await p.getByText('Volume Viewer', { exact: true }).click();
+        const f = await viewerFrame(p);
+        await moveTo(f, AXIAL_ABOVE_EYES);
+        await settle(p, 1500);
+        for (let k = AXIAL_ABOVE_EYES.k; k <= AXIAL_ABOVE_EYES.k + 40; k += 4) {
+            await moveTo(f, { k });
+            await settle(p, 350);
+        }
+    });
+
+    // Step 7: the dataset's details and provenance
+    const s3 = await openSession();
+    await s3.page.goto(`${baseUrl}/projects/${projectId}/data`);
+    await settle(s3.page, 6000);
+    await s3.page.getByRole('row').filter({ hasText: 'anat/t1w' }).filter({ hasText: OUTPUT_TAG }).first().getByRole('button', { name: 'Open' }).first().click();
+    await settle(s3.page, 3000);
+    await shot(s3.page, 'dataset-details');
+    await s3.page.getByText('Provenance (history)', { exact: true }).click();
+    await settle(s3.page, 4000);
+    await shot(s3.page, 'dataset-provenance');
+    await s3.close();
+}
+
 export default async function capture(tools) {
     if (tools.phase === 'launch') return launch(tools);
+    if (tools.phase === 'results') return results(tools);
     throw new Error(`unknown phase ${tools.phase}`);
 }

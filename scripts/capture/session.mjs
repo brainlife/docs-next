@@ -61,11 +61,12 @@ export async function openSession({
             [profile.username, STAND_IN.username],
             [(profile.fullname || '').split(' ')[0], STAND_IN.fullname.split(' ')[0]],
         ].filter(([from]) => from && from.length > 2);
+        // the interface, and brainlife.io's own pages it embeds (viewers), both read the token from localStorage
         await context.addInitScript(
-            ({ token, origin }) => {
-                if (window.location.origin === origin) window.localStorage.setItem('jwt', token);
+            ({ token, origins }) => {
+                if (origins.includes(window.location.origin)) window.localStorage.setItem('jwt', token);
             },
-            { token, origin: new URL(baseUrl).origin }
+            { token, origins: [new URL(baseUrl).origin, 'https://brainlife.io'] }
         );
         await context.addInitScript(maskAccount, { pairs, sub });
     }
