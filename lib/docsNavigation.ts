@@ -63,8 +63,6 @@ export const DOCS_SECTIONS: NavSection[] = [
                 icon: 'GraduationCap',
                 children: [
                     { title: 'Introduction', href: '/docs/tutorial/introduction-to-brainlife', path: 'tutorial/introduction-to-brainlife.md' },
-                    { title: 'Mobile', href: '/docs/tutorial/mobile', path: 'tutorial/mobile.md' },
-                    { title: 'ezBIDS Tutorial', href: '/docs/tutorial/ezBIDS', path: 'tutorial/ezBIDS.md', icon: 'EzBids' },
                     { title: 'Anatomy', href: '/docs/tutorial/t1w-preprocessing', path: 'tutorial/t1w-preprocessing.md' },
                     { title: 'Pipeline Automation', href: '/docs/tutorial/anat-t1-pipeline-tutorial', path: 'tutorial/anat-t1-pipeline-tutorial.md' },
                     { title: 'FMRI Preprocessing', href: '/docs/tutorial/fmri-preprocessing-tutorial', path: 'tutorial/fmri-preprocessing-tutorial.md' },
@@ -75,6 +73,8 @@ export const DOCS_SECTIONS: NavSection[] = [
                     { title: 'Structural Network Neuroscience', href: '/docs/tutorial/networkneuroscience-structural', path: 'tutorial/networkneuroscience-structural.md' },
                     { title: 'Functional Network Neuroscience', href: '/docs/tutorial/networkneuroscience-functional', path: 'tutorial/networkneuroscience-functional.md' },
                     { title: 'Clairvoy (Concussion Prediction)', href: '/docs/tutorial/using-clairvoy', path: 'tutorial/using-clairvoy.md' },
+                    { title: 'ezBIDS Tutorial', href: '/docs/tutorial/ezBIDS', path: 'tutorial/ezBIDS.md', icon: 'EzBids' },
+                    { title: 'Mobile', href: '/docs/tutorial/mobile', path: 'tutorial/mobile.md' },
                     { title: 'AWS & Cloud Storage', href: '/docs/tutorial/aws-brainlife', path: 'tutorial/aws-brainlife.md' },
                 ],
             },
