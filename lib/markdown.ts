@@ -1,12 +1,15 @@
 import { marked } from 'marked';
 import path from 'path';
-import { TocHeading } from '@/components/TableOfContents';
-import { getAssetPath } from '@/lib/basePath';
+import type { TocHeading } from '../components/TableOfContents';
+import { getAssetPath } from './basePath.ts';
+import { TUTORIAL_BLOCKS } from './tutorialBlocks.ts';
+import { parseStepHeading, parseTutorialMeta, type TutorialMeta } from './tutorialMeta.ts';
 
 export interface ProcessedMarkdown {
     html: string;
     headings: TocHeading[];
     title: string;
+    tutorial?: TutorialMeta;
 }
 
 // Generate a clean slug from heading text
@@ -74,6 +77,12 @@ function parseAdmonitions(text: string): string {
                         break;
                     }
                 }
+            }
+
+            const tutorialBlock = TUTORIAL_BLOCKS[type];
+            if (tutorialBlock) {
+                output.push(tutorialBlock(rawTitle, contentLines.join('\n').trim()));
+                continue;
             }
 
             let borderClass = 'border-l-4 border-bl-accent bg-bl-band/70 text-bl-ink';
@@ -192,8 +201,11 @@ export function processMarkdown(rawMarkdown: string, currentDocRelPath: string =
     const headings: TocHeading[] = [];
     let pageTitle = '';
 
+    // 0. Tutorial front matter
+    const { meta: tutorial, body: markdownBody } = parseTutorialMeta(rawMarkdown);
+
     // 1. Pre-process admonitions
-    let processed = parseAdmonitions(rawMarkdown);
+    let processed = parseAdmonitions(markdownBody);
 
     // 2. Pre-process footnotes
     processed = processFootnotes(processed);
@@ -217,7 +229,9 @@ export function processMarkdown(rawMarkdown: string, currentDocRelPath: string =
 
     // Custom heading renderer to collect TOC items and add IDs
     renderer.heading = ({ text, depth }: { text: string; depth: number }) => {
-        const cleanText = text.replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1');
+        const step = depth === 2 ? parseStepHeading(text) : null;
+        const cleanText = (step ? step.text : text).replace(/\*\*(.*?)\*\*/g, '$1').replace(/\*(.*?)\*/g, '$1');
+        const stepAttrs = step ? ` data-step="${step.step}"${step.time ? ` data-time="${step.time}"` : ''}` : '';
         const id = slugify(cleanText);
 
         if (depth === 1 && !pageTitle) {
@@ -243,7 +257,7 @@ export function processMarkdown(rawMarkdown: string, currentDocRelPath: string =
 
         const className = headingClasses[depth] || '';
 
-        return `<h${depth} id="${id}" class="${className} scroll-mt-24 group flex items-center justify-between">
+        return `<h${depth} id="${id}"${stepAttrs} class="${className} scroll-mt-24 group flex items-center justify-between">
             <span>${cleanText}</span>
             <a href="#${id}" class="opacity-0 group-hover:opacity-100 text-bl-muted hover:text-bl-accent transition-opacity ml-2 text-sm font-normal" aria-label="Link to section">#</a>
         </h${depth}>`;
@@ -302,6 +316,7 @@ export function processMarkdown(rawMarkdown: string, currentDocRelPath: string =
         html: rawHtml,
         headings,
         title: pageTitle || 'brainlife Documentation',
+        ...(tutorial ? { tutorial } : {}),
     };
 }
 

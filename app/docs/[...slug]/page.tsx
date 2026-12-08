@@ -6,6 +6,8 @@ import { Metadata } from 'next';
 import { Pencil } from 'lucide-react';
 import DocLayout from '@/components/DocLayout';
 import EzBidsGuide from '@/components/EzBidsGuide';
+import TutorialHeader from '@/components/TutorialHeader';
+import TutorialProgress from '@/components/TutorialProgress';
 import { processMarkdown } from '@/lib/markdown';
 import { getGithubEditUrl } from '@/lib/docsNavigation';
 import { getAssetPath } from '@/lib/basePath';
@@ -32,6 +34,12 @@ function resolveDocFile(slug: string[]): { filePath: string; relativePath: strin
     }
 
     return null;
+}
+
+// The page's HTML split just after its first <h1> (the title), or ['', html] when there is none.
+function splitAfterTitle(html: string): [string, string] {
+    const end = html.indexOf('</h1>');
+    return end === -1 ? ['', html] : [html.slice(0, end + 5), html.slice(end + 5)];
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -92,7 +100,7 @@ export default async function DocPage({ params }: PageProps) {
     }
 
     const raw = fs.readFileSync(/*turbopackIgnore: true*/ doc.filePath, 'utf8');
-    const { html, headings } = processMarkdown(raw, doc.relativePath);
+    const { html, headings, tutorial } = processMarkdown(raw, doc.relativePath);
     const githubEditUrl = getGithubEditUrl(doc.relativePath);
 
     if (doc.relativePath === 'using_ezBIDS.md') {
@@ -138,11 +146,20 @@ export default async function DocPage({ params }: PageProps) {
                     </div>
                 )}
 
-                {/* Rendered Markdown Body */}
-                <div
-                    className="prose-docs"
-                    dangerouslySetInnerHTML={{ __html: html }}
-                />
+                {/* Rendered Markdown Body; a tutorial's header and checklist go right after its title */}
+                {tutorial ? (
+                    <>
+                        <div className="prose-docs" dangerouslySetInnerHTML={{ __html: splitAfterTitle(html)[0] }} />
+                        <TutorialHeader meta={tutorial} />
+                        <TutorialProgress slug={slug.join('/')} />
+                        <div className="prose-docs" dangerouslySetInnerHTML={{ __html: splitAfterTitle(html)[1] }} />
+                    </>
+                ) : (
+                    <div
+                        className="prose-docs"
+                        dangerouslySetInnerHTML={{ __html: html }}
+                    />
+                )}
             </article>
         </DocLayout>
     );
