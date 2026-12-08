@@ -6,6 +6,8 @@ import { Metadata } from 'next';
 import { Pencil } from 'lucide-react';
 import DocLayout from '@/components/DocLayout';
 import EzBidsGuide from '@/components/EzBidsGuide';
+import TutorialHeader from '@/components/TutorialHeader';
+import TutorialProgress from '@/components/TutorialProgress';
 import { processMarkdown } from '@/lib/markdown';
 import { getGithubEditUrl } from '@/lib/docsNavigation';
 import { getAssetPath } from '@/lib/basePath';
@@ -92,7 +94,7 @@ export default async function DocPage({ params }: PageProps) {
     }
 
     const raw = fs.readFileSync(/*turbopackIgnore: true*/ doc.filePath, 'utf8');
-    const { html, headings } = processMarkdown(raw, doc.relativePath);
+    const { html, headings, tutorial } = processMarkdown(raw, doc.relativePath);
     const githubEditUrl = getGithubEditUrl(doc.relativePath);
 
     if (doc.relativePath === 'using_ezBIDS.md') {
@@ -137,6 +139,9 @@ export default async function DocPage({ params }: PageProps) {
                         />
                     </div>
                 )}
+
+                {tutorial && <TutorialHeader meta={tutorial} />}
+                {tutorial && <TutorialProgress slug={slug.join('/')} />}
 
                 {/* Rendered Markdown Body */}
                 <div
