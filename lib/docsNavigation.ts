@@ -64,7 +64,6 @@ export const DOCS_SECTIONS: NavSection[] = [
                 children: [
                     { title: 'Introduction', href: '/docs/tutorial/introduction-to-brainlife', path: 'tutorial/introduction-to-brainlife.md' },
                     { title: 'Anatomy', href: '/docs/tutorial/t1w-preprocessing', path: 'tutorial/t1w-preprocessing.md' },
-                    { title: 'Pipeline Automation', href: '/docs/tutorial/anat-t1-pipeline-tutorial', path: 'tutorial/anat-t1-pipeline-tutorial.md' },
                     { title: 'FMRI Preprocessing', href: '/docs/tutorial/fmri-preprocessing-tutorial', path: 'tutorial/fmri-preprocessing-tutorial.md' },
                     { title: 'DWI Preprocessing', href: '/docs/tutorial/diffusion-preprocessing', path: 'tutorial/diffusion-preprocessing.md' },
                     { title: 'DWI Tractography', href: '/docs/tutorial/diffusion-tractography', path: 'tutorial/diffusion-tractography.md' },
@@ -72,6 +71,7 @@ export const DOCS_SECTIONS: NavSection[] = [
                     { title: 'Cortex Tissue Mapping', href: '/docs/tutorial/cortex-tissue-mapping', path: 'tutorial/cortex-tissue-mapping.md' },
                     { title: 'Structural Network Neuroscience', href: '/docs/tutorial/networkneuroscience-structural', path: 'tutorial/networkneuroscience-structural.md' },
                     { title: 'Functional Network Neuroscience', href: '/docs/tutorial/networkneuroscience-functional', path: 'tutorial/networkneuroscience-functional.md' },
+                    { title: 'Pipeline Automation', href: '/docs/tutorial/anat-t1-pipeline-tutorial', path: 'tutorial/anat-t1-pipeline-tutorial.md' },
                     { title: 'Clairvoy (Concussion Prediction)', href: '/docs/tutorial/using-clairvoy', path: 'tutorial/using-clairvoy.md' },
                     { title: 'ezBIDS Tutorial', href: '/docs/tutorial/ezBIDS', path: 'tutorial/ezBIDS.md', icon: 'EzBids' },
                     { title: 'Mobile', href: '/docs/tutorial/mobile', path: 'tutorial/mobile.md' },
