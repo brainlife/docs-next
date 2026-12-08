@@ -10,7 +10,7 @@ test('picks the newest unexpired brainlife token for the email', () => {
     const old = jwt({ iss: 'https://brainlife.io/auth', iat: now - 100, exp: now + 3600, profile: { email: 'a@x.org' } });
     const fresh = jwt({ iss: 'https://brainlife.io/auth', iat: now - 10, exp: now + 3600, profile: { email: 'a@x.org' } });
     const other = jwt({ iss: 'https://brainlife.io/auth', iat: now, exp: now + 3600, profile: { email: 'b@x.org' } });
-    const raw = Buffer.from(`junk\u0001${old}\u0000more${other}\u0001${fresh}tail`, 'latin1');
+    const raw = Buffer.from(`junk\u0001${old}\u0000more${other}\u0001${fresh}\u0000tail`, 'latin1');
     assert.equal(pickToken([raw], 'a@x.org'), fresh);
 });
 
