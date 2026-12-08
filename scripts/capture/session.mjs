@@ -1,21 +1,10 @@
-// A browser session on the brainlife interface for capturing tutorial media. Signed in with the token in
-// ~/.config/brainlife/jwt (never copied anywhere else). The account's name, email, username and picture are
+// A browser session on the brainlife interface for capturing tutorial media, signed in as the tutorial account
+// (token.mjs). The account's name, email, username and picture are
 // replaced on every page, including during recordings, so no capture shows who made it.
-import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import path from 'node:path';
 import { chromium } from 'playwright';
+import { readToken } from './token.mjs';
 
 export const STAND_IN = { fullname: 'Tutorial Learner', email: 'learner@example.org', username: 'learner' };
-
-function readToken() {
-    const token = readFileSync(path.join(homedir(), '.config/brainlife/jwt'), 'utf8').trim();
-    const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
-    if (payload.exp * 1000 < Date.now() + 10 * 60 * 1000) {
-        throw new Error('the brainlife token in ~/.config/brainlife/jwt expires within 10 minutes: sign in again');
-    }
-    return { token, profile: payload.profile || {}, sub: String(payload.sub) };
-}
 
 // Runs in the page: swaps the account's details for stand-ins in text, attributes and inputs, and hides avatars.
 function maskAccount({ pairs, sub }) {
