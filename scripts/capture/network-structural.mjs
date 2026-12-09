@@ -21,10 +21,11 @@ const findParam = (query) => encodeURIComponent(JSON.stringify(query));
 const datasets = async (projectId, find) =>
     (await api(`warehouse/dataset?find=${findParam({ project: projectId, removed: false, ...find })}&select=size%20datatype_tags%20tags%20meta&sort=create_date`)).datasets;
 
-// A dataset's Data-table row, by its size as the table shows it (kB under 1 MB, else MB with one decimal; 10^3 units).
+// A dataset's Data-table row, by its size as the table shows it (10^3 units).
 function sizeText(bytes) {
-    if (bytes < 1e6) return `${Math.round(bytes / 1e3)} kB`;
-    return `${(bytes / 1e6).toFixed(bytes < 1e8 ? 1 : 0)} MB`;
+    // three significant digits, trailing zeros dropped (13.1 MB, 99 MB, 394 kB, 1.6 kB)
+    const [value, unit] = bytes < 1e6 ? [bytes / 1e3, 'kB'] : bytes < 1e9 ? [bytes / 1e6, 'MB'] : [bytes / 1e9, 'GB'];
+    return `${Number(value.toPrecision(3))} ${unit}`;
 }
 const rowFor = (page, dataset) => page.getByRole('row').filter({ hasText: sizeText(dataset.size) }).first();
 

@@ -31,10 +31,10 @@ frontoparietal control, default mode and others, found in nearly everyone[^yeo20
 
 ![From preprocessed resting-state fMRI to a measured network: the Apps and the datatypes they pass on](/tutorials/network-functional/flow.svg)
 
-By the end you will have, for test002, a correlation matrix and its modules like these (examples from public
-projects; this tutorial's own results replace them once its run is captured):
+By the end you will have test002's correlation matrix, 374 regions by 374, its modules, and a drawing of the
+network made by Network Visualization (the drawing below is an example from a public project):
 
-![The end result: a resting-state correlation matrix in the HCP-MMP atlas (example from the public project Diffusion MRI (subject 41, the same HCP-MMP atlas))](/tutorials/network-functional/matrix.webp)
+![The end result: test002's resting-state correlation matrix in the HCP-MMP atlas](/tutorials/network-functional/matrix.webp)
 
 ![The end result: the network drawn by Network Visualization, coloured by module, with its matrix (example from subject 01 of the public project "Networks: Depression vs healthy participants" (OpenNeuro ds002748, 100 volumes, FreeSurfer regions))](/tutorials/network-functional/network-drawing.webp)
 
@@ -71,21 +71,23 @@ compares their overall shape.
    tutorial.
 2. Open your fMRI preprocessing project, go to **2. Data**, and under **test002** tick the four rows below, then
    select **Copy (4)**, choose your network project and select **Submit**:
-    - **func/task** annotated *preprocessed*, source **fMRIPrep - Volume Output**;
-    - **mask** annotated *bold* (*brain*, *bold*, *func*), source **fMRIPrep - Volume Output**;
+    - **func/task** with annotation *space-T1w*, source **fMRIPrep - Volume Output** (the preprocessed BOLD);
+    - **mask** with tag *brain* and **+2** more (hover: *bold*, *func*), source **fMRIPrep - Volume Output**: the
+      BOLD mask. The other mask, tagged *anat* *brain*, is the T1's;
     - **regressors**, source **fMRIPrep - Volume Output**;
     - **freesurfer**, source **Freesurfer 7.3.2**.
 
-    *Screenshot coming: The four fMRIPrep and FreeSurfer datasets ticked. It is captured when this step is run for the tutorial.*
+    ![The four datasets ticked in the fMRI preprocessing project](/tutorials/network-functional/copy-select.webp)
 
-!!! note "Clip coming"
-    Clip coming: Copying the four datasets into the network project. It is recorded when this step is run for the tutorial.
+!!! video "Copying fMRIPrep's outputs into the network project (the FreeSurfer output had been copied the same way already, so three rows here)"
+    src: /tutorials/network-functional/copy-clip.mp4
+    poster: /tutorials/network-functional/copy-clip.webp
 
 !!! see
-    Four rows for test002 in your network project's **2. Data**: **freesurfer**, **func/task**, **mask** and
-    **regressors**.
+    The rows for test002 in your network project's **2. Data**: **freesurfer**, **func/task**, **mask** and
+    **regressors** (the screen below was taken later, with the outputs of Steps 2 and 3 among them).
 
-    *Screenshot coming: The four inputs in the network project. It is captured when this step is run for the tutorial.*
+    ![The inputs in the network project](/tutorials/network-functional/data-inputs.webp)
 
 !!! failed
     - **Two func/task rows.** fMRIPrep's output is annotated *preprocessed*; the other is the raw scan. Copy the
@@ -103,24 +105,47 @@ compares their overall shape.
     so each region follows test002's folds. Regions should be functionally uniform: if one region straddles two
     systems, its average time series mixes them and its correlations blur.
 
-1. Tick the **freesurfer** row, select **Stage to process (1)**, create a process named *Functional network* and
-   select **Add and open editor**.
-2. **Add App** → search *Multi-Atlas* → **Multi-Atlas Transfer Tool**. In **Configure App Settings**, set **atlas**
-   to *hcp-mmp-b*. Select **Next**, check that **fsin** is test002's freesurfer, select **Next**, tick
-   **Archive Output** and select **Add App**.
+1. On **2. Data**, tick the **freesurfer** row and select **Stage to process (1)**. Choose **Create a new process**,
+   name it *Functional network* and select **Add and open editor**.
 
-    *Screenshot coming: MaTT with atlas hcp-mmp-b. It is captured when this step is run for the tutorial.*
+    ![Staging test002's FreeSurfer output into a new process](/tutorials/network-functional/stage-fs.webp)
+
+2. In the editor, select **Add App** and search for *Multi-Atlas*. Select the **Multi-Atlas Transfer Tool** card
+   (version 0.0.10), then **Continue with Multi-Atlas Transfer Tool**.
+
+    ![The Multi-Atlas Transfer Tool in the App search](/tutorials/network-functional/matt-search.webp)
+
+3. **Configure App Settings**: open the **atlas** list and choose *hcp-mmp-b*. Select **Next**.
+
+    ![atlas set to hcp-mmp-b](/tutorials/network-functional/matt-settings.webp)
+
+4. **Select Inputs**: **fsin** is already test002's freesurfer (the only one in the process). Select **Next**.
+
+    ![The FreeSurfer input, already chosen](/tutorials/network-functional/matt-inputs.webp)
+
+5. **Configure Outputs**: tick **Archive Output** and select **Add App**.
+
+    ![Archive Output ticked](/tutorials/network-functional/matt-outputs.webp)
+
+!!! video "Adding the Multi-Atlas Transfer Tool and starting the run"
+    src: /tutorials/network-functional/matt-launch-clip.mp4
+    poster: /tutorials/network-functional/matt-launch-clip.webp
 
 !!! see
+    The App on the canvas, linked to the FreeSurfer input and to the four outputs it will make; in the **Process**
+    panel it is **Requested**, then **Running**.
+
+    ![MaTT requested in the Functional network process](/tutorials/network-functional/matt-requested.webp)
+
     About 10 minutes later, new rows in **2. Data** annotated *hcp-mmp-b*: a **parcellation/volume** (the one you
-    need), a **mask** and the parcellation on the cortical surface.
+    need), a **mask** and the parcellation on the cortical surface. Rows still being stored show a turning icon
+    instead of a size for a minute or two.
 
-    *Screenshot coming: The parcellation in the project. It is captured when this step is run for the tutorial.*
+    ![MaTT's outputs for test002, the parcellation/volume highlighted](/tutorials/network-functional/data-parc.webp)
 
-    The parcellation itself: 374 regions, one colour each. Here it is on test001, the structural tutorial's subject;
-    test002's follows its own folds but looks alike.
+    The parcellation itself, drawn from its file: 374 regions, one colour each, following test002's own folds.
 
-    ![The HCP-MMP parcellation on test001 (axial slices, front at the top, left on the left)](/tutorials/network-functional/parcellation.webp)
+    ![test002's HCP-MMP parcellation (axial slices, front at the top, left on the left)](/tutorials/network-functional/parcellation.webp)
 
 !!! failed
     - **MaTT failed.** It needs a complete FreeSurfer run (`recon-all` with surfaces). Read the end of its log; a
@@ -140,24 +165,44 @@ compares their overall shape.
     - **Band-pass filtering**, keeping 0.008–0.08 Hz, where resting-state fluctuations are strongest.
     - **Averaging** the cleaned voxels of each region into one time series.
 
-1. In the editor, **Add App** → **fMRI Timeseries Extraction**. Keep the defaults (**strategy** *36P*, **lowpass**
-   0.08, **highpass** 0.008, **inspace** *data*: the parcellation is resampled to the BOLD voxels).
-2. **Select Inputs**: **fmri** the preprocessed func/task, **parc** the *hcp-mmp-b* parcellation from Step 2,
-   **confounds** the regressors, **mask** the bold mask. The parcellation is an output of MaTT in the same process,
-   so you can add this App before MaTT finishes: it starts when its inputs are ready.
-3. Tick **Archive Output** and select **Add App**.
+1. Put the three fMRIPrep datasets into the process: on **2. Data**, tick the **func/task**, **mask** and
+   **regressors** rows, select **Stage to process (3)**, choose **Add to an existing process**, pick
+   *Functional network* and select **Add and open editor**.
 
-    *Screenshot coming: fMRI Timeseries Extraction's inputs. It is captured when this step is run for the tutorial.*
+    ![Staging fMRIPrep's outputs into the existing process](/tutorials/network-functional/stage-existing.webp)
+
+2. **Add App** → search *Timeseries* → **fMRI Timeseries Extraction** (version 0.1.6) → **Continue with fMRI
+   Timeseries Extraction**.
+3. **Configure App Settings**: keep the defaults: **strategy** *36P - Satterthwaite 36 parameter strategy*,
+   **smoothfwhm** 0 (no smoothing), **tr** empty (read from the dataset: 2.2 s), **lowpass** 0.08, **highpass** 0.008.
+   Select **Next**.
+
+    ![fMRI Timeseries Extraction's settings](/tutorials/network-functional/ts-settings.webp)
+
+4. **Select Inputs**: with one dataset of each kind in the process, all four are chosen for you: **fmri** the
+   func/task (*preprocessed*, *space-T1w*), **parc** the parcellation from MaTT, **confounds** the regressors and
+   **mask** the BOLD mask (*func*). Check each **Source**, then select **Next**.
+
+    ![The first two inputs](/tutorials/network-functional/ts-inputs.webp)
+
+    ![The confounds and the mask](/tutorials/network-functional/ts-inputs-2.webp)
+
+5. **Configure Outputs**: tick **Archive Output** and select **Add App**.
+
+!!! video "Adding fMRI Timeseries Extraction and starting the run"
+    src: /tutorials/network-functional/ts-launch-clip.mp4
+    poster: /tutorials/network-functional/ts-launch-clip.webp
 
 !!! see
-    A **timeseries** dataset (and a cleaned func/task image). Its `timeseries.tsv.gz` has one column per region and one
-    row per volume. Four regions drawn from it: slow fluctuations of a few cycles per minute, as the 0.008–0.08 Hz
-    filter leaves.
+    A **timeseries** dataset (and the cleaned func/task image), a few minutes later. Its `timeseries.tsv.gz` has one
+    column per region (374) and one row per volume (818, one every 2.2 s: 30 minutes). Four of test002's regions,
+    drawn from it:
 
-    ![Denoised time series of four regions: example](/tutorials/network-functional/timeseries.webp)
+    ![Denoised time series of four of test002's regions](/tutorials/network-functional/timeseries.webp)
 
-    *Example: fMRI Timeseries Extraction (36P, the same defaults) on subject 01 of the public project "Networks: Depression vs healthy participants" (OpenNeuro ds002748, 100 volumes, FreeSurfer regions); test002's own replaces it once this tutorial's run is captured. With 30 minutes of data,
-    test002's series are about seven times longer.*
+    Slow fluctuations, a few cycles per minute, as the 0.008–0.08 Hz filter leaves. Left and right V1 rise and fall
+    together (r = 0.87 over the 30 minutes); the motor and default-mode regions follow their own course (r between
+    −0.27 and −0.01 with V1). That shared rhythm between the two V1s is functional connectivity.
 
 !!! check "Why can't you simply correlate the raw BOLD signals of two regions?"
     Because much of what they share is not neural: head motion, breathing and the heartbeat change the signal in
@@ -179,19 +224,29 @@ compares their overall shape.
     explained by all other regions, closer to direct connections, but it needs far more time points to estimate
     well.
 
-1. **Add App** → **Time series to network** (version *0.2.1*). Keep **method** *correlation*.
-2. **Select Inputs**: the **timeseries** from Step 3. Tick **Archive Output** and select **Add App**.
+1. **Add App** → search *Time series to network* → **Time series to network 0.2.1** (the card without a version
+   number is the older 0.2). Keep **method** *Correlation - Use Pearson correlation*; select **Next**.
+
+    ![Time series to network: method Correlation](/tutorials/network-functional/ts2net-settings.webp)
+
+2. **Select Inputs**: **timeseries** is the output of Step 3, chosen already, even if that run hasn't finished: the
+   editor lets you add the next App now, and it starts when its input is ready. Select **Next**, tick
+   **Archive Output** and select **Add App**.
+
+    ![Its input, the time series from Step 3](/tutorials/network-functional/ts2net-inputs.webp)
 
 !!! see
-    A **network** dataset. Its matrix, ordered as the parcellation (left cortex, right cortex, subcortex):
+    A **network** dataset (about 1 MB) a few minutes later. Its matrix, drawn from its `network.json.gz`, ordered as
+    the parcellation (left cortex, right cortex, subcortex):
 
-    ![A resting-state correlation matrix in the HCP-MMP atlas: example](/tutorials/network-functional/matrix.webp)
+    ![test002's correlation matrix](/tutorials/network-functional/matrix.webp)
 
-    *Example from the public project *Diffusion MRI* (subject 41, the same HCP-MMP atlas), made with the fMRI to Connectivity Matrices App; test002's own replaces it once this tutorial's run is captured.*
-
-    - Positive and negative correlations are about equally common here, because global signal regression centres
-      the correlations near zero. The strongest are between matching left and right regions (the red diagonal lines
-      in the off-diagonal squares).
+    - Positive and negative correlations are equally common (50 % each; mean r = 0.02), because global signal
+      regression centres the correlations near zero.
+    - The thin red diagonal lines in the left–right squares are matching regions of the two hemispheres: mean
+      r = 0.46 between a region and its mirror image, against 0.01 for other left–right pairs.
+    - Red blocks along the diagonal are groups of regions that work together: the systems that the modules will
+      find in Step 6.
     - Unlike the structural matrix, no cell is empty.
 
 !!! check "Region A and region C correlate at r = 0.5, but have no white matter pathway between them. How?"
@@ -208,19 +263,22 @@ compares their overall shape.
     with weaker connectivity overall, weaker and noisier edges get in[^vandenheuvel2017]. Studies check that results
     hold over a range of thresholds.
 
-1. **Add App** → **Network Preprocess** (version *0.2.1*). Set **transform** to *positive*, **percentile** to
-   *0.1* and tick **retain-weights** (keep the correlations as weights rather than 1s). Leave **threshold** empty.
-2. **Select Inputs**: the **network** from Step 4. Tick **Archive Output** and select **Add App**.
+1. **Add App** → **Network Preprocess 0.2.1**. Set **transform** to *Positive - Uses only positive weights* (the
+   default is *Absolute Values*), tick **retain-weights** (it shows *Enabled*: the correlations stay as weights
+   rather than becoming 1s), and type *0.1* in **percentile** (keep the top 10 %). Leave **threshold** empty and the
+   **ADVANCED SETTINGS** as they are. Select **Next**.
 
-    *Screenshot coming: Network Preprocess settings. It is captured when this step is run for the tutorial.*
+    ![Network Preprocess: Positive, retain-weights, percentile 0.1](/tutorials/network-functional/preprocess-settings.webp)
+
+2. **Select Inputs**: the **network** from Step 4 is chosen. Select **Next**, tick **Archive Output** and select
+   **Add App**.
 
 !!! see
-    A **network** dataset annotated **network-preprocess**, its matrix now mostly empty:
+    A **network** dataset annotated **network-preprocess**, its matrix now mostly empty: 3,456 edges of 69,751
+    (half of them were positive, and 10 % of those are kept), every one with r ≥ 0.37. The blocks and the
+    left–right lines survive; the weak, noisy correlations are gone.
 
-    ![A matrix after Network Preprocess: example](/tutorials/network-functional/matrix-thresholded.webp)
-
-    *Example: Network Preprocess on subject 01 of the public project "Networks: Depression vs healthy participants" (OpenNeuro ds002748, 100 volumes, FreeSurfer regions), run with other settings than yours (the strongest 5 % of edges by
-    absolute value, positive and negative kept as two layers, shown red and blue); test002's own replaces it once this tutorial's run is captured.*
+    ![test002's matrix after Network Preprocess](/tutorials/network-functional/matrix-thresholded.webp)
 
 !!! check "Why not threshold at a fixed r, say 0.3, for every subject?"
     You can (the **threshold** setting), and it keeps every edge with the same meaning. But subjects with generally
@@ -235,20 +293,51 @@ compares their overall shape.
     networks. **Network Measurements** then computes degree, strength, clustering, betweenness, the participation
     coefficient and network-wide summaries[^rubinov2010]. Regions with high participation link several systems.
 
-1. **Add App** → **Network Communities** (version *0.3.1*), defaults (*louvain*, *modularity*, resolution 1); input:
-   the *network-preprocess* network. Archive and add.
-2. **Add App** → **Network Measurements** (version *0.2.1*), **richClubPercentage** 80; input: the network annotated
-   *communities*. Archive and add.
+1. **Add App** → **Network Communities 0.3.1**. Keep **method** *Louvain*; under **ADVANCED SETTINGS** the
+   **louvain-quality-function** is *Modularity* (louvain-resolution, 1, is only used by other quality functions).
+   Select **Next**.
+
+    ![Network Communities: method Louvain](/tutorials/network-functional/communities-settings.webp)
+
+2. **Select Inputs**: the process now holds two networks, so none is chosen for you. Open **select one dataset...**
+   and pick the one whose source is **Network Preprocess 0.2.1** (tags *network-preprocess*, *time series*). Select
+   **Next**, tick **Archive Output**, **Add App**.
+
+    ![Choosing the thresholded network](/tutorials/network-functional/communities-choose.webp)
+
+3. **Add App** → **Network Measurements 0.2.1**. Its one setting, **richClubPercentage** (80), is under
+   **ADVANCED SETTINGS**; keep it. For the input pick the network whose source is **Network Communities 0.3.1**.
+   Archive and **Add App**.
+
+    ![Choosing the network with modules for Network Measurements](/tutorials/network-functional/measurements-choose.webp)
 
 !!! see
-    Two more **network** datasets, annotated **communities** and **measurements**. Ordering the matrix by module shows
-    the modules as blocks along the diagonal; each region also gets a degree and a participation coefficient:
+    Two more **network** datasets, annotated **communities** and **measurements**. The measures are in the
+    measurements network's `network.json.gz`, one set per region and one for the whole network. For test002:
 
-    ![Modules and participation: example](/tutorials/network-functional/modules.webp)
+    ![Degree, strength and clustering of test002's 374 regions](/tutorials/network-functional/measures.webp)
 
-    *Example: Network Communities (Louvain) and Network Measurements on subject 01 of the public project "Networks: Depression vs healthy participants" (OpenNeuro ds002748, 100 volumes, FreeSurfer regions); test002's own replaces it once this tutorial's run is captured. Left: |r| ordered by module,
-    each module boxed. Right: degree against participation coefficient; regions with zero participation keep all
-    their edges inside one module.*
+    - **Degree**: on average each region keeps 18 of its 373 possible edges, but a few keep around 60: the hubs,
+      here regions of the posterior parietal and lateral occipital cortex (L_PGp, R_IPS1, L_IP0, R_V3CD). 11 regions
+      keep none: none of their correlations is in the top 10 %.
+    - **Clustering**: 0.55 on average; the neighbours of a region are usually connected to each other.
+    - **Network-wide** (in the file's metadata): assortativity 0.59 (hubs link to hubs) and rich-club coefficient
+      0.40.
+
+    The modules: test002's thresholded network split by Louvain, regions ordered by module (left), and the same
+    network drawn with connected regions pulled together, coloured by module (right):
+
+    ![test002's modules](/tutorials/network-functional/modules.webp)
+
+    Six large modules (Q = 0.64), each spanning both hemispheres, unlike the mostly one-sided structural modules.
+    They match known resting-state systems: one holds V1 and the dorsal visual and parietal areas, one the
+    somatomotor and auditory cortex (areas 1–4, A1), one the default-mode regions (posterior cingulate, medial
+    prefrontal), one the cingulo-opercular regions with the thalamus, one frontoparietal control regions, one the
+    medial temporal lobe with hippocampus and amygdala.
+
+    *The modules here were computed with networkx's Louvain (the same method, modularity, resolution 1) from the
+    thresholded network, because Network Communities could not run on brainlife's public computers when this page
+    was written (see If it failed).*
 
 !!! check "Clustering is higher in this network than in a random network with the same degrees. Does that prove the brain is locally specialised?"
     Not on its own. Correlation networks are clustered by construction, because correlations are transitive: a
@@ -258,16 +347,32 @@ compares their overall shape.
 !!! failed
     - **Modularity is missing from the measures.** Network Measurements ran on the Step 5 network instead of the one
       annotated *communities*.
+    - **Network Communities stays Requested: "No resource currently available to run this task".** When this page
+      was written (December 2026), Network Communities 0.3.1 and Network Visualization 0.2.1 were not enabled on any
+      of brainlife.io's public computers, so their runs wait without starting; Network Measurements then waits on
+      them too. Add a second Network Measurements with the Step 5 network as its input to get every measure except
+      modularity and participation, and ask on the [brainlife.io Slack](https://brainlife.slack.com) for the two Apps
+      to be enabled.
 
 ## Step 7: Draw the network, and compare {time=10 min}
 
 !!! why
-    The drawing shows the modules as clusters. Comparing it with the structural network shows what this tutorial's
-    background says in words: both networks are modular, but the functional one is denser, more clustered and
-    organised by systems that span both hemispheres.
+    The drawing shows the modules as clusters. Comparing the two kinds of connectome shows what the background says
+    in words: both are modular, but the structural one is sparse, mostly within each hemisphere and between
+    neighbouring regions, while the functional one is full before thresholding and organised in systems that span
+    both hemispheres.
 
-1. **Add App** → **Network Visualization** (version *0.2.1*), defaults; input: the *measurements* network. Archive and
-   add.
+1. **Add App** → **Network Visualization 0.2.1**. Keep **color-property** and **size-property** at *degree* and
+   **plot-labels** *Enabled* (typing *community* in **color-property** colours the nodes by module instead). For the
+   input pick the network whose source is **Network Measurements 0.2.1**. Archive and **Add App**.
+
+    ![Network Visualization's settings](/tutorials/network-functional/visualization-settings.webp)
+
+    The process now holds the whole chain. In the **Process** panel each App shows its status: finished, running,
+    or **Requested** and *Waiting on dependencies* until the one before it finishes.
+
+    ![The chain in the Process panel](/tutorials/network-functional/chain-requested.webp)
+
 2. When it finishes, open the **pdf** dataset with **Visualize** → **File Viewer** → `report.pdf`.
 
 !!! see
@@ -275,8 +380,10 @@ compares their overall shape.
 
     ![Network Visualization's report: example](/tutorials/network-functional/network-drawing.webp)
 
-    *Example: Network Visualization on subject 01 of the public project "Networks: Depression vs healthy participants" (OpenNeuro ds002748, 100 volumes, FreeSurfer regions), coloured by module (this tutorial's default colours by degree);
-    test002's own replaces it once this tutorial's run is captured.*
+    *Example: Network Visualization on subject 01 of the public project "Networks: Depression vs healthy participants"
+    (OpenNeuro ds002748, 100 volumes, FreeSurfer regions), coloured by module (this tutorial's default colours by
+    degree). test002's run of Network Visualization was waiting for a computer when this page was written (see Step
+    6, If it failed); its drawing, made with networkx, is in Step 6.*
 
     Structural and functional connectivity of one person, side by side, in the same atlas:
 
