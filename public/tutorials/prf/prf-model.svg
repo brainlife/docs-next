@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" font-family="Work Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">The population receptive field model</title>
+  <desc id="d">Left: the stimulus, a flickering bar that sweeps across the screen while the participant looks at the central dot. Middle: the model of one voxel's population receptive field, a round Gaussian at position x, y with size sigma; its distance from the centre is the eccentricity and its direction is the polar angle. Right: the overlap between bar and pRF at each moment, delayed and smoothed by the haemodynamic response, gives a predicted BOLD time series. The fit chooses x, y and sigma so the prediction matches the measured signal; the variance explained says how well it does.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d6a92"/>
+    </marker>
+    <radialGradient id="prf">
+      <stop offset="0" stop-color="#e57536" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#e57536" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#e57536" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="field"><circle cx="110" cy="170" r="80"/></clipPath>
+    <clipPath id="field2"><circle cx="390" cy="170" r="80"/></clipPath>
+  </defs>
+  <rect width="960" height="380" rx="14" fill="#ffffff"/>
+
+  <!-- 1 stimulus -->
+  <text x="110" y="40" font-size="16" font-weight="600" text-anchor="middle" fill="#1d2230">1. Stimulus</text>
+  <text x="110" y="62" font-size="13" text-anchor="middle" fill="#5a6273">a bar sweeps across the screen</text>
+  <circle cx="110" cy="170" r="80" fill="#9aa1ad"/>
+  <g clip-path="url(#field)"><rect x="112" y="92" width="14" height="16" fill="#ffffff"/><rect x="126" y="92" width="14" height="16" fill="#1d2230"/><rect x="112" y="108" width="14" height="16" fill="#1d2230"/><rect x="126" y="108" width="14" height="16" fill="#ffffff"/><rect x="112" y="124" width="14" height="16" fill="#ffffff"/><rect x="126" y="124" width="14" height="16" fill="#1d2230"/><rect x="112" y="140" width="14" height="16" fill="#1d2230"/><rect x="126" y="140" width="14" height="16" fill="#ffffff"/><rect x="112" y="156" width="14" height="16" fill="#ffffff"/><rect x="126" y="156" width="14" height="16" fill="#1d2230"/><rect x="112" y="172" width="14" height="16" fill="#1d2230"/><rect x="126" y="172" width="14" height="16" fill="#ffffff"/><rect x="112" y="188" width="14" height="16" fill="#ffffff"/><rect x="126" y="188" width="14" height="16" fill="#1d2230"/><rect x="112" y="204" width="14" height="16" fill="#1d2230"/><rect x="126" y="204" width="14" height="16" fill="#ffffff"/><rect x="112" y="220" width="14" height="16" fill="#ffffff"/><rect x="126" y="220" width="14" height="16" fill="#1d2230"/><rect x="112" y="236" width="14" height="16" fill="#1d2230"/><rect x="126" y="236" width="14" height="16" fill="#ffffff"/></g>
+  <circle cx="110" cy="170" r="80" fill="none" stroke="#5a6273" stroke-width="1.5"/>
+  <circle cx="110" cy="170" r="4" fill="#e03131"/>
+  <line x1="150" y1="268" x2="70" y2="268" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="110" y="292" font-size="12.5" text-anchor="middle" fill="#5a6273">eyes stay on the red dot;</text>
+  <text x="110" y="308" font-size="12.5" text-anchor="middle" fill="#5a6273">bars, wedges or rings cover</text>
+  <text x="110" y="324" font-size="12.5" text-anchor="middle" fill="#5a6273">every part of the visual field</text>
+
+  <text x="250" y="176" font-size="30" text-anchor="middle" fill="#3d6a92">×</text>
+
+  <!-- 2 pRF -->
+  <text x="390" y="40" font-size="16" font-weight="600" text-anchor="middle" fill="#1d2230">2. One voxel's pRF</text>
+  <text x="390" y="62" font-size="13" text-anchor="middle" fill="#5a6273">a Gaussian: centre (x, y), size σ</text>
+  <circle cx="390" cy="170" r="80" fill="#f4f5f7" stroke="#5a6273" stroke-width="1.5"/>
+  <line x1="310" y1="170" x2="470" y2="170" stroke="#c9cfd6"/>
+  <line x1="390" y1="90" x2="390" y2="250" stroke="#c9cfd6"/>
+  <g clip-path="url(#field2)"><circle cx="422" cy="146" r="26" fill="url(#prf)"/></g>
+  <circle cx="422" cy="146" r="12" fill="none" stroke="#e57536" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <line x1="390" y1="170" x2="422" y2="146" stroke="#1d2230" stroke-width="2"/>
+  <path d="M 412 170 A 22 22 0 0 0 407.6 156.8" fill="none" stroke="#1d2230" stroke-width="1.5"/>
+  <circle cx="422" cy="146" r="2.5" fill="#1d2230"/>
+  <text x="440" y="132" font-size="13" fill="#1d2230">σ</text>
+  <text x="395" y="153" font-size="12.5" fill="#1d2230">r</text>
+  <text x="416" y="166" font-size="12.5" fill="#1d2230">θ</text>
+  <text x="390" y="282" font-size="12.5" text-anchor="middle" fill="#5a6273"><tspan font-weight="600">eccentricity</tspan> r: how far from the centre</text>
+  <text x="390" y="300" font-size="12.5" text-anchor="middle" fill="#5a6273"><tspan font-weight="600">polar angle</tspan> θ: in which direction</text>
+  <text x="390" y="318" font-size="12.5" text-anchor="middle" fill="#5a6273"><tspan font-weight="600">size</tspan> σ: how much of the field it sees</text>
+
+  <text x="530" y="176" font-size="22" text-anchor="middle" fill="#3d6a92">→</text>
+  <text x="530" y="200" font-size="11" text-anchor="middle" fill="#5a6273">overlap,</text>
+  <text x="530" y="214" font-size="11" text-anchor="middle" fill="#5a6273">then HRF</text>
+
+  <!-- 3 time series -->
+  <text x="760" y="40" font-size="16" font-weight="600" text-anchor="middle" fill="#1d2230">3. Prediction vs. measurement</text>
+  <text x="760" y="62" font-size="13" text-anchor="middle" fill="#5a6273">four bar sweeps, one voxel</text>
+  <g transform="translate(600 105)">
+    <rect x="-8" y="-8" width="336" height="136" rx="8" fill="#f4f5f7"/>
+    <path d="M0.0,58.9 L2.5,112.3 L5.0,77.8 L7.6,89.2 L10.1,87.8 L12.6,84.6 L15.1,104.0 L17.6,78.8 L20.2,77.2 L22.7,14.8 L25.2,35.1 L27.7,28.6 L30.3,21.3 L32.8,27.4 L35.3,40.4 L37.8,44.7 L40.3,47.3 L42.9,66.9 L45.4,61.9 L47.9,82.0 L50.4,83.8 L52.9,68.9 L55.5,82.0 L58.0,94.5 L60.5,89.9 L63.0,80.0 L65.5,62.1 L68.1,86.5 L70.6,85.6 L73.1,70.9 L75.6,92.9 L78.2,86.0 L80.7,72.4 L83.2,75.9 L85.7,81.5 L88.2,74.8 L90.8,115.1 L93.3,69.0 L95.8,88.0 L98.3,88.1 L100.8,52.7 L103.4,32.2 L105.9,31.5 L108.4,30.9 L110.9,18.5 L113.4,27.0 L116.0,21.9 L118.5,42.4 L121.0,60.4 L123.5,59.0 L126.1,81.2 L128.6,94.4 L131.1,79.8 L133.6,81.4 L136.1,91.1 L138.7,97.0 L141.2,83.9 L143.7,113.9 L146.2,75.5 L148.7,77.1 L151.3,101.6 L153.8,81.9 L156.3,93.8 L158.8,73.8 L161.3,106.3 L163.9,93.3 L166.4,74.4 L168.9,69.2 L171.4,107.7 L173.9,88.4 L176.5,78.8 L179.0,89.7 L181.5,64.1 L184.0,96.4 L186.6,78.1 L189.1,93.0 L191.6,60.5 L194.1,69.0 L196.6,60.2 L199.2,60.3 L201.7,6.8 L204.2,9.6 L206.7,10.0 L209.2,13.1 L211.8,34.1 L214.3,58.4 L216.8,71.8 L219.3,81.2 L221.8,62.8 L224.4,100.5 L226.9,93.5 L229.4,91.9 L231.9,86.0 L234.5,81.2 L237.0,101.1 L239.5,105.0 L242.0,83.6 L244.5,68.7 L247.1,73.8 L249.6,80.1 L252.1,86.3 L254.6,79.2 L257.1,85.4 L259.7,72.6 L262.2,89.8 L264.7,74.6 L267.2,68.5 L269.7,47.2 L272.3,35.2 L274.8,-5.1 L277.3,0.6 L279.8,2.3 L282.4,51.8 L284.9,44.1 L287.4,59.9 L289.9,57.9 L292.4,99.6 L295.0,66.0 L297.5,71.7 L300.0,102.0" fill="none" stroke="#8a919e" stroke-width="1.4"/>
+    <path d="M0.0,82.6 L2.5,82.6 L5.0,82.6 L7.6,82.6 L10.1,82.5 L12.6,82.1 L15.1,80.5 L17.6,76.1 L20.2,67.1 L22.7,53.4 L25.2,37.7 L27.7,24.5 L30.3,18.0 L32.8,19.7 L35.3,28.1 L37.8,40.2 L40.3,52.9 L42.9,64.1 L45.4,73.1 L47.9,79.6 L50.4,84.1 L52.9,86.9 L55.5,88.3 L58.0,88.6 L60.5,87.7 L63.0,86.2 L65.5,84.6 L68.1,83.4 L70.6,82.8 L73.1,82.6 L75.6,82.6 L78.2,82.6 L80.7,82.6 L83.2,82.6 L85.7,82.6 L88.2,82.5 L90.8,82.2 L93.3,80.8 L95.8,76.9 L98.3,68.7 L100.8,55.9 L103.4,40.4 L105.9,26.3 L108.4,18.4 L110.9,18.8 L113.4,26.4 L116.0,38.2 L118.5,51.1 L121.0,62.6 L123.5,71.9 L126.1,78.8 L128.6,83.6 L131.1,86.6 L133.6,88.2 L136.1,88.6 L138.7,87.9 L141.2,86.5 L143.7,84.9 L146.2,83.5 L148.7,82.8 L151.3,82.6 L153.8,82.6 L156.3,82.6 L158.8,82.6 L161.3,82.6 L163.9,82.6 L166.4,82.6 L168.9,82.6 L171.4,82.6 L173.9,82.6 L176.5,82.6 L179.0,82.6 L181.5,82.6 L184.0,82.6 L186.6,82.2 L189.1,80.8 L191.6,76.9 L194.1,68.7 L196.6,55.9 L199.2,40.4 L201.7,26.3 L204.2,18.4 L206.7,18.8 L209.2,26.4 L211.8,38.2 L214.3,51.0 L216.8,62.5 L219.3,71.9 L221.8,78.8 L224.4,83.6 L226.9,86.6 L229.4,88.2 L231.9,88.6 L234.5,87.9 L237.0,86.5 L239.5,84.9 L242.0,83.5 L244.5,82.8 L247.1,82.6 L249.6,82.6 L252.1,82.6 L254.6,82.6 L257.1,82.5 L259.7,82.1 L262.2,80.6 L264.7,76.2 L267.2,67.2 L269.7,53.5 L272.3,37.8 L274.8,24.6 L277.3,18.0 L279.8,19.7 L282.4,28.1 L284.9,40.2 L287.4,52.8 L289.9,64.1 L292.4,73.0 L295.0,79.6 L297.5,84.1 L300.0,86.9" fill="none" stroke="#3d6a92" stroke-width="2.6"/>
+    <line x1="0" y1="128" x2="300" y2="128" stroke="#5a6273"/>
+    <text x="300" y="145" font-size="11.5" text-anchor="end" fill="#5a6273">time →</text>
+  </g>
+  <line x1="610" y1="268" x2="634" y2="268" stroke="#8a919e" stroke-width="2"/>
+  <text x="640" y="272" font-size="12.5" fill="#5a6273">measured BOLD</text>
+  <line x1="760" y1="268" x2="784" y2="268" stroke="#3d6a92" stroke-width="3"/>
+  <text x="790" y="272" font-size="12.5" fill="#5a6273">model prediction</text>
+  <text x="760" y="300" font-size="12.5" text-anchor="middle" fill="#5a6273">the fit tries many (x, y, σ) and keeps the best;</text>
+  <text x="760" y="318" font-size="12.5" text-anchor="middle" fill="#5a6273"><tspan font-weight="600">variance explained</tspan> (here 0.78) says how well</text>
+  <text x="760" y="336" font-size="12.5" text-anchor="middle" fill="#5a6273">the best prediction matches the measurement</text>
+</svg>

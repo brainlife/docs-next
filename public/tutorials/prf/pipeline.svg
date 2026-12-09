@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="Work Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">The two ways to get retinotopic maps on brainlife.io</title>
+  <desc id="d">Top, what you run in this tutorial: a FreeSurfer reconstruction goes into the Benson14 Retinotopy App, which predicts polar angle, eccentricity, pRF size and visual areas (datatype neuro/prf) plus a visual-area parcellation. Bottom, the measured route: retinotopy fMRI runs, the stimulus apertures and FreeSurfer go into a pRF-fitting App, which writes the same maps plus variance explained.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d6a92"/>
+    </marker>
+    <marker id="arrowg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a919e"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="14" fill="#ffffff"/>
+
+  <!-- predicted route (this tutorial) -->
+  <rect x="20" y="20" width="920" height="170" rx="12" fill="#eff2ee" stroke="#c9cfd6"/>
+  <text x="40" y="48" font-size="15" font-weight="600" fill="#3d6a92">In this tutorial: maps predicted from anatomy</text>
+
+  <rect x="40" y="70" width="230" height="100" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="155" y="100" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Cortical surfaces</text>
+  <text x="155" y="124" font-size="14" text-anchor="middle" fill="#6b8a1e">neuro/freesurfer</text>
+  <text x="155" y="148" font-size="13" text-anchor="middle" fill="#5a6273">copied, or from the Anatomy tutorial</text>
+
+  <rect x="355" y="70" width="230" height="100" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="470" y="100" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Benson14 Retinotopy</text>
+  <text x="470" y="124" font-size="13" text-anchor="middle" fill="#5a6273">fits a retinotopic template</text>
+  <text x="470" y="146" font-size="13" text-anchor="middle" fill="#5a6273">to the subject's folds · ~10 min</text>
+
+  <rect x="670" y="62" width="250" height="116" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="795" y="88" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Predicted maps</text>
+  <text x="795" y="110" font-size="14" text-anchor="middle" fill="#6b8a1e">neuro/prf</text>
+  <text x="795" y="130" font-size="13" text-anchor="middle" fill="#5a6273">polar angle · eccentricity · size</text>
+  <text x="795" y="150" font-size="14" text-anchor="middle" fill="#6b8a1e">parcellation (varea)</text>
+  <text x="795" y="168" font-size="13" text-anchor="middle" fill="#5a6273">V1, V2, V3, hV4, V3a/b, LO, TO, VO</text>
+
+  <line x1="272" y1="120" x2="349" y2="120" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="587" y1="120" x2="664" y2="120" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- measured route -->
+  <rect x="20" y="210" width="920" height="170" rx="12" fill="#ffffff" stroke="#c9cfd6" stroke-dasharray="6 5"/>
+  <text x="40" y="238" font-size="15" font-weight="600" fill="#5a6273">With retinotopy scans: maps measured with a pRF model</text>
+
+  <rect x="40" y="255" width="230" height="110" rx="10" fill="#ffffff" stroke="#b9c0ca" stroke-width="2"/>
+  <text x="155" y="280" font-size="14" text-anchor="middle" fill="#6b8a1e">neuro/func/task</text>
+  <text x="155" y="298" font-size="12.5" text-anchor="middle" fill="#5a6273">bars, wedges or rings runs</text>
+  <text x="155" y="322" font-size="14" text-anchor="middle" fill="#6b8a1e">neuro/stimulus</text>
+  <text x="155" y="340" font-size="12.5" text-anchor="middle" fill="#5a6273">where the stimulus was, each TR</text>
+  <text x="155" y="358" font-size="12.5" text-anchor="middle" fill="#5a6273">+ neuro/freesurfer</text>
+
+  <rect x="355" y="265" width="230" height="90" rx="10" fill="#ffffff" stroke="#b9c0ca" stroke-width="2"/>
+  <text x="470" y="295" font-size="15" font-weight="600" text-anchor="middle" fill="#5a6273">pRF model fit</text>
+  <text x="470" y="318" font-size="13" text-anchor="middle" fill="#5a6273">e.g. pRFLife with mrTools</text>
+  <text x="470" y="338" font-size="13" text-anchor="middle" fill="#5a6273">hours per subject</text>
+
+  <rect x="670" y="265" width="250" height="90" rx="10" fill="#ffffff" stroke="#b9c0ca" stroke-width="2"/>
+  <text x="795" y="292" font-size="15" font-weight="600" text-anchor="middle" fill="#5a6273">Measured maps</text>
+  <text x="795" y="314" font-size="14" text-anchor="middle" fill="#6b8a1e">neuro/prf</text>
+  <text x="795" y="336" font-size="13" text-anchor="middle" fill="#5a6273">the same maps + variance explained</text>
+
+  <line x1="272" y1="310" x2="349" y2="310" stroke="#8a919e" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrowg)"/>
+  <line x1="587" y1="310" x2="664" y2="310" stroke="#8a919e" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#arrowg)"/>
+</svg>
