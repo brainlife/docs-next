@@ -39,20 +39,36 @@ function maskAccount({ pairs, sub }) {
     else document.addEventListener('DOMContentLoaded', start);
 }
 
+// The browser context's options: a desktop window by default, or with `phone` a touch screen the size of a common
+// phone (390 x 844 CSS pixels, drawn at 2x), which the interface treats as a phone.
+export const PHONE = {
+    width: 390,
+    height: 844,
+    userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
+};
+
+export function contextOptions({ width = 1440, height = 900, recordVideoDir, phone = false } = {}) {
+    const size = phone ? { width: PHONE.width, height: PHONE.height } : { width, height };
+    return {
+        viewport: size,
+        deviceScaleFactor: phone ? 2 : 1,
+        colorScheme: 'light',
+        ...(phone ? { isMobile: true, hasTouch: true, userAgent: PHONE.userAgent } : {}),
+        ...(recordVideoDir ? { recordVideo: { dir: recordVideoDir, size } } : {}),
+    };
+}
+
 export async function openSession({
     baseUrl = 'https://connects.brainlife.io',
     signedIn = true,
     width = 1440,
     height = 900,
     recordVideoDir,
+    phone = false,
 } = {}) {
     const browser = await chromium.launch();
-    const context = await browser.newContext({
-        viewport: { width, height },
-        deviceScaleFactor: 1,
-        colorScheme: 'light',
-        ...(recordVideoDir ? { recordVideo: { dir: recordVideoDir, size: { width, height } } } : {}),
-    });
+    const context = await browser.newContext(contextOptions({ width, height, recordVideoDir, phone }));
     if (signedIn) {
         const { token, profile, sub } = readToken();
         const pairs = [
