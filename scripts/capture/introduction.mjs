@@ -3,7 +3,8 @@
 //   npm run capture -- introduction --phase results   (after the run finishes, 30-60 minutes later)
 // The tutorial account's project "My first brainlife project" is made by the first capture and reused after.
 
-import { readToken } from './token.mjs';
+import * as shared from './shared.mjs';
+import { settle, setting, raiseAxial, brainPanels } from './shared.mjs';
 
 const TUTORIAL_PROJECT = '5e7638f6de643b02832a8246'; // public "Tutorial" project with the practice data
 const PROJECT_TITLE = 'My first brainlife project';
@@ -13,19 +14,16 @@ const SETTINGS_ON = ['reorient', 'crop', 'bias']; // the corrections the tutoria
 const OUTPUT_TAG = 'acpc_aligned'; // the tag on FSL Anat's AC-PC aligned T1
 const AXIAL_UP = 5; // mm above where the viewer opens on the aligned T1: above the eyes, through the ventricles
 const AXIAL_UP_ORIGINAL = 40; // the original scan opens lower, at the level of the eyes
-const settle = (page, ms = 2500) => page.waitForTimeout(ms);
 // Subject test001's original anat/t1w row, in the Tutorial project and in the learner's project (its source is the
 // scanner test it came from; FSL Anat's outputs are T1s too, with "FSL Anat (T1)" as their source).
 const t1Row = (page) => page.getByRole('row').filter({ hasText: 'anat/t1w' }).filter({ hasText: 'Siemens Patch Testing' }).first();
 
-// The id of the tutorial account's project, read from My Projects (null if it doesn't exist yet).
-async function findProject(page, baseUrl) {
-    await page.goto(`${baseUrl}/projects?scope=mine`);
-    await settle(page, 4000);
-    const link = page.getByRole('link', { name: PROJECT_TITLE }).first();
-    if (!(await link.count())) return null;
-    return (await link.getAttribute('href')).split('/').filter(Boolean).pop();
-}
+const findProject = (page, baseUrl) => shared.findProject(page, baseUrl, PROJECT_TITLE);
+const findProcess = (baseUrl, projectId) => shared.findProcess(baseUrl, projectId, PROCESS_NAME);
+const openWizard = (page) => shared.openWizard(page, 'FSL Anat');
+const openViewer = (page, row, up = AXIAL_UP) => shared.openViewer(page, row, up);
+// FSL Anat's AC-PC aligned T1 of test001 (the project holds other subjects' too, for the Anatomy tutorial)
+const outputRow = (page, projectId) => shared.datasetRow(page, projectId, { datatype_tags: OUTPUT_TAG, 'meta.subject': 'test001' });
 
 async function launch({ openSession, shot, clip }) {
     // Step 1: sign in (signed out) and the new account's dashboard
@@ -218,98 +216,8 @@ async function launch({ openSession, shot, clip }) {
     return projectId;
 }
 
-async function openWizard(page) {
-    await page.getByRole('button', { name: 'Add App' }).click();
-    await settle(page, 2500);
-    await page.getByPlaceholder('Search by name or description...').fill('FSL Anat');
-    await settle(page, 3000);
-}
-
 // FSL Anat's card in the App search results (its name also shows on the canvas once it is in the process).
 const appCard = (page) => page.getByRole('button', { name: /^FSL Anat \(T1\) Preprocesses/ });
-
-// An FSL Anat setting's checkbox, found by the setting's name ("reorient", "crop", "bias", ...).
-function setting(page, name) {
-    return page
-        .getByText(new RegExp(`^${name}\\s*\\*?$`)) // the label is the name plus a required-field asterisk
-        .first()
-        .locator('xpath=ancestor::*[.//input[@type="checkbox"]][1]')
-        .getByRole('checkbox');
-}
-
-// The editor URL of the tutorial project's oldest "Anatomical preprocessing" process, or null (looked up through the
-// API: the process list in the interface loads too unevenly to rely on).
-async function findProcess(baseUrl, projectId) {
-    const { token } = readToken();
-    const headers = { Authorization: `Bearer ${token}` };
-    const api = 'https://brainlife.io/api';
-    const projectFind = encodeURIComponent(JSON.stringify({ _id: projectId }));
-    const { projects } = await (await fetch(`${api}/warehouse/project?find=${projectFind}&select=group_id`, { headers })).json();
-    const project = projects[0];
-    const find = encodeURIComponent(JSON.stringify({ group_id: project.group_id, name: PROCESS_NAME, status: { $ne: 'removed' } }));
-    const { instances = [] } = await (await fetch(`${api}/amaretti/instance?find=${find}&sort=create_date`, { headers })).json();
-    return instances.length ? `${baseUrl}/projects/${projectId}/processing/processes/${instances[0]._id}/editor` : null;
-}
-
-// The Volume Viewer's own frame (brainlife.io/ui/volumeviewer), inside the viewer panel.
-async function viewerFrame(page) {
-    for (let i = 0; i < 90; i++) { // it stages the data first: up to 90 s
-        const frame = page.frames().find((f) => f.url().includes('/ui/volumeviewer'));
-        if (frame && (await frame.locator('canvas').count()) === 3) return frame;
-        await settle(page, 1000);
-    }
-    throw new Error('the Volume Viewer did not load');
-}
-
-// Moves the viewer's axial slice `up` millimetres above where it opened (world Z: the same direction in every
-// image, unlike the voxel axes, which follow how each scan was acquired).
-async function raiseAxial(frame, up) {
-    const boxes = frame.locator('input');
-    const labels = await boxes.evaluateAll((els) => els.map((e) => (e.previousSibling?.textContent || '').trim()));
-    const z = boxes.nth(labels.indexOf('Z:'));
-    await z.fill(String(Number(await z.inputValue()) + up));
-    await z.press('Enter');
-}
-
-// Moves the viewer to voxel (i, j, k) through its coordinate boxes.
-async function moveTo(frame, { i, j, k }) {
-    const boxes = frame.locator('input');
-    const labels = await boxes.evaluateAll((els) => els.map((e) => (e.previousSibling?.textContent || '').trim()));
-    for (const [label, value] of [['I:', i], ['J:', j], ['K:', k]]) {
-        const index = labels.indexOf(label);
-        if (index < 0 || value === undefined) continue;
-        await boxes.nth(index).fill(String(value));
-        await boxes.nth(index).press('Enter');
-    }
-}
-
-// The coronal and axial panels only: the sagittal midline view shows the face's profile.
-async function brainPanels(page) {
-    const iframe = await page.locator('iframe').last().boundingBox();
-    return { x: iframe.x + 363, y: iframe.y, width: 726, height: 363 };
-}
-
-// The row of FSL Anat's AC-PC aligned T1 in the learner's Data table. Its tags are collapsed ("+2") there, so the row
-// is found by its size, read from the API (shown as MB = 10^6 bytes, one decimal).
-async function outputRow(page, projectId) {
-    const { token } = readToken();
-    const find = encodeURIComponent(JSON.stringify({ project: projectId, removed: false, datatype_tags: OUTPUT_TAG }));
-    const { datasets } = await (
-        await fetch(`https://brainlife.io/api/warehouse/dataset?find=${find}&select=size`, { headers: { Authorization: `Bearer ${token}` } })
-    ).json();
-    if (!datasets.length) throw new Error(`no ${OUTPUT_TAG} dataset in the project yet`);
-    return page.getByRole('row').filter({ hasText: `${(datasets[0].size / 1e6).toFixed(1)} MB` }).first();
-}
-
-async function openViewer(page, row, up = AXIAL_UP) {
-    await row.getByRole('button', { name: 'Visualize' }).click();
-    await settle(page, 1500);
-    await page.getByText('Volume Viewer', { exact: true }).click();
-    const frame = await viewerFrame(page);
-    await raiseAxial(frame, up);
-    await settle(page, 2000);
-    return frame;
-}
 
 async function results({ openSession, shot, clip }) {
     const s = await openSession();
