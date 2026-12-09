@@ -4024,84 +4024,68 @@
     "content": "If you process many subjects (for example 20, 50 or 100+ scans), you do not need to run each step by hand. Go to 3. Processing → Pipeline and add an automation (+ Automation) for each of the four Apps. See the Pipeline Automation tutorial. When raw T1w datasets are added to your project's 2. Data tab, the automations run the whole sequence, from FSL Anat to the anatomical statistics."
   },
   {
-    "id": "/docs/tutorial/using-clairvoy/#clairvoy-tutorial-clinical-concussion-risk-prediction",
-    "url": "/docs/tutorial/using-clairvoy/#clairvoy-tutorial-clinical-concussion-risk-prediction",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
+    "id": "/docs/tutorial/using-clairvoy/#clairvoy-predicting-slow-recovery-after-a-concussion",
+    "url": "/docs/tutorial/using-clairvoy/#clairvoy-predicting-slow-recovery-after-a-concussion",
+    "pageTitle": "Clairvoy: predicting slow recovery after a concussion",
+    "section": "Clairvoy: predicting slow recovery after a concussion",
     "category": "Tutorials",
-    "content": ""
+    "content": "youtube: TvVmsXITP_0 Clairvoy is an open-science research tool. It has not been cleared by the FDA or validated as a diagnostic device, and it must not guide the care of a patient. It was developed with support from the U.S. Department of Defense (award W81XWH-20-1-0717, PI: Nicholas L. Port) and the NCAA/DoD CARE Consortium (award W81XWH-14-2-0151, PI: Thomas W. McAllister). Clinical researchers and neuroscientists are welcome to evaluate it and send feedback."
   },
   {
-    "id": "/docs/tutorial/using-clairvoy/#welcome-to-clairvoy",
-    "url": "/docs/tutorial/using-clairvoy/#welcome-to-clairvoy",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Welcome to Clairvoy",
+    "id": "/docs/tutorial/using-clairvoy/#background-what-clairvoy-predicts-and-from-what",
+    "url": "/docs/tutorial/using-clairvoy/#background-what-clairvoy-predicts-and-from-what",
+    "pageTitle": "Clairvoy: predicting slow recovery after a concussion",
+    "section": "Background: what Clairvoy predicts, and from what",
     "category": "Tutorials",
-    "content": "Clairvoy is an automated clinical research application hosted on brainlife.io. The Clairvoy App utilizes a machine learning classifier to predict whether an individual who has sustained a concussion is at high risk for prolonged symptoms or slow recovery (defined as the lack of clinical clearance for full return to sports/daily activity at >28 days). The underlying machine learning model evaluates diffusion-weighted (dMRI) and T1-weighted structural MRI acquired within 24–48 hours post-injury. This experimental tool is based on peer-reviewed research by Bertó et al. 2024 (NeuroImage: Clinical, 43, 103646). > [!IMPORTANT] Investigational Use Only > Clairvoy was developed with support from the U.S. Department of Defense (award W81XWH-20-1-0717, PI: Nicholas L. Port) and the NCAA/DOD CARE Consortium (award W81XWH-14-2-0151, PI: Thomas W. McAllister). Clairvoy is an open-science research tool and has not yet received FDA clearance or validation as a standalone diagnostic medical device. We welcome clinical researchers and neuroscientists to evaluate Clairvoy and provide feedback. ---"
+    "content": "After a concussion, the question patients and families ask first is how long recovery will take. Most collegiate athletes are cleared to play again within about two weeks, but around 15 % still have symptoms a month later. Recovery that takes 28 days or more is the usual definition of persisting post-concussion symptoms (PPCS)[^berto]. Knowing early who is at risk would let clinicians plan closer follow-up from the start. A concussion stretches and shears the brain's long axons, which run in bundles called white matter tracts. Diffusion MRI measures how freely water moves in each part of the brain. Inside a healthy tract water moves easily along the axons and little across them; the diffusion tensor model summarises this in each voxel, and its fractional anisotropy (FA), from 0 (no preferred direction) to 1 (all along one direction), is a sensitive if non-specific marker of white matter microstructure[^basser]. Injured or swollen axons tend to lower FA. Bertò et al.[^berto] analysed diffusion MRI of collegiate athletes from the CARE Consortium[^care], scanned within 48 hours of a concussion (51 injuries with a known return-to-play date; 9 took 28 days or more). On brainlife.io they reconstructed each brain's tracts and measured FA along 47 major tracts. Lower FA went with longer recovery (across all white matter, r = −0.38), and in 16 tracts FA alone separated the two groups significantly. A logistic regression classifier trained on the mean FA of those 16 tracts identified t"
   },
   {
-    "id": "/docs/tutorial/using-clairvoy/#workflow-overview",
-    "url": "/docs/tutorial/using-clairvoy/#workflow-overview",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Workflow Overview",
+    "id": "/docs/tutorial/using-clairvoy/#step-1-meet-the-app",
+    "url": "/docs/tutorial/using-clairvoy/#step-1-meet-the-app",
+    "pageTitle": "Clairvoy: predicting slow recovery after a concussion",
+    "section": "Step 1: Meet the App",
     "category": "Tutorials",
-    "content": "Clairvoy couples the browser-based ezBIDS conversion service with automated pipelines on brainlife.io: 1. ezBIDS: Ingests raw DICOM or NIfTI series, automatically identifies imaging sequences, defaces anatomical images for participant privacy, and generates a valid BIDS-compliant dataset. 2. DWI Pipeline: Automated preprocessing, fiber orientation modeling, tractography, white matter anatomy segmentation, and tract profiling (microstructural metrics along major white matter tracts). 3. Clairvoy ML Classifier: Reads white matter tract profiles (tractmeasures) and classifies the subject's injury profile. ---"
+    "content": "Before running any App, check what it reads and what it makes. Clairvoy reads one dataset, the tract profiles of one injury, and makes no new dataset: its answer is a message on the run. 1. In the left menu select Apps, search for Clairvoy, and open it (or go straight to the Clairvoy App). 2. Look at Inputs and Outputs, under the App's description. One input, tractmeasures with the tag profiles (Tract Profiles), and No outputs. Avg runtime is 0–2 minutes. About lists the 16 tracts and the steps described above. The model was trained on 16 numbers per injury, the mean FA of 16 named tracts. Only a tract profiles table from the same kind of pipeline (named tracts, 100 nodes each, an fa column) gives it those numbers."
   },
   {
-    "id": "/docs/tutorial/using-clairvoy/#step-by-step-instructions",
-    "url": "/docs/tutorial/using-clairvoy/#step-by-step-instructions",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Step-by-Step Instructions",
+    "id": "/docs/tutorial/using-clairvoy/#step-2-turn-the-scans-into-bids-with-ezbids",
+    "url": "/docs/tutorial/using-clairvoy/#step-2-turn-the-scans-into-bids-with-ezbids",
+    "pageTitle": "Clairvoy: predicting slow recovery after a concussion",
+    "section": "Step 2: Turn the scans into BIDS with ezBIDS",
     "category": "Tutorials",
-    "content": ""
+    "content": "Scanners export DICOM files with their own names for each series. ezBIDS[^ezbids] reads them, recognises the T1 and the diffusion series, and writes them as a BIDS dataset that brainlife.io can import. It also removes the face from the T1 (defacing), so the anatomical image can't be used to recognise the person. 1. Go to ezBIDS and select Get started. Sign in with your brainlife.io account. 2. Upload the session's DICOM folder (or a .zip of it). ezBIDS lists the series it found and what each is. 3. In Dataset Description, give the dataset a name (for example Concussion evaluation 01), and check the subject and session ids: use codes, never names. 4. At the defacing step, run defacing on the T1, check the result, and choose to use the defaced image. 5. On the last page (Finalize), select Send to Brainlife.io and, in its menu, Send to brainlife and run DWI Pipeline. ezBIDS creates a private project on brainlife.io with your data and adds the pipeline's automations to it. After sending, a new private project in My Projects. Its 2. Data holds one anat/t1w and one dwi dataset for your subject. Ids travel with the data into every output, file name and provenance record, and into any publication or copy later. A code links to the person only through a key that stays with you. - ezBIDS doesn't find a diffusion series. Check the series in the upload; a series exported without its gradient information (bval/bvec, or the DICOM tags that hold them) can't be used. - There is no Send to Br"
   },
   {
-    "id": "/docs/tutorial/using-clairvoy/#step-1-ingest-and-bidsify-data-with-ezbids",
-    "url": "/docs/tutorial/using-clairvoy/#step-1-ingest-and-bidsify-data-with-ezbids",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Step 1: Ingest and BIDSify Data with ezBIDS",
+    "id": "/docs/tutorial/using-clairvoy/#step-3-follow-the-pipeline-to-the-tract-profiles",
+    "url": "/docs/tutorial/using-clairvoy/#step-3-follow-the-pipeline-to-the-tract-profiles",
+    "pageTitle": "Clairvoy: predicting slow recovery after a concussion",
+    "section": "Step 3: Follow the pipeline to the tract profiles",
     "category": "Tutorials",
-    "content": "1. Navigate to ezBIDS and sign in with your free brainlife.io account. (If you don't have an account, see Getting Started). 2. Under the Upload Imaging Data panel, drag and drop your DICOM folder or .zip archive. 3. Review the extracted metadata in Dataset Description: - Enter a descriptive Dataset Name (e.g., ConcussionEvaluation01). - Check and adjust participant IDs to ensure de-identification. 4. Defacing (Privacy Protection): - Run the automated QuickShear defacing step to remove facial features while preserving full intracranial volume. - Visually verify defacing and select Use Defaced. 5. Select Finalize to generate the BIDS directory structure. 6. Select Send to brainlife.io and choose \"Send to brainlife and run DWI Pipeline\". ezBIDS creates a private project on brainlife.io and starts the preprocessing pipeline. ---"
+    "content": "Clairvoy needs the same measurements the model was trained on, so the pipeline repeats the study's processing[^berto] with the same six Apps, each run automatically when its inputs appear: 1. QSIPrep[^qsiprep] cleans the diffusion data (denoising, head motion and eddy-current correction) and aligns it to the T1. 2. FreeSurfer 7.1.1[^fischl] maps the cortex and its regions from the T1. 3. MRtrix3 ACT tractography[^act] fits the tensor (giving FA) and tracks streamlines through the whole brain, using the anatomy to keep them in white matter. 4. White Matter Anatomy Segmentation[^bullock] picks out and names the major tracts from those streamlines. 5. Remove Tract Outliers drops stray streamlines from each tract. 6. Tract Analysis Profiles[^yeatman] samples FA at 100 nodes along each tract: the input Clairvoy reads. 1. Open the new project, then 3. Processing → Pipeline. 2. On the right, Automations lists the pipeline's six automations; each runs its App on any subject whose inputs are ready. 3. Follow the runs in 3. Processing → Processes, as in the Introduction. The whole chain takes several hours. Before any data arrive, the Pipeline tab of a project is empty, as here: After ezBIDS sends your data, Automations lists the six. When the last one finishes, 2. Data has a tractmeasures dataset tagged profiles for your subject, made by Tract Analysis Profiles. No. White Matter Anatomy Segmentation needs FreeSurfer's regions to name the tracts, so no tract profiles are made. Read Fre"
   },
   {
-    "id": "/docs/tutorial/using-clairvoy/#step-2-monitor-the-dwi-pipeline-on-brainlifeio",
-    "url": "/docs/tutorial/using-clairvoy/#step-2-monitor-the-dwi-pipeline-on-brainlifeio",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Step 2: Monitor the DWI Pipeline on brainlife.io",
+    "id": "/docs/tutorial/using-clairvoy/#step-4-run-clairvoy",
+    "url": "/docs/tutorial/using-clairvoy/#step-4-run-clairvoy",
+    "pageTitle": "Clairvoy: predicting slow recovery after a concussion",
+    "section": "Step 4: Run Clairvoy",
     "category": "Tutorials",
-    "content": "1. Open brainlife.io (connects.brainlife.io), select My Projects, and open your new project. 2. Go to 3. Processing → Pipeline or Summary. 3. Check that the automations are Active. The pipeline runs: - T1w ACPC alignment and brain masking. - Diffusion denoising, eddy current, and motion correction. - Whole-brain probabilistic tractography and tract segmentation. - Tract profile measurement extraction (tractmeasures). > [!NOTE] Processing Time > The pipeline usually takes from one to several hours, depending on the compute resources available. ---"
+    "content": "With the tract profiles ready, the prediction itself is quick: Clairvoy reads one table and applies the trained model. To practise, you use one injury from the published study, whose profiles were made by the same six Apps. 1. Practice data (skip if you made your own in step 3): open the study's 2. Data, tick the tractmeasures row of the first injury, 1062 / 1 (source Tract Analysis Profiles), and select Copy (1) above the table. 2. In Choose a project to copy this data to, keep Existing, select your project and then Submit. 3. In your project's 2. Data, tick the tractmeasures row and select Stage to process (1). In Add to process, choose Create a new process, name it Clairvoy prediction, and select Add and open editor. 4. In the process editor select Add App. Select App: type Clairvoy in the search box, select its card (Inputs tractmeasures profiles, no outputs), then Continue with Clairvoy. 5. Configure App Settings: Clairvoy has no settings; select Next. 6. Select Inputs: your tract profiles (1062 / 1, Source: Tract Analysis Profiles) are already chosen for the input tractmeasures profiles. Select Next. 7. Configure Outputs: This app does not produce any outputs, so there is nothing to archive. Select Add App to start the run. src: /tutorials/clairvoy/launch-clip.mp4 poster: /tutorials/clairvoy/launch-clip.webp Clairvoy's window opens on Run config and logs with the status REQUESTED, Waiting to be processed by task handler. It then becomes RUNNING and FINISHED. The predict"
   },
   {
-    "id": "/docs/tutorial/using-clairvoy/#step-3-run-the-clairvoy-app",
-    "url": "/docs/tutorial/using-clairvoy/#step-3-run-the-clairvoy-app",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Step 3: Run the Clairvoy App",
+    "id": "/docs/tutorial/using-clairvoy/#step-5-read-the-prediction",
+    "url": "/docs/tutorial/using-clairvoy/#step-5-read-the-prediction",
+    "pageTitle": "Clairvoy: predicting slow recovery after a concussion",
+    "section": "Step 5: Read the prediction",
     "category": "Tutorials",
-    "content": "Once the DWI pipeline has completed and produced the tractmeasures dataset: 1. In your project, open the 2. Data tab. 2. Select the checkbox next to the tractmeasures dataset. 3. Select Stage to process above the table. 4. In Add to process, choose \"Create a new process\", name it Clairvoy Prediction, and select Add and open editor. 5. In the process editor, select Add App. 6. Select App: type Clairvoy and select the official Clairvoy App. 7. Select Inputs: check that your tractmeasures dataset is the input. On Configure Outputs, select Add App. 8. The job takes less than 2 minutes. ---"
+    "content": "The answer is one of two sentences. Reading it correctly means knowing both what it says and what the model behind it can support. 1. In the process editor's Process panel, Clairvoy shows Finished and Successfully completed in … on the computer that ran it. Select it. 2. In Clairvoy's window, select Result (next to Run config and logs). For the practice injury, 1062 / 1, a green box: This injury is at low risk of developing PPCS. In general, one of two messages: - This injury is at low risk of developing PPCS. in a green box: the model expects recovery within 28 days. - This injury is at high risk of developing PPCS. in a red box: the model expects recovery to take 28 days or more. The red colour marks the risk, not a failed run; the run's status is still Finished. The same sentence is at the end of the run's log (Run config and logs → Logs). That this injury looks like the slow recoveries the model was trained on, not that recovery will be slow. With 9 slow recoveries among 51 injuries, many high-risk flags in a similar group would be quick recoveries. In a research setting, it is a reason to follow the person more closely, never a diagnosis. Not without checking. FA depends on the scanner and protocol, and the model only saw Siemens data at b = 1000 s/mm². Your FA values may be shifted relative to the training data, which moves every prediction."
   },
   {
-    "id": "/docs/tutorial/using-clairvoy/#step-4-interpreting-results",
-    "url": "/docs/tutorial/using-clairvoy/#step-4-interpreting-results",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Step 4: Interpreting Results",
+    "id": "/docs/tutorial/using-clairvoy/#what-you-did-and-where-to-go-next",
+    "url": "/docs/tutorial/using-clairvoy/#what-you-did-and-where-to-go-next",
+    "pageTitle": "Clairvoy: predicting slow recovery after a concussion",
+    "section": "What you did, and where to go next",
     "category": "Tutorials",
-    "content": "When the job finishes, select Visualize next to the output dataset to open it: - Normal Recovery Trajectory : The injury is predicted to recover in under 28 days. - High Risk (PPCS) : The injury is flagged as high risk for developing Persistent Post-Concussive Symptoms (PPCS), indicating potential benefit from proactive clinical follow-up. ---"
-  },
-  {
-    "id": "/docs/tutorial/using-clairvoy/#video-walkthrough",
-    "url": "/docs/tutorial/using-clairvoy/#video-walkthrough",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "Video Walkthrough",
-    "category": "Tutorials",
-    "content": "Watch a complete demonstration of the Clairvoy workflow: ---"
-  },
-  {
-    "id": "/docs/tutorial/using-clairvoy/#references-funding",
-    "url": "/docs/tutorial/using-clairvoy/#references-funding",
-    "pageTitle": "Clairvoy Tutorial: Clinical Concussion Risk Prediction",
-    "section": "References & Funding",
-    "category": "Tutorials",
-    "content": "- Bertó et al. (2024): Machine learning predicts prolonged recovery following sport-related concussion from acute diffusion MRI. NeuroImage: Clinical, 43, 103646. DOI: 10.1016/j.nicl.2024.103646. - Nencka et al. (2018): The NCAA-DoD CARE Consortium: dMRI protocol and harmonization. Brain Imaging and Behavior, 12:1121–1140. DOI: 10.1007/s11682-017-9775-y. - Principal Investigators: Nicholas L. Port (Indiana University, nport@iu.edu) and Franco Pestilli (The University of Texas at Austin, pestilli@utexas.edu)."
+    "content": "You learned what Clairvoy predicts and from which measurements, prepared concussion MRI with ezBIDS and the DWI pipeline, ran Clairvoy on the tract profiles and read its message with the limits of a small, single-population model in mind. - Diffusion MRI preprocessing and Diffusion tractography: the steps of the DWI pipeline, one at a time. - ezBIDS tutorial: converting more kinds of data to BIDS. - Questions and feedback: Nicholas L. Port (Indiana University, nport@iu.edu) and Franco Pestilli (The University of Texas at Austin, pestilli@utexas.edu). [^berto]: Bertò G, Rooks LT, Broglio SP, McAllister TA, McCrea MA, Pasquina PF, Giza C, Brooks A, Mihalik J, Guskiewicz K, Goldman J, Duma S, Rowson S, Port NL, Pestilli F. Diffusion tensor analysis of white matter tracts is prognostic of persisting post-concussion symptoms in collegiate athletes. NeuroImage: Clinical 43:103646 (2024). doi:10.1016/j.nicl.2024.103646 [^basser]: Basser PJ, Pierpaoli C. Microstructural and physiological features of tissues elucidated by quantitative-diffusion-tensor MRI. Journal of Magnetic Resonance B 111:209–219 (1996). doi:10.1006/jmrb.1996.0086 [^care]: Broglio SP, McCrea M, McAllister T, et al. A national study on the effects of concussion in collegiate athletes and US military service academy members: the NCAA–DoD Concussion Assessment, Research and Education (CARE) Consortium structure and methods. Sports Medicine 47:1437–1451 (2017). doi:10.1007/s40279-017-0707-1 [^yeatman]: Yeatman JD, Doug"
   },
   {
     "id": "/docs/user/archive/#project-data",
