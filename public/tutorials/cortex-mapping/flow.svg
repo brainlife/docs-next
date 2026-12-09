@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" font-family="Work Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Cortex tissue mapping, from inputs to regional tables</title>
+  <desc id="d">Two inputs of the same subject, aligned to the same AC-PC T1: a FreeSurfer output (white and pial surfaces, cortical ribbon, Destrieux parcellation) and a preprocessed diffusion dataset. FSL DTIFIT fits the tensor (FA, MD, AD, RD) and Noddi Amico fits NODDI (NDI, ODI, ISOVF) to the diffusion data. Cortex Tissue Mapping builds the midthickness surface from the white and pial surfaces and samples each map inside the cortical ribbon onto it, masking low-SNR vertices; the result is a neuro/cortexmap. From it, one App draws the maps on the surface (generic/images) and another computes per-region statistics (neuro/parc-stats).</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d6a92"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="14" fill="#ffffff"/>
+  <!-- inputs -->
+  <text x="130" y="36" font-size="14" font-weight="600" text-anchor="middle" fill="#3d6a92">From earlier tutorials</text>
+  <rect x="30" y="52" width="200" height="104" rx="10" fill="#eff2ee" stroke="#9bb54a" stroke-width="2"/>
+  <text x="130" y="76" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">FreeSurfer</text>
+  <text x="130" y="96" font-size="12" text-anchor="middle" fill="#6b8a1e">neuro/freesurfer</text>
+  <text x="130" y="118" font-size="12" text-anchor="middle" fill="#5a6273">white + pial surfaces</text>
+  <text x="130" y="135" font-size="12" text-anchor="middle" fill="#5a6273">cortical ribbon</text>
+  <text x="130" y="152" font-size="12" text-anchor="middle" fill="#5a6273">aparc.a2009s regions</text>
+  <rect x="30" y="250" width="200" height="88" rx="10" fill="#eff2ee" stroke="#9bb54a" stroke-width="2"/>
+  <text x="130" y="276" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Preprocessed DWI</text>
+  <text x="130" y="296" font-size="12" text-anchor="middle" fill="#6b8a1e">neuro/dwi</text>
+  <text x="130" y="316" font-size="12" text-anchor="middle" fill="#5a6273">b = 0, 1000, ~1750, 2500</text>
+  <text x="130" y="332" font-size="12" text-anchor="middle" fill="#5a6273">1.5 mm voxels</text>
+  <text x="130" y="200" font-size="12" text-anchor="middle" fill="#b4531c">both aligned to the</text>
+  <text x="130" y="216" font-size="12" text-anchor="middle" fill="#b4531c">same AC–PC T1</text>
+  <!-- model fits -->
+  <rect x="290" y="224" width="200" height="62" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="390" y="248" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">FSL DTIFIT</text>
+  <text x="390" y="270" font-size="12" text-anchor="middle" fill="#3d6a92">FA · MD · AD · RD (neuro/tensor)</text>
+  <rect x="290" y="306" width="200" height="62" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="390" y="330" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Noddi Amico</text>
+  <text x="390" y="352" font-size="12" text-anchor="middle" fill="#3d6a92">NDI · ODI · ISOVF (neuro/noddi)</text>
+  <line x1="232" y1="290" x2="284" y2="258" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="232" y1="300" x2="284" y2="334" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <!-- mapping -->
+  <rect x="540" y="52" width="200" height="316" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2.5"/>
+  <text x="640" y="80" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Cortex Tissue</text>
+  <text x="640" y="99" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Mapping</text>
+  <text x="640" y="128" font-size="12" text-anchor="middle" fill="#5a6273">1. midthickness surface:</text>
+  <text x="640" y="144" font-size="12" text-anchor="middle" fill="#5a6273">halfway between white and pial</text>
+  <text x="640" y="174" font-size="12" text-anchor="middle" fill="#5a6273">2. sample each map inside</text>
+  <text x="640" y="190" font-size="12" text-anchor="middle" fill="#5a6273">the ribbon, weighted by a</text>
+  <text x="640" y="206" font-size="12" text-anchor="middle" fill="#5a6273">Gaussian ~2.5 voxels wide</text>
+  <text x="640" y="236" font-size="12" text-anchor="middle" fill="#5a6273">3. drop vertices where the</text>
+  <text x="640" y="252" font-size="12" text-anchor="middle" fill="#5a6273">b0 signal-to-noise is low</text>
+  <text x="640" y="282" font-size="12" text-anchor="middle" fill="#5a6273">4. regions onto the surface</text>
+  <text x="640" y="330" font-size="12" text-anchor="middle" fill="#6b8a1e">neuro/cortexmap</text>
+  <text x="640" y="348" font-size="12" text-anchor="middle" fill="#6b8a1e">one value per vertex</text>
+  <line x1="232" y1="104" x2="534" y2="104" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="492" y1="255" x2="534" y2="240" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="492" y1="337" x2="534" y2="300" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M130,340 V386 H520 V360 H534" fill="none" stroke="#3d6a92" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="330" y="381" font-size="11" text-anchor="middle" fill="#5a6273">b0 volumes, for the signal-to-noise mask</text>
+  <!-- outputs -->
+  <rect x="790" y="94" width="150" height="86" rx="10" fill="#eff2ee" stroke="#9bb54a" stroke-width="2"/>
+  <text x="865" y="120" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">Maps on the</text>
+  <text x="865" y="137" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">surface</text>
+  <text x="865" y="160" font-size="12" text-anchor="middle" fill="#6b8a1e">generic/images</text>
+  <rect x="790" y="240" width="150" height="86" rx="10" fill="#eff2ee" stroke="#9bb54a" stroke-width="2"/>
+  <text x="865" y="266" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">Values per</text>
+  <text x="865" y="283" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">region</text>
+  <text x="865" y="306" font-size="12" text-anchor="middle" fill="#6b8a1e">neuro/parc-stats</text>
+  <line x1="742" y1="160" x2="784" y2="137" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="742" y1="260" x2="784" y2="283" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="480" y="424" font-size="14" text-anchor="middle" fill="#b4531c">The cortex is 2–3 mm thick and a diffusion voxel 1.5 mm wide: sampling inside the ribbon and onto</text>
+  <text x="480" y="448" font-size="14" text-anchor="middle" fill="#b4531c">the midthickness keeps white matter and fluid out of the cortical values as far as the resolution allows.</text>
+</svg>

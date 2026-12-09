@@ -2640,100 +2640,76 @@
     "content": "You saw where brainlife.io runs Apps and how a project chooses its computers, what a private SSH or AWS Batch resource involves, where cloud-hosted public data is listed, how a project stored on S3 shows its files and datasets, and how to move a dataset with its record into your own AWS account. - Registering resources: preparing a cluster or server for brainlife.io Apps. - Downloading data with the CLI: datasets, BIDS, publications and S3 files. - Amaretti: how brainlife.io sends jobs to resources, including AWS Batch. [^brainlife]: Hayashi S, Caron BA, Heinsfeld AS, et al. brainlife.io: a decentralized and open-source cloud platform to support neuroscience research. Nature Methods 21:809–813 (2024). doi:10.1038/s41592-024-02237-2 [^abcd]: The App contract brainlife.io uses to start, monitor and stop an App on any resource: ABCD specification. [^opendata]: Registry of Open Data on AWS, which hosts DANDI, BossDB, OpenNeuro and other neuroscience archives. [^omezarr]: Moore J, Basurto-Lozada D, Besson S, et al. OME-Zarr: a cloud-optimized bioimaging file format with international community support. Histochemistry and Cell Biology 160:223–251 (2023). doi:10.1007/s00418-023-02209-1"
   },
   {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#cortex-tissue-mapping-diffusion-measures-on-the-cortical-boundary",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#cortex-tissue-mapping-diffusion-measures-on-the-cortical-boundary",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "category": "Tutorials",
-    "content": "This tutorial demonstrates a recommended pipeline for mapping diffusion-weighted MRI measures (Diffusion Tensor Imaging and NODDI) to the gray-matter / white-matter cortical boundary following methodologies introduced by Fukutomi et al. (2018, NeuroImage) on brainlife.io (connects.brainlife.io ). The goal of this tutorial is to process anatomical and diffusion data to: Generate ACPC alignment and non-linear warp fields to the MNI152 template. Reconstruct cortical surfaces with FreeSurfer 7.3.2. Preprocess diffusion MRI and fit both DTI (Fractional Anisotropy, Mean Diffusivity) and NODDI (Neurite Density Index, Orientation Dispersion Index) models. Map these microstructural metrics directly onto the 2D gray/white cortical interface. * Extract regional summary statistics across cortical parcellations (Destrieux Atlas aparc.a2009s). This tutorial builds on skills developed in the Introduction to brainlife.io, Anatomical Preprocessing, and Diffusion MRI Preprocessing tutorials. ---"
-  },
-  {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#processing-overview",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#processing-overview",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Processing Overview",
-    "category": "Tutorials",
-    "content": "---"
-  },
-  {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#step-1-copy-tutorial-data",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#step-1-copy-tutorial-data",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Step 1: Copy Tutorial Data",
-    "category": "Tutorials",
-    "content": "1. In your project on brainlife.io , open the 2. Data tab. 2. Open the Project Data menu and choose \"Copy Data From another Project\". 3. Open the Tutorial Data project (5e7638f6de643b02832a8246) and copy these datasets to your project for subject test001: dwi (Both AP and PA phase-encoded scans) anat/t1w (T1w image) * anat/t2w (T2w image, optional for surface refinement) 4. Confirm. The datasets appear in your project's Project Data table. ---"
-  },
-  {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#step-2-anatomical-alignment-and-template-warping-fsl-anat",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#step-2-anatomical-alignment-and-template-warping-fsl-anat",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Step 2: Anatomical Alignment and Template Warping (FSL Anat)",
-    "category": "Tutorials",
-    "content": "1. On 2. Data, select your anat/t1w and dwi datasets and select Stage to process. 2. In Add to process, choose \"Create a new process\", name it Cortex Tissue Mapping Pipeline, and select Add and open editor. 3. In the process editor, select Add App. 4. Select App: search for FSL Anat (T1) and select it. Then set the parameters (Configure App Settings) and inputs (Select Inputs): t1: the raw anat/t1w dataset. Turn on crop and reorient. * template: Select MNI152_1MM (this generates the non-linear warp and inverse warp fields required for template normalization). 5. On Configure Outputs, keep Archive Output on, then select Add App. ---"
-  },
-  {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#step-3-reconstruct-cortical-surfaces-freesurfer-732",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#step-3-reconstruct-cortical-surfaces-freesurfer-732",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Step 3: Reconstruct Cortical Surfaces (FreeSurfer 7.3.2)",
-    "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for FreeSurfer 7.3.2 and select it. 3. Set the parameters (Configure App Settings) and inputs (Select Inputs): t1: ACPC-aligned T1w output from Step 2. Turn on hippocampal and thalamicnuclei. 4. On Configure Outputs, keep Archive Output on, then select Add App. ---"
-  },
-  {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#step-4-preprocess-diffusion-mri-mrtrix3-preproc",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#step-4-preprocess-diffusion-mri-mrtrix3-preproc",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Step 4: Preprocess Diffusion MRI (MRtrix3 Preproc)",
-    "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for MRtrix3 Preproc (App Link ) and select it. 3. Set the parameters (Configure App Settings) and inputs (Select Inputs): anat/t1w: ACPC-aligned T1w image. dwi: Primary DWI scan (tagged PA). dwi (reverse): Reverse phase-encoded scan (tagged AP). acqd: posterior -> anterior (y) (PA). 4. On Configure Outputs, keep Archive Output on, then select Add App. ---"
-  },
-  {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#step-5-fit-dti-and-noddi-microstructural-models",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#step-5-fit-dti-and-noddi-microstructural-models",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Step 5: Fit DTI and NODDI Microstructural Models",
+    "id": "/docs/tutorial/cortex-tissue-mapping/#cortex-tissue-mapping",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#cortex-tissue-mapping",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "Cortex Tissue Mapping",
     "category": "Tutorials",
     "content": ""
   },
   {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#1-dti-modeling-fsl-dtifit",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#1-dti-modeling-fsl-dtifit",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "1. DTI Modeling (FSL DTIFit)",
+    "id": "/docs/tutorial/cortex-tissue-mapping/#background-diffusion-measures-in-the-cortex",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#background-diffusion-measures-in-the-cortex",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "Background: diffusion measures in the cortex",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App and choose FSL DTIFit (Select App). 2. Select Inputs: choose the preprocessed dwi output from Step 4. 3. Set shell to 1000. 4. Check kurtosis, sse, and multishell if multi-shell data is present. 5. On Configure Outputs, keep Archive Output on, then select Add App."
+    "content": "The cerebral cortex is a folded sheet of grey matter, 2 to 4 mm thick. Its tissue is not the same everywhere: some areas are packed with myelinated axons and densely branching dendrites, others are sparser, and these differences are much of what makes one cortical area different from its neighbour. Histologists map them by staining post-mortem tissue. MRI can map some of them in living people, and diffusion MRI is one way to do it. Diffusion MRI measures how far water molecules move in each direction during a few tens of milliseconds. Cell membranes and axons hinder that movement, so the pattern of movement says something about the tissue around the water. Two models turn the signal into numbers you will map: - The diffusion tensor (DTI)[^basser] fits an ellipsoid to the movement in each voxel. Mean diffusivity (MD) is how far water moves on average; fractional anisotropy (FA) is how elongated the ellipsoid is. In white matter, where axons run in parallel, FA is high. In cortex it is low (about 0.1 to 0.2): neurites point in many directions, and FA cannot tell whether it is low because there are few neurites or because they are spread in every direction. - NODDI[^noddi] separates those two causes. It models each voxel as three water compartments: inside neurites (sticks), around them, and free water (cerebrospinal fluid). Its fit gives a neurite density index (NDI), an orientation dispersion index (ODI) and an isotropic volume fraction (ISOVF). It needs data at more than one "
   },
   {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#2-noddi-modeling-noddi-amico",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#2-noddi-modeling-noddi-amico",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "2. NODDI Modeling (NODDI AMICO)",
+    "id": "/docs/tutorial/cortex-tissue-mapping/#step-1-bring-the-surfaces-and-the-diffusion-data-into-one-project",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#step-1-bring-the-surfaces-and-the-diffusion-data-into-one-project",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "Step 1: Bring the surfaces and the diffusion data into one project",
     "category": "Tutorials",
-    "content": "1. Select Add App and choose NODDI AMICO (App Link ) (Select App). 2. Select Inputs: choose the preprocessed dwi output from Step 4. 3. Set dPar (parallel intrinsic diffusivity) to 0.0011 $\\text ^2/\\text $ (recommended rate for cortical gray/white boundary modeling). 4. On Configure Outputs, keep Archive Output on, then select Add App. ---"
+    "content": "The mapping needs two things from the same person in the same space: the cortical surfaces (FreeSurfer, from the Anatomy tutorial) and the diffusion data (from the Diffusion MRI preprocessing tutorial). Both were made from test001's AC–PC aligned T1, the output of FSL Anat; the diffusion preprocessing registered the diffusion data to that T1. A project of their own keeps this tutorial's runs together. 1. In My Projects, select + Project, give it a Title (for example Cortex mapping tutorial) and a Description, and select Create project. 2. Open the project where you ran FreeSurfer in the Anatomy tutorial, go to 2. Data, tick test001's freesurfer row, select Copy (1) above the table, choose your new project and select Submit. 3. Open your Diffusion MRI preprocessing project the same way, tick test001's preprocessed dwi row (the one whose Source is mrtrix3 preprocess, not the raw AP or PA scans) and copy it into the new project. Not captured yet; waiting for the preprocessed diffusion data of test001 (Diffusion preprocessing tutorial, still running). It will show: - The FreeSurfer output ticked, and the Copy button - The preprocessed diffusion data ticked - The two inputs in your project Your project's 2. Data lists two datasets for test001: freesurfer (source Freesurfer 7.3.2) and dwi (source mrtrix3 preprocess). Only if the two T1s differ. Two runs of FSL Anat with the same settings on the same scan give the same AC–PC image, so the spaces agree (in the tutorial account the tw"
   },
   {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#step-6-map-measures-to-the-cortical-boundary",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#step-6-map-measures-to-the-cortical-boundary",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Step 6: Map Measures to the Cortical Boundary",
+    "id": "/docs/tutorial/cortex-tissue-mapping/#step-2-fit-the-diffusion-tensor",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#step-2-fit-the-diffusion-tensor",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "Step 2: Fit the diffusion tensor",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for Cortex Tissue Mapping (App Link ) and select it. 3. Set the parameters (Configure App Settings) and inputs (Select Inputs): dwi: Preprocessed diffusion dataset from Step 4. freesurfer: Completed FreeSurfer output from Step 3. tensor: DTI tensor output from Step 5. noddi: NODDI output from Step 5. warp: Non-linear warp fields from FSL Anat (neuro/t1w). parcellation: Select aparc.a2009s (Destrieux Atlas). 4. On Configure Outputs, keep Archive Output on, then select Add App. When the job finishes, select Visualize on the output to open the Surface Visualizer in your browser, or download the metric gifti (.shape.gii) files. ---"
+    "content": "The tensor gives FA and MD, the measures most diffusion studies report, so mapping them on the cortex lets you compare with that literature. Fit it to the b = 1000 s/mm² shell only: the tensor assumes the signal falls off as a simple exponential with b, which holds near b = 1000 and fails at the higher b-values in this dataset. 1. On 2. Data, tick both rows (freesurfer and dwi) and select Stage to process (2). In Add to process, choose Create a new process, name it Cortex mapping, and select Add and open editor. 2. Select Add App, search for DTIFIT, select the FSL DTIFIT card and Continue with FSL DTIFIT. 3. Configure App Settings: leave shell at 1000 and every box unticked (kurtosis needs more directions, multishell fits all shells together). Select Next. 4. Select Inputs: dwi is your preprocessed diffusion data; leave the optional mask empty. Select Next. 5. Configure Outputs: tick Archive Output and select Add App. Not captured yet; waiting for the diffusion data in the project and the FSL DTIFIT run. It will show: - Staging both inputs into a new process - FSL DTIFIT in Select App - FSL DTIFIT's settings: shell 1000 - Archive Output ticked - Clip: Launching FSL DTIFIT FSL DTIFIT on the canvas, Finished after about 10 minutes, and a tensor dataset in 2. Data with fa, md, ad and rd maps. Its Visualize menu offers File Viewer (download the maps) and FSLeyes (a volume viewer in a remote desktop). The maps should look like this: Example from Athlete Microstructure Data (subjec"
   },
   {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#step-7-regional-summary-statistics",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#step-7-regional-summary-statistics",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Step 7: Regional Summary Statistics",
+    "id": "/docs/tutorial/cortex-tissue-mapping/#step-3-fit-noddi-with-the-cortical-setting",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#step-3-fit-noddi-with-the-cortical-setting",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "Step 3: Fit NODDI with the cortical setting",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for Compute summary statistics of diffusion measures mapped to cortical surface (App Link ) and select it. 3. Select Inputs: choose the cortexmap output from Step 6. 4. On Configure Outputs, keep Archive Output on, then select Add App. This extracts mean, standard deviation, and median values of Fractional Anisotropy, Mean Diffusivity, Neurite Density Index (NDI), and Orientation Dispersion Index (ODI) across each cortical region into standardized .csv spreadsheets. ---"
+    "content": "NODDI separates the density of neurites from how spread their directions are, which FA mixes together. Its one choice that matters here is dPar, the intrinsic parallel diffusivity it assumes for water along a neurite. The App's default (0.0017 mm²/s) is the white-matter value; for cortex use 0.0011, as Fukutomi and colleagues found[^fukutomi]. With the white-matter value, NDI in cortex comes out biased and its pattern across areas is blurred. 1. In the Cortex mapping process, select Add App, search for NODDI, select Noddi Amico and Continue with Noddi Amico. (NODDI Amico (single shell) is for data with only one b-value.) 2. Configure App Settings: set dPar to 0.0011. Leave advancedMask and debias off. Select Next. 3. Select Inputs: dwi is your preprocessed data. Select Next, tick Archive Output and select Add App. Not captured yet; waiting for the Noddi Amico run. It will show: - Noddi Amico in Select App - dPar set to 0.0011 - Clip: Launching Noddi Amico with dPar 0.0011 Noddi Amico Finished after about an hour, with a noddi dataset (ndi, odi, isovf, dir) and a brain mask in 2. Data. The maps should look like this: Example from Athlete Microstructure Data (subject 1_001), Noddi Amico with dPar 0.0011. - NDI: high in white matter, intermediate in cortex. - ODI: low in the corpus callosum and other straight bundles, higher in cortex, where neurites fan out. - ISOVF: high in the ventricles and along the outside of the cortex, where cerebrospinal fluid is. - A bright rim around "
   },
   {
-    "id": "/docs/tutorial/cortex-tissue-mapping/#next-steps",
-    "url": "/docs/tutorial/cortex-tissue-mapping/#next-steps",
-    "pageTitle": "Cortex Tissue Mapping: Diffusion Measures on the Cortical Boundary",
-    "section": "Next Steps",
+    "id": "/docs/tutorial/cortex-tissue-mapping/#step-4-map-the-measures-onto-the-cortical-surface",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#step-4-map-the-measures-onto-the-cortical-surface",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "Step 4: Map the measures onto the cortical surface",
     "category": "Tutorials",
-    "content": "* Group Analysis: Load your cortical summary spreadsheets into a Jupyter notebook (4. Analysis) to perform regional ANOVA and plot cortical microstructural distributions."
+    "content": "This is where the volumes become values on the cortex. Cortex Tissue Mapping converts FreeSurfer's white and pial surfaces, builds the midthickness surface between them, and samples each map onto it, weighting voxels by a Gaussian 2.5 times the diffusion voxel size wide and counting only voxels inside the cortical ribbon. It drops vertices where the b = 0 signal-to-noise ratio is under 10, fills the small holes this leaves from their neighbours, and writes everything as a cortexmap: GIFTI surfaces, one value per vertex for each measure, and the parcellation you choose as surface labels. 1. In the Cortex mapping process, select Add App, search for Cortex Tissue Mapping, select Cortex Tissue Mapping (Native Space) and Continue with Cortex Tissue Mapping (Native Space). (The Native & Template Space versions also warp the surfaces to the MNI template and need FSL Anat's warp; the (Noddi) versions map NODDI alone.) 2. Configure App Settings: open the advanced settings and check fsurfparc is aparc.a2009s (the Destrieux atlas, used for the statistics in step 6) and snr is ticked (the signal-to-noise mask). Select Next. 3. Select Inputs: dwi (the preprocessed data), freesurfer, tensor (FSL DTIFIT's output) and, in the optional noddi, Noddi Amico's output. Leave brainmask and cortexmap empty. Select Next, tick Archive Output and select Add App. Not captured yet; waiting for the tensor and NODDI outputs, then the Cortex Tissue Mapping run. It will show: - Cortex Tissue Mapping (Native "
+  },
+  {
+    "id": "/docs/tutorial/cortex-tissue-mapping/#step-5-look-at-the-maps-on-the-cortex",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#step-5-look-at-the-maps-on-the-cortex",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "Step 5: Look at the maps on the cortex",
+    "category": "Tutorials",
+    "content": "A map can be computed and still be wrong: surfaces shifted against the diffusion data, a model fit that failed in part of the brain, a mask that removed half a lobe. Looking is how you catch it. A cortexmap opens on your computer in Connectome Workbench; in the browser, the quickest view is a set of pictures from the App Generate images of data mapped to cortical surface. 1. In the Cortex mapping process, select Add App, search for Generate images of data mapped, select Generate images of data mapped to cortical surface and continue. 2. Configure App Settings: leave surface at midthickness. Select Next; the inputs are your freesurfer and cortexmap. Select Next, tick Archive Output and select Add App. It takes a few minutes. 3. On 2. Data, select the new images dataset's Visualize icon and choose Image Tile. Not captured yet; waiting for the cortexmap, then the images App's run. It will show: - The images App's settings A lateral and a medial view of each hemisphere for every measure (ad, fa, md, rd, ndi, odi, isovf, snr), each with its colour scale (4th to 96th percentile). Example from Athlete Microstructure Data (subject 1_001), surface midthickness. What a plausible single-subject result looks like: - Patchy, smooth-edged values that change over a few millimetres, the same pattern in both hemispheres. One person's map is noisy; the area-to-area pattern Fukutomi and colleagues describe appears clearly only when many subjects are averaged. - NDI lower over frontal and pariet"
+  },
+  {
+    "id": "/docs/tutorial/cortex-tissue-mapping/#step-6-compute-the-values-in-each-cortical-region",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#step-6-compute-the-values-in-each-cortical-region",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "Step 6: Compute the values in each cortical region",
+    "category": "Tutorials",
+    "content": "Group studies compare regions, not 150,000 vertices: one value per region per subject, such as mean NDI in the precentral gyrus. The statistics App reads the cortexmap and FreeSurfer's Destrieux parcellation and, for every region and every measure, computes the mean, median, standard deviation, minimum and maximum over the region's vertices, together with each region's thickness, area and volume. 1. In the Cortex mapping process, select Add App, search for summary statistics of diffusion measures mapped, select Compute summary statistics of diffusion measures mapped to cortical surface - Freesurfer computations and continue. 2. Select Inputs: cortexmap and freesurfer; leave the optional surface parcellation inputs empty. Select Next, tick Archive Output and select Add App. 3. When it finishes, open the new parc-stats dataset with Visualize → File Viewer and open parc-stats/cortex.csv. Not captured yet; waiting for the cortexmap, then the statistics App's run. It will show: - The statistics App in Select App - The regional table in the File Viewer A table with one row per region (lhGprecentral, rhScalcarine, …) and columns for each measure and statistic, for example ndimean, famean, thickness. Plotted, mean NDI per region looks like this (one subject: a check that the pipeline works, not a finding): Example from Athlete Microstructure Data (subject 1_001), from its regional table. The lowest values are in frontal and parietal association cortex. The primary areas (dark bars) s"
+  },
+  {
+    "id": "/docs/tutorial/cortex-tissue-mapping/#what-you-did-and-where-to-go-next",
+    "url": "/docs/tutorial/cortex-tissue-mapping/#what-you-did-and-where-to-go-next",
+    "pageTitle": "Cortex Tissue Mapping",
+    "section": "What you did, and where to go next",
+    "category": "Tutorials",
+    "content": "You fitted the tensor and NODDI to test001's diffusion data with the setting cortex needs, sampled every measure on the midthickness of the cortex with the ribbon-constrained method of the HCP pipelines, checked the maps on the surface, and reduced them to one value per measure per Destrieux region. - More subjects. Run the same chain for every subject, by hand or as a pipeline, then compare regions across subjects in a notebook (4. Analysis). Keep the regions' vertex counts in the comparison. - A common surface. To compare vertex by vertex across people rather than region by region, use the Native & Template Space mapping (with FSL Anat's warp) or Resample cortexmap data to a standard mesh. - Diffusion tractography and tractometry: the same measures along white matter tracts, the other half of the picture. [^fukutomi]: Fukutomi H, Glasser MF, Zhang H, et al. Neurite imaging reveals microstructural variations in human cerebral cortical gray matter. NeuroImage 182:488–499 (2018). doi:10.1016/j.neuroimage.2018.02.017 [^basser]: Basser PJ, Mattiello J, LeBihan D. MR diffusion tensor spectroscopy and imaging. Biophysical Journal 66:259–267 (1994). doi:10.1016/S0006-3495(94)80775-180775-1) [^noddi]: Zhang H, Schneider T, Wheeler-Kingshott CA, Alexander DC. NODDI: practical in vivo neurite orientation dispersion and density imaging of the human brain. NeuroImage 61:1000–1016 (2012). doi:10.1016/j.neuroimage.2012.03.072 [^amico]: Daducci A, Canales-Rodríguez EJ, Zhang H, et al. Acce"
   },
   {
     "id": "/docs/tutorial/diffusion-preprocessing/#diffusion-weighted-mri-preprocessing",
