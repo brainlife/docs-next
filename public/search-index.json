@@ -3784,132 +3784,84 @@
     "content": "You copied a cortical reconstruction, predicted its polar angle, eccentricity, pRF size and visual areas with the Benson14 template, read the maps in the PRF viewer, and compared them with a measured pRF map and its variance explained. The prf and parcellation/volume datasets you made are inputs to many visual-system Apps: regions of interest binned by eccentricity, tracking the optic radiation, or summarising tissue measures per visual area. - Cortex tissue mapping: sample diffusion and anatomical measures in the cortex, which can be grouped by visual area or eccentricity. - Diffusion tractography: the white matter that connects the visual areas. - Further reading: Wandell, Dumoulin & Brewer (2007)[^wandell2007] for visual field maps; Dumoulin & Wandell (2008)[^dumoulin2008] for the pRF method; Benson et al. (2018)[^benson2018] for the HCP 7T retinotopy dataset and its pRF analysis. [^wandell2007]: Wandell BA, Dumoulin SO, Brewer AA. Visual field maps in human cortex. Neuron 56:366–383 (2007). doi:10.1016/j.neuron.2007.10.012 [^dumoulin2008]: Dumoulin SO, Wandell BA. Population receptive field estimates in human visual cortex. NeuroImage 39:647–660 (2008). doi:10.1016/j.neuroimage.2007.09.034 [^benson2012]: Benson NC, Butt OH, Datta R, Radoeva PD, Brainard DH, Aguirre GK. The retinotopic organization of striate cortex is well predicted by surface topology. Current Biology 22:2081–2085 (2012). doi:10.1016/j.cub.2012.09.014 [^benson2014]: Benson NC, Butt OH, Brainard DH, Aguir"
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#anatomical-t1w-preprocessing-on-brainlifeio",
-    "url": "/docs/tutorial/t1w-preprocessing/#anatomical-t1w-preprocessing-on-brainlifeio",
-    "pageTitle": "Documentation",
-    "section": "Anatomical (T1w) Preprocessing on brainlife.io",
+    "id": "/docs/tutorial/t1w-preprocessing/#anatomy-t1w",
+    "url": "/docs/tutorial/t1w-preprocessing/#anatomy-t1w",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Anatomy (T1w)",
     "category": "Tutorials",
-    "content": "This tutorial demonstrates the standard steps used to preprocess anatomical magnetic resonance imaging data (T1-weighted or T1w) on brainlife.io (connects.brainlife.io ). The goal of this tutorial is to process raw anatomical MRI scans into standardized, analysis-ready outputs for: - Volumetric and morphometric analyses (cortical thickness, surface area, and subcortical volumes). - Multi-modal coregistration needed for downstream diffusion MRI (dMRI / tractography) or functional MRI (fMRI) pipelines. This tutorial builds on the Getting Started guide. ---"
+    "content": ""
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#anatomical-preprocessing-overview",
-    "url": "/docs/tutorial/t1w-preprocessing/#anatomical-preprocessing-overview",
-    "pageTitle": "Documentation",
-    "section": "Anatomical Preprocessing Overview",
+    "id": "/docs/tutorial/t1w-preprocessing/#background-the-cortex-as-a-folded-sheet",
+    "url": "/docs/tutorial/t1w-preprocessing/#background-the-cortex-as-a-folded-sheet",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Background: the cortex as a folded sheet",
     "category": "Tutorials",
-    "content": "Processing a T1-weighted image involves four standard stages:"
+    "content": "The cerebral cortex is a sheet of grey matter 1.5 to 4.5 mm thick, folded into ridges (gyri) and grooves (sulci) so that about 2,000 cm² of it fit in the skull; two thirds of it is hidden in the sulci. In a T1-weighted image the cortex is the darker band between the bright white matter inside and the dark cerebrospinal fluid outside. Many questions about the brain are questions about this sheet: how thick it is in one place, how much area a region covers, how it differs between people or changes with age and disease. Measuring a sheet in a block of voxels is hard. Two points on opposite banks of a sulcus can be a millimetre apart in the image and several centimetres apart along the cortex, and a voxel at the edge mixes grey matter with white matter or fluid. FreeSurfer[^dale][^fischl2012] solves this by reconstructing the sheet itself. From the T1 it removes the skull, labels each voxel as white matter, grey matter or fluid, and fits two meshes of about 150,000 points (vertices) per hemisphere: - the white surface, the boundary between white and grey matter; - the pial surface, the outer boundary of the cortex, against the fluid. The two meshes have the same vertices, so the distance between matching points is the cortical thickness at that point[^thickness], and each triangle has an area. FreeSurfer also makes an inflated surface (the same mesh blown up so the sulci open, for looking at) and a sphere, onto which every subject's folding pattern is aligned to an average brain["
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#1-orientation-standardization-and-acpc-alignment",
-    "url": "/docs/tutorial/t1w-preprocessing/#1-orientation-standardization-and-acpc-alignment",
-    "pageTitle": "Documentation",
-    "section": "1. Orientation Standardization and ACPC Alignment",
+    "id": "/docs/tutorial/t1w-preprocessing/#step-1-bring-four-subjects-aligned-t1s-into-one-process",
+    "url": "/docs/tutorial/t1w-preprocessing/#step-1-bring-four-subjects-aligned-t1s-into-one-process",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Step 1: Bring four subjects' aligned T1s into one process",
     "category": "Tutorials",
-    "content": "Raw anatomical images can vary considerably in head orientation, field of view, and acquisition artifacts across different MRI scanners. Standardizing orientation ensures that voxels are indexed correctly across neuroimaging toolboxes (with the brain upright, nose pointing right in sagittal views, and facing forward in axial/coronal views). Next, the brain is aligned to the Anterior Commissure - Posterior Commissure (ACPC) plane. Linearly aligning the T1w image to a standard reference template (e.g., MNI152) centers the coordinates and aligns the interhemispheric fissure. This alignment is required by downstream tools such as FreeSurfer. On brainlife.io, the FSL Anat (T1) App does all of this."
+    "content": "One brain shows you the method; a comparison needs several, processed the same way. FreeSurfer expects a T1 that is already AC–PC aligned and cropped, as FSL Anat made test001's in the Introduction. You aligned one subject there, so here you copy the other three subjects' aligned T1s, made with the same App and settings, from the public reference project. (To practise, you can also copy their raw T1s from the Tutorial project and run FSL Anat on them, exactly as in the Introduction; it takes about an hour.) 1. Open the public project brainlife tutorials: reference results (direct link to its data). 2. Tick the anat/t1w rows of test002, test003 and test004 (source FSL Anat (T1)), select Copy (3) above the table, choose your project (My first brainlife project) and select Submit. 3. In your project's 2. Data, tick the four aligned T1s: for each subject, the anat/t1w row whose source is FSL Anat (T1) and whose tags (hover over +2) are preprocessed and acpc_aligned. Select Stage to process (4). 4. In Add to process, choose Create a new process, name it Anatomy, and select Add and open editor. The editor of Anatomy, with four data nodes on the canvas, one per subject, and the same four anat/t1w datasets in the Process panel on the right. FreeSurfer registers the brain to a template early on (the Talairach step) and assumes the head is roughly upright; a tilted or uncropped image is the commonest reason that step fails. The aligned image also puts every later output (surfaces, parc"
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#2-freesurfer-surface-reconstruction-and-parcellation",
-    "url": "/docs/tutorial/t1w-preprocessing/#2-freesurfer-surface-reconstruction-and-parcellation",
-    "pageTitle": "Documentation",
-    "section": "2. FreeSurfer Surface Reconstruction and Parcellation",
+    "id": "/docs/tutorial/t1w-preprocessing/#step-2-launch-freesurfer-on-each-subject",
+    "url": "/docs/tutorial/t1w-preprocessing/#step-2-launch-freesurfer-on-each-subject",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Step 2: Launch FreeSurfer on each subject",
     "category": "Tutorials",
-    "content": "Once ACPC-aligned, FreeSurfer 7.3.2 segments the brain into tissue classes (cerebral white matter, cortical gray matter, and subcortical structures) and reconstructs smooth 2D mesh models of the pial surface and white matter boundary. FreeSurfer also segments hippocampal subfields and thalamic nuclei, yielding parcellations used in structural connectivity and morphometry."
+    "content": "FreeSurfer's recon-all runs about thirty stages in a row: intensity normalisation, skull stripping, registration to the Talairach template, segmentation of white matter and subcortical structures, then the white and pial surfaces, inflation, the sphere, registration to the average brain, and finally the parcellations and their statistics[^fischl2012]. The App runs all of it on one T1 and gives you back the whole FreeSurfer folder (datatype neuro/freesurfer) and three parcellations as volumes. 1. In the editor of Anatomy, select Add App, search for Freesurfer 7.3.2, select its card and then Continue with Freesurfer 7.3.2. 2. Configure App Settings: leave every setting as it is (all off). What they are for: - hires: for images with voxels smaller than 1 mm (such as 7T); much slower. - notalcheck: skips the Talairach check, only when a run failed there and you have checked the alignment. - cw256: crops a field of view larger than 256 mm, needed by some high-resolution images. - hippocampal and thalamicnuclei: extra segmentations of the hippocampal subfields and thalamic nuclei, for studies of those structures; each adds time. - localGI: the local gyrification index, a measure of folding; adds time. 3. Select Next. Select Inputs: open the t1 list and choose test001's anat/t1w (tags preprocessed, acpc_aligned). Leave the optional t2 empty: these subjects' T2 images are not aligned. 4. Select Next. Configure Outputs: tick Archive Output, then select Add App. 5. Repeat steps 1 to 4 "
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#3-mapping-additional-multimodal-parcellations",
-    "url": "/docs/tutorial/t1w-preprocessing/#3-mapping-additional-multimodal-parcellations",
-    "pageTitle": "Documentation",
-    "section": "3. Mapping Additional Multimodal Parcellations",
+    "id": "/docs/tutorial/t1w-preprocessing/#step-3-the-wait-and-the-shortcut",
+    "url": "/docs/tutorial/t1w-preprocessing/#step-3-the-wait-and-the-shortcut",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Step 3: The wait, and the shortcut",
     "category": "Tutorials",
-    "content": "While FreeSurfer generates standard segmentations (such as Desikan-Killiany and DKT), modern connectomics often requires fine-grained multi-modal parcellations. The Multi-Atlas Transfer Tool (maTT) maps specialized atlases—such as the Glasser Human Connectome Project Multi-Modal Parcellation (hcp-mmp-b) or the Yeo 17 resting-state networks—directly onto the subject's reconstructed cortical surface."
+    "content": "FreeSurfer is slow: the tutorial account's four runs took between 3 and 5½ hours each on brainlife.io's public computers. You don't have to wait to learn the rest. The reference project holds the finished FreeSurfer output of each subject, made by the same App with the same settings as yours: copy those, carry on, and compare them with your own runs when they finish. 1. To follow your runs: 3. Processing → Processes → Anatomy; the Process panel shows each run's status and stage. You can close the page; the runs continue. 2. To take the shortcut: open the reference project's data, tick the four freesurfer rows (source Freesurfer 7.3.2), select Copy (4), choose your project and select Submit. 3. In your project's 2. Data, tick the four copied freesurfer rows and select Stage to process (4). Choose Add to an existing process, pick Anatomy and select Add and open editor. Your project's 2. Data lists a freesurfer row for each subject, with three parcellation/volume rows beside it if the run was your own (the parcellations as volumes). In the Process panel a finished run says Finished with its time; select it and open Run config and logs for its settings and log. The reference project's: the copy points to the same stored data, and its provenance still records the run that made it (the App, version, settings and input). That is why a copied result can be trusted as much as your own: you can see exactly how it was made. - A run failed. Open it in the Process panel, then Run config a"
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#4-computing-anatomical-statistics",
-    "url": "/docs/tutorial/t1w-preprocessing/#4-computing-anatomical-statistics",
-    "pageTitle": "Documentation",
-    "section": "4. Computing Anatomical Statistics",
+    "id": "/docs/tutorial/t1w-preprocessing/#step-4-look-at-the-surfaces-and-the-parcellations",
+    "url": "/docs/tutorial/t1w-preprocessing/#step-4-look-at-the-surfaces-and-the-parcellations",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Step 4: Look at the surfaces and the parcellations",
     "category": "Tutorials",
-    "content": "Finally, morphological metrics (surface vertex count, surface area, cortical thickness, volume, and curvature) are collated across each region of interest (ROI) into standardized .csv spreadsheets using Compute Anatomical Statistics (or FreeSurfer Statistics). These tables feed directly into group-level statistical models. ---"
+    "content": "A reconstruction can finish and still be wrong: a pial surface that cuts into the cortex or swells into the skull, a white surface that misses a gyrus, a lost temporal pole. Every measure in the next steps comes from these surfaces, so check them first. FreeSurfer's own viewer, FreeView, opens in your browser. 1. In 2. Data, find test001's freesurfer row (hover over +2 to see its tags) and select its Visualize (eye) icon. 2. Choose FreeView. It starts on a remote computer and opens in a panel in a minute or two, with the pial and white surfaces of both hemispheres in 3D, the T1 and its segmentation (aparc+aseg), and slice views. 3. To look at the surfaces alone: choose the single-view layout and the 3D view in the toolbar, and untick the four volumes in the layer list. Drag in the view to turn the brain. Select a surface in the layer list and pick an Annotation (for example aparc) to colour it by region. FreeView's 3D view of test001's pial surfaces: The same subject's surfaces and cortical thickness, drawn from its FreeSurfer files: Thickness is 2.5 mm on average in test001's left hemisphere: thinnest around the calcarine sulcus (primary visual cortex, about 1.8 mm) and on the postcentral gyrus (2.2 mm), thickest in the entorhinal cortex and the temporal pole (3.2 to 3.3 mm), the pattern known from many studies. A good reconstruction follows the folds everywhere, the pial surface hugging the outside of the grey matter; the frontal and temporal poles are complete. A bad one h"
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#step-1-create-an-anatomy-project",
-    "url": "/docs/tutorial/t1w-preprocessing/#step-1-create-an-anatomy-project",
-    "pageTitle": "Documentation",
-    "section": "Step 1: Create an Anatomy Project",
+    "id": "/docs/tutorial/t1w-preprocessing/#step-5-map-the-hcp-mmp-atlas-onto-each-subject",
+    "url": "/docs/tutorial/t1w-preprocessing/#step-5-map-the-hcp-mmp-atlas-onto-each-subject",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Step 5: Map the HCP-MMP atlas onto each subject",
     "category": "Tutorials",
-    "content": "1. Open brainlife.io (connects.brainlife.io ) and sign in. 2. In the sidebar, select My Projects. 3. Select Project (the plus button). 4. In Create project: - Title: enter a project name, such as Tutorial Project. - Description: enter a short description (for example, Anatomy preprocessing tutorial project). 5. Select Create project. Your new project opens with five tabs: - 1. Overview: the project ReadMe, people and access, and citations for the Apps you used. - 2. Data: the Project Data table of all datasets in the project. - 3. Processing: the Summary, Processes and Pipeline sub-tabs. - 4. Analysis: Jupyter notebooks for statistics in your browser. - 5. Publications: publications with a DOI that share your data and results. ---"
+    "content": "FreeSurfer labelled the cortex with two atlases of gyri and sulci. The HCP-MMP atlas divides it into many more, smaller areas defined by function and connectivity as well as anatomy[^glasser]. The Multi-Atlas Transfer Tool (maTT) carries an atlas from the average brain to a subject through the sphere registration FreeSurfer made[^sphere]: each vertex of the subject's surface takes the label of the matching point on the average. 1. In the editor of Anatomy, select Add App, search for Multi-Atlas Transfer Tool, select its card and then Continue with Multi-Atlas Transfer Tool. 2. Configure App Settings: choose hcp-mmp-b for atlas. (The other choices are other published atlases: Yeo's 17 networks, Gordon's 333 areas and the Schaefer atlases at several resolutions.) 3. Select Inputs: for fsin, choose test001's freesurfer. 4. Configure Outputs: tick Archive Output, then Add App. Repeat for test002, test003 and test004. After about 10 minutes the run is Finished, with four outputs per subject on the canvas: the atlas as a volume (parcellation/volume), as labels on the surface (surface/data), a brain mask, and the surfaces it was drawn on (surface/vertices). The HCP-MMP areas follow the subject's own folds: The surface/vertices output stays in the process (marked NOT SAVED on the canvas) instead of appearing in 2. Data: the App writes the surfaces in a layout that brainlife.io's datatype check doesn't accept yet. The next step uses it from the process, so add the statistics App to An"
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#step-2-add-t1w-data-to-your-project",
-    "url": "/docs/tutorial/t1w-preprocessing/#step-2-add-t1w-data-to-your-project",
-    "pageTitle": "Documentation",
-    "section": "Step 2: Add T1w Data to Your Project",
+    "id": "/docs/tutorial/t1w-preprocessing/#step-6-compute-regional-statistics",
+    "url": "/docs/tutorial/t1w-preprocessing/#step-6-compute-regional-statistics",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Step 6: Compute regional statistics",
     "category": "Tutorials",
-    "content": "Add raw anatomical data (anat/t1w) to your project: 1. Open the 2. Data tab. 2. Open the Project Data menu above the table. 3. Choose a source: - \"Copy Data from Public Datasets\": browse open archives such as OpenNeuro (for example ds000114, A test-retest fMRI dataset for motor, language and spatial attention functions), DANDI or the brainlife.io Dataset Library, and copy a subject's anat/t1w data into your project. - \"Copy Data From another Project\": open a public demo project (such as the brainlife.io Demo project) and copy a subject's anat/t1w dataset. - Your own scans: the upload items in the menu show \"Currently unavailable\". Convert your scans with ezBIDS or upload them with the brainlife.io CLI. The dataset now appears in the Project Data table with the datatype anat/t1w. ---"
+    "content": "The surfaces hold a value at every vertex; a study usually asks about regions. Compute Anatomical Statistics uses FreeSurfer's mrisanatomicalstats to summarise each region of each atlas (Desikan–Killiany, Destrieux, DKT and the HCP-MMP labels from step 5): number of vertices, surface area (mm²), grey-matter volume (mm³), mean thickness and its spread, curvature and folding indices. The result is a table per subject, the input of most group analyses. 1. In the editor of Anatomy, select Add App, search for Compute Anatomical Statistics and continue with it. It has no settings to change: select Next. 2. Select Inputs: for parcsurface and parcsurfvertices, choose test001's outputs of the Multi-Atlas Transfer Tool (surface/data and surface/vertices); for freesurfer, test001's freesurfer. Check that all three say test001. 3. Configure Outputs: tick Archive Output, then Add App. Repeat for the other three subjects. src: /tutorials/anatomy/stats-launch-clip.mp4 poster: /tutorials/anatomy/stats-launch-clip.webp The run finishes in a few minutes, and two new datasets per subject appear in 2. Data: parc-stats (the tables) and raw (FreeSurfer's own statistics files). Open a parc-stats with Visualize → File Viewer: one CSV per atlas (aparc.csv for Desikan–Killiany, aparc.a2009s.csv, aparc.DKTatlas.csv, parc.csv for the HCP-MMP atlas, and cortex.csv with all of them), one row per region and hemisphere, with columns such as thickness, surfaceareamm^2 and graymattervolumemm^3. Plotted, test0"
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#step-3-preprocess-and-align-the-t1w-image-fsl-anat",
-    "url": "/docs/tutorial/t1w-preprocessing/#step-3-preprocess-and-align-the-t1w-image-fsl-anat",
-    "pageTitle": "Documentation",
-    "section": "Step 3: Preprocess and Align the T1w Image (FSL Anat)",
+    "id": "/docs/tutorial/t1w-preprocessing/#step-7-compare-the-four-subjects",
+    "url": "/docs/tutorial/t1w-preprocessing/#step-7-compare-the-four-subjects",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "Step 7: Compare the four subjects",
     "category": "Tutorials",
-    "content": "1. On 2. Data, select the checkbox next to your anat/t1w dataset and select Stage to process (or the Add to process icon on the row). 2. In Add to process, choose \"Create a new process\", enter a name (for example, Anatomical Preprocessing), and select Add and open editor. 3. In the process editor, select Add App. 4. Select App: search for FSL Anat (T1) and select it. 5. Configure App Settings: - crop: on (crops the neck and other non-brain tissue). - reorient: on (standardizes orientation). - bias: on (corrects RF field inhomogeneities). - template: select MNI152_1mm. 6. Select Inputs: for t1, choose the raw anat/t1w dataset you added. 7. Configure Outputs: keep Archive Output on, then select Add App. brainlife.io sends the job to a compute resource. Follow its status (running, then finished) in 3. Processing → Processes."
+    "content": "With one table per subject, the question becomes how the subjects compare. Four practice subjects, scanned on different scanners, are enough to learn how to put the tables together and plot them; they are far too few, and too different in how they were scanned, to say anything about brains. This step shows the method, not a finding. A real comparison needs a sample sized for the question, the same scanner and protocol, or a model for the differences. 1. Download the four tables with the brainlife.io command line. Install it and sign in once (Installing the CLI, then bl login). For each subject, open its parc-stats in 2. Data (select the row): the dataset's id ends the breadcrumb at the top of the page. Download each into a folder named after its subject: Each folder then holds parc-stats/aparc.csv and the other tables. (The Download icon in the dataset window will do the same once brainlife-lite#476 is fixed; today its menu does nothing.) 2. Open a Python notebook. On brainlife.io this is 4. Analysis → New analysis → Python3 under Blank Template Notebooks → Create; any Jupyter notebook on your own computer works the same way. Put (or upload) the four folders next to the notebook. 3. Run this in a cell. It reads the four aparc.csv tables into one, keeps the left hemisphere and plots each subject's thickness per region, regions ordered from thinnest to thickest: A table whose first rows are the thinnest regions (pericalcarine, cuneus, lingual: the visual cortex) and a plot with"
   },
   {
-    "id": "/docs/tutorial/t1w-preprocessing/#visualizing-acpc-alignment",
-    "url": "/docs/tutorial/t1w-preprocessing/#visualizing-acpc-alignment",
-    "pageTitle": "Documentation",
-    "section": "Visualizing ACPC Alignment",
+    "id": "/docs/tutorial/t1w-preprocessing/#what-you-did-and-where-to-go-next",
+    "url": "/docs/tutorial/t1w-preprocessing/#what-you-did-and-where-to-go-next",
+    "pageTitle": "Anatomy (T1w)",
+    "section": "What you did, and where to go next",
     "category": "Tutorials",
-    "content": "To verify the alignment: 1. Select Visualize next to the output anat/t1w dataset. 2. Choose a viewer, such as fsleyes or Volume Viewer. 3. Check that the image is centered, the anterior/posterior commissures are aligned horizontally, and non-brain tissue has been appropriately stripped. ---"
-  },
-  {
-    "id": "/docs/tutorial/t1w-preprocessing/#step-4-freesurfer-surface-reconstruction-and-parcellation",
-    "url": "/docs/tutorial/t1w-preprocessing/#step-4-freesurfer-surface-reconstruction-and-parcellation",
-    "pageTitle": "Documentation",
-    "section": "Step 4: FreeSurfer Surface Reconstruction and Parcellation",
-    "category": "Tutorials",
-    "content": "With the ACPC-aligned T1w data ready, run FreeSurfer: 1. Open your process: go to 3. Processing → Processes, select the process, and choose Editor in its side panel. Then select Add App. 2. Select App: search for Freesurfer 7.3.2 and select it. 3. Configure App Settings: - hippocampal: on, to segment hippocampal subfields. - thalamicnuclei: on, to segment individual thalamic nuclei. 4. Select Inputs: for t1, choose the ACPC-aligned anat/t1w output of FSL Anat from Step 3. 5. Configure Outputs: keep Archive Output on, then select Add App. (Note: FreeSurfer surface reconstruction is computationally intensive and usually takes 4 to 8 hours, depending on compute availability.)"
-  },
-  {
-    "id": "/docs/tutorial/t1w-preprocessing/#visualizing-cortical-surfaces",
-    "url": "/docs/tutorial/t1w-preprocessing/#visualizing-cortical-surfaces",
-    "pageTitle": "Documentation",
-    "section": "Visualizing Cortical Surfaces",
-    "category": "Tutorials",
-    "content": "When the job finishes, select Visualize on the FreeSurfer output and choose freeview. It loads the cortical surfaces (pial and white matter), subcortical segmentations (aseg) and volumetric parcellations in your browser. ---"
-  },
-  {
-    "id": "/docs/tutorial/t1w-preprocessing/#step-5-map-the-multimodal-atlas-multi-atlas-transfer-tool",
-    "url": "/docs/tutorial/t1w-preprocessing/#step-5-map-the-multimodal-atlas-multi-atlas-transfer-tool",
-    "pageTitle": "Documentation",
-    "section": "Step 5: Map the Multimodal Atlas (Multi-Atlas Transfer Tool)",
-    "category": "Tutorials",
-    "content": "Next, project the Glasser Human Connectome Project Multi-Modal Parcellation (hcp-mmp-b) onto the FreeSurfer surfaces: 1. In the process editor, select Add App. 2. Select App: search for Multi-Atlas Transfer Tool (maTT) and select it. 3. Configure App Settings: for atlas, select hcp-mmp-b. 4. Select Inputs: for freesurfer, choose the FreeSurfer output from Step 4. 5. Configure Outputs: keep Archive Output on, then select Add App. This step projects the HCP multimodal parcellation onto the subject's cortical surfaces and outputs parcellated surface files and annotation files. ---"
-  },
-  {
-    "id": "/docs/tutorial/t1w-preprocessing/#step-6-extract-regional-anatomical-statistics",
-    "url": "/docs/tutorial/t1w-preprocessing/#step-6-extract-regional-anatomical-statistics",
-    "pageTitle": "Documentation",
-    "section": "Step 6: Extract Regional Anatomical Statistics",
-    "category": "Tutorials",
-    "content": "The final processing step extracts ROI-by-ROI morphometric statistics into analysis-ready summary tables: 1. In the process editor, select Add App. 2. Select App: search for Compute Anatomical Statistics (or FreeSurfer Statistics) and select it. 3. Select Inputs: - freesurfer: choose the FreeSurfer output from Step 4. - parcsurface and parcsurf_vertices: choose the outputs of the Multi-Atlas Transfer Tool from Step 5. 4. Configure Outputs: keep Archive Output on, then select Add App. When the job finishes, it outputs summary .csv files containing cortical thickness, surface area, and volume across all anatomical ROIs. ---"
-  },
-  {
-    "id": "/docs/tutorial/t1w-preprocessing/#step-7-group-level-interactive-analysis",
-    "url": "/docs/tutorial/t1w-preprocessing/#step-7-group-level-interactive-analysis",
-    "pageTitle": "Documentation",
-    "section": "Step 7: Group-Level Interactive Analysis",
-    "category": "Tutorials",
-    "content": "With your anatomical statistics ready, you can analyze them without leaving brainlife.io: 1. Open the 4. Analysis tab of your project. 2. Select New analysis, choose a notebook from Blank Template Notebooks, and select Create to launch a Jupyter notebook in your browser. 3. Load the generated .csv files using pandas: 4. Perform ANOVA, linear regressions, or plot regional cortical thickness distributions across subjects and groups in the notebook. ---"
-  },
-  {
-    "id": "/docs/tutorial/t1w-preprocessing/#automated-cohort-processing-with-automations",
-    "url": "/docs/tutorial/t1w-preprocessing/#automated-cohort-processing-with-automations",
-    "pageTitle": "Documentation",
-    "section": "Automated Cohort Processing with Automations",
-    "category": "Tutorials",
-    "content": "If you process many subjects (for example 20, 50 or 100+ scans), you do not need to run each step by hand. Go to 3. Processing → Pipeline and add an automation (+ Automation) for each of the four Apps. See the Pipeline Automation tutorial. When raw T1w datasets are added to your project's 2. Data tab, the automations run the whole sequence, from FSL Anat to the anatomical statistics."
+    "content": "You reconstructed the cortex of four subjects with FreeSurfer (or took the reference results while yours ran), checked the surfaces, divided the cortex with three atlases, measured every region and put the four subjects side by side. Each step is an App run with its provenance, so anyone can see how each number was made. - Pipeline Automation: run these Apps automatically for every new subject of a study, instead of adding each run by hand. - Cortex Tissue Mapping: map diffusion measures onto the surfaces you made. - Diffusion MRI preprocessing: diffusion data aligned to the same T1, for tractography between the regions of these atlases. [^dale]: Dale AM, Fischl B, Sereno MI. Cortical surface-based analysis. I. Segmentation and surface reconstruction. NeuroImage 9:179–194 (1999). doi:10.1006/nimg.1998.0395 [^fischl2012]: Fischl B. FreeSurfer. NeuroImage 62:774–781 (2012). doi:10.1016/j.neuroimage.2012.01.021 [^thickness]: Fischl B, Dale AM. Measuring the thickness of the human cerebral cortex from magnetic resonance images. PNAS 97:11050–11055 (2000). doi:10.1073/pnas.200033797 [^sphere]: Fischl B, Sereno MI, Tootell RBH, Dale AM. High-resolution intersubject averaging and a coordinate system for the cortical surface. Human Brain Mapping 8:272–284 (1999). doi:10.1002/(SICI)1097-0193(1999)8:4 3.0.CO;2-41097-0193(1999)8:4%3C272::AID-HBM10%3E3.0.CO;2-4) [^desikan]: Desikan RS, Ségonne F, Fischl B, et al. An automated labeling system for subdividing the human cerebral cortex on M"
   },
   {
     "id": "/docs/tutorial/using-clairvoy/#clairvoy-predicting-slow-recovery-after-a-concussion",

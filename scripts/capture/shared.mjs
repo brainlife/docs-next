@@ -33,15 +33,35 @@ export async function findProcess(baseUrl, projectId, name) {
     return instances.length ? `${baseUrl}/projects/${projectId}/processing/processes/${instances[0]._id}/editor` : null;
 }
 
-// A dataset's row in the project's Data table, found by size (tags are collapsed to "+2" there, so several outputs
-// of one App look alike). `find` narrows the dataset, e.g. { datatype_tags: 'acpc_aligned', 'meta.subject': 'test001' }.
-// Sizes show as MB = 10^6 bytes with one decimal.
+// A size as the Data table writes it (pretty-bytes: three significant digits, kB/MB/GB), e.g. "364 MB", "671 kB".
+export function sizeText(bytes) {
+    const units = ['B', 'kB', 'MB', 'GB', 'TB'];
+    let e = 0;
+    while (bytes >= 1000 && e < units.length - 1) {
+        bytes /= 1000;
+        e++;
+    }
+    return `${Number(bytes.toPrecision(3))} ${units[e]}`;
+}
+
+// Which of the table's rows showing `target`'s size is the target's: the table groups rows by subject, so rows of
+// the same size from subjects that sort first come before it.
+export function rowIndex(all, target) {
+    const text = sizeText(target.size);
+    const subject = target.meta?.subject || '';
+    return all.filter((d) => d._id !== target._id && d.size && sizeText(d.size) === text && (d.meta?.subject || '') < subject).length;
+}
+
+// A dataset's row in the project's Data table, found by the size it shows (tags are collapsed to "+2" there, so
+// several outputs of one App look alike). `find` narrows the dataset, e.g.
+// { datatype_tags: 'acpc_aligned', 'meta.subject': 'test001' }.
 export async function datasetRow(page, projectId, find) {
     const { datasets } = await api(
-        `warehouse/dataset?find=${findParam({ project: projectId, removed: false, ...find })}&select=size&sort=create_date`
+        `warehouse/dataset?find=${findParam({ project: projectId, removed: false, ...find })}&select=size%20meta.subject&sort=create_date`
     );
     if (!datasets.length) throw new Error(`no dataset matching ${JSON.stringify(find)} in the project yet`);
-    return page.getByRole('row').filter({ hasText: `${(datasets[0].size / 1e6).toFixed(1)} MB` }).first();
+    const all = (await api(`warehouse/dataset?find=${findParam({ project: projectId, removed: false })}&select=size%20meta.subject&limit=1000`)).datasets;
+    return page.getByRole('row').filter({ hasText: sizeText(datasets[0].size) }).nth(rowIndex(all, datasets[0]));
 }
 
 // An App setting's checkbox in the wizard, found by the setting's name ("reorient", "hires", ...).
