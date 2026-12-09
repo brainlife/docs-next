@@ -12,3 +12,9 @@ test('a tip admonition renders its title and body', () => {
 test('the first h1 is the page title', () => {
     assert.equal(processMarkdown('# Introduction to brainlife.io\n\ntext').title, 'Introduction to brainlife.io');
 });
+
+test('code blocks show angle-bracket placeholders as text, not as HTML tags', () => {
+    const { html } = processMarkdown('```bash\nbl data download --id <dataset-id> && echo "a & b"\n```\n');
+    assert.match(html, /--id &lt;dataset-id&gt; &amp;&amp; echo &quot;a &amp; b&quot;/);
+    assert.doesNotMatch(html, /<dataset-id>/);
+});

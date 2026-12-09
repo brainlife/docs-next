@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" font-family="Work Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">Where brainlife.io keeps data and runs Apps</title>
+  <desc id="d">A project's datasets live in brainlife.io storage, or in a project stored on Amazon S3, or are linked from public archives in the cloud (DANDI, EMBER, BossDB, OpenNeuro). When you run an App, brainlife.io sends the job to a compute resource: a public one shared by everyone, or a private one registered for your projects, which can be an HPC cluster over SSH or AWS Batch. Outputs come back into the project. You can also take data out to your own AWS account with the bl command line.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d6a92"/>
+    </marker>
+  </defs>
+  <rect width="960" height="340" rx="14" fill="#ffffff"/>
+
+  <!-- storage column -->
+  <text x="150" y="34" font-size="14" font-weight="600" text-anchor="middle" fill="#3d6a92">Where the data is</text>
+  <rect x="30" y="50" width="240" height="64" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="150" y="77" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">brainlife.io storage</text>
+  <text x="150" y="98" font-size="12" text-anchor="middle" fill="#5a6273">most projects (2. Data)</text>
+  <rect x="30" y="130" width="240" height="64" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="150" y="157" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">A project stored on S3</text>
+  <text x="150" y="178" font-size="12" text-anchor="middle" fill="#5a6273">Files and Project Data views</text>
+  <rect x="30" y="210" width="240" height="64" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="150" y="237" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Public archives in the cloud</text>
+  <text x="150" y="258" font-size="12" text-anchor="middle" fill="#5a6273">DANDI · EMBER · BossDB · OpenNeuro</text>
+
+  <!-- project / App in the middle -->
+  <rect x="350" y="110" width="250" height="104" rx="12" fill="#eff2ee" stroke="#c9cfd6"/>
+  <text x="475" y="146" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Your project</text>
+  <text x="475" y="170" font-size="13" text-anchor="middle" fill="#3d6a92">an App run (a job)</text>
+  <text x="475" y="192" font-size="12" text-anchor="middle" fill="#5a6273">inputs staged, outputs archived</text>
+
+  <line x1="272" y1="82" x2="346" y2="140" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="272" y1="162" x2="346" y2="162" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="272" y1="242" x2="346" y2="186" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- compute column -->
+  <text x="810" y="34" font-size="14" font-weight="600" text-anchor="middle" fill="#3d6a92">Where the job runs</text>
+  <rect x="690" y="50" width="240" height="64" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="810" y="77" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Public resources</text>
+  <text x="810" y="98" font-size="12" text-anchor="middle" fill="#5a6273">shared by everyone, by default</text>
+  <rect x="690" y="130" width="240" height="64" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="810" y="157" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Private: SSH (HPC)</text>
+  <text x="810" y="178" font-size="12" text-anchor="middle" fill="#5a6273">your cluster, your projects</text>
+  <rect x="690" y="210" width="240" height="64" rx="10" fill="#ffffff" stroke="#e57536" stroke-width="2"/>
+  <text x="810" y="237" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Private: AWS Batch</text>
+  <text x="810" y="258" font-size="12" text-anchor="middle" fill="#5a6273">your AWS account's job queue</text>
+
+  <line x1="602" y1="140" x2="686" y2="82" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="602" y1="162" x2="686" y2="162" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="602" y1="186" x2="686" y2="242" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- out to your AWS -->
+  <path d="M 475 216 C 475 300, 560 312, 640 312" fill="none" stroke="#e57536" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="650" y="317" font-size="13" fill="#b4531c">With the bl CLI, to your own AWS account</text>
+</svg>
