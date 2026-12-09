@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" font-family="Work Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">From preprocessed resting-state fMRI to a measured network</title>
+  <desc id="d">Inputs from the fMRI preprocessing tutorial (test002): the BOLD series preprocessed by fMRIPrep in the subject's T1 space (neuro/func/task), its brain mask (neuro/mask) and its confounds (neuro/regressors), plus the subject's FreeSurfer output. The Multi-Atlas Transfer Tool turns FreeSurfer into a parcellation of 360 cortical and 14 subcortical regions (hcp-mmp-b). fMRI Timeseries Extraction regresses out motion and other nuisance signals, band-pass filters, and averages the BOLD signal in each region: one time series per region (generic/timeseries). Time series to network correlates every pair of regions (generic/network). Network Preprocess keeps the strongest positive correlations. Network Communities, Network Measurements and Network Visualization then work as in the structural tutorial.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d6a92"/>
+    </marker>
+  </defs>
+  <rect width="960" height="460" rx="14" fill="#ffffff"/>
+
+  <text x="20" y="34" font-size="14" font-weight="600" fill="#3d6a92">From fMRI preprocessing (test002)</text>
+  <rect x="20" y="48" width="250" height="98" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="145" y="74" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">fMRIPrep outputs</text>
+  <text x="145" y="96" font-size="12" text-anchor="middle" fill="#6b8a1e">func/task (preprocessed, T1w space)</text>
+  <text x="145" y="114" font-size="12" text-anchor="middle" fill="#6b8a1e">mask (bold) · regressors</text>
+  <text x="145" y="134" font-size="12" text-anchor="middle" fill="#5a6273">resting state, about 30 minutes</text>
+
+  <rect x="20" y="166" width="250" height="68" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="145" y="194" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">FreeSurfer</text>
+  <text x="145" y="216" font-size="12" text-anchor="middle" fill="#6b8a1e">freesurfer (the one fMRIPrep used)</text>
+
+  <rect x="320" y="166" width="230" height="68" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="435" y="192" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Multi-Atlas Transfer Tool</text>
+  <text x="435" y="214" font-size="12" text-anchor="middle" fill="#6b8a1e">parcellation/volume · 374 regions</text>
+  <line x1="272" y1="200" x2="314" y2="200" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <rect x="600" y="48" width="340" height="186" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2.5"/>
+  <text x="770" y="76" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">fMRI Timeseries Extraction</text>
+  <text x="770" y="100" font-size="12" text-anchor="middle" fill="#5a6273">1. regress out motion, white matter, CSF</text>
+  <text x="770" y="118" font-size="12" text-anchor="middle" fill="#5a6273">and global signal (36 parameters)</text>
+  <text x="770" y="138" font-size="12" text-anchor="middle" fill="#5a6273">2. keep 0.008–0.08 Hz</text>
+  <text x="770" y="158" font-size="12" text-anchor="middle" fill="#5a6273">3. average the voxels of each region</text>
+  <polyline points="640,200 660,186 680,208 700,180 720,204 740,192 760,212 780,184 800,198 820,190 840,210 860,188 880,200 900,194" fill="none" stroke="#3d6a92" stroke-width="1.8"/>
+  <text x="770" y="226" font-size="12" text-anchor="middle" fill="#6b8a1e">timeseries: one per region</text>
+  <line x1="272" y1="97" x2="594" y2="97" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="552" y1="200" x2="594" y2="200" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <rect x="20" y="274" width="920" height="170" rx="12" fill="#eff2ee" stroke="#c9cfd6"/>
+  <text x="920" y="298" font-size="14" font-weight="600" text-anchor="end" fill="#3d6a92">Correlate, threshold, measure</text>
+  <path d="M 770 236 L 770 256 L 115 256 L 115 312" fill="none" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <rect x="36" y="316" width="164" height="110" rx="8" fill="#ffffff" stroke="#3d6a92" stroke-width="1.5"/>
+  <text x="118" y="342" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Time series</text>
+  <text x="118" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">to network</text>
+  <text x="118" y="382" font-size="12" text-anchor="middle" fill="#5a6273">Pearson r for every</text>
+  <text x="118" y="398" font-size="12" text-anchor="middle" fill="#5a6273">pair of regions</text>
+  <text x="118" y="416" font-size="12" text-anchor="middle" fill="#6b8a1e">generic/network</text>
+
+  <rect x="220" y="316" width="164" height="110" rx="8" fill="#ffffff" stroke="#3d6a92" stroke-width="1.5"/>
+  <text x="302" y="342" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Network</text>
+  <text x="302" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Preprocess</text>
+  <text x="302" y="382" font-size="12" text-anchor="middle" fill="#5a6273">keep the strongest</text>
+  <text x="302" y="398" font-size="12" text-anchor="middle" fill="#5a6273">10 % positive edges</text>
+  <text x="302" y="416" font-size="12" text-anchor="middle" fill="#6b8a1e">network-preprocess</text>
+
+  <rect x="404" y="316" width="164" height="110" rx="8" fill="#ffffff" stroke="#3d6a92" stroke-width="1.5"/>
+  <text x="486" y="342" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Network</text>
+  <text x="486" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Communities</text>
+  <text x="486" y="382" font-size="12" text-anchor="middle" fill="#5a6273">modules (Louvain),</text>
+  <text x="486" y="398" font-size="12" text-anchor="middle" fill="#5a6273">modularity Q</text>
+  <text x="486" y="416" font-size="12" text-anchor="middle" fill="#6b8a1e">communities</text>
+
+  <rect x="588" y="316" width="164" height="110" rx="8" fill="#ffffff" stroke="#3d6a92" stroke-width="1.5"/>
+  <text x="670" y="342" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Network</text>
+  <text x="670" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Measurements</text>
+  <text x="670" y="382" font-size="12" text-anchor="middle" fill="#5a6273">degree, strength,</text>
+  <text x="670" y="398" font-size="12" text-anchor="middle" fill="#5a6273">clustering, hubs</text>
+  <text x="670" y="416" font-size="12" text-anchor="middle" fill="#6b8a1e">measurements</text>
+
+  <rect x="772" y="316" width="152" height="110" rx="8" fill="#ffffff" stroke="#e57536" stroke-width="2"/>
+  <text x="848" y="342" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Network</text>
+  <text x="848" y="360" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Visualization</text>
+  <text x="848" y="382" font-size="12" text-anchor="middle" fill="#5a6273">a drawing of</text>
+  <text x="848" y="398" font-size="12" text-anchor="middle" fill="#5a6273">the network</text>
+  <text x="848" y="416" font-size="12" text-anchor="middle" fill="#b4531c">report/pdf</text>
+
+  <line x1="202" y1="371" x2="214" y2="371" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="386" y1="371" x2="398" y2="371" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="570" y1="371" x2="582" y2="371" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="754" y1="371" x2="766" y2="371" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+</svg>
