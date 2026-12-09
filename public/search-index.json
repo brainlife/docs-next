@@ -2712,92 +2712,116 @@
     "content": "You fitted the tensor and NODDI to test001's diffusion data with the setting cortex needs, sampled every measure on the midthickness of the cortex with the ribbon-constrained method of the HCP pipelines, checked the maps on the surface, and reduced them to one value per measure per Destrieux region. - More subjects. Run the same chain for every subject, by hand or as a pipeline, then compare regions across subjects in a notebook (4. Analysis). Keep the regions' vertex counts in the comparison. - A common surface. To compare vertex by vertex across people rather than region by region, use the Native & Template Space mapping (with FSL Anat's warp) or Resample cortexmap data to a standard mesh. - Diffusion tractography and tractometry: the same measures along white matter tracts, the other half of the picture. [^fukutomi]: Fukutomi H, Glasser MF, Zhang H, et al. Neurite imaging reveals microstructural variations in human cerebral cortical gray matter. NeuroImage 182:488–499 (2018). doi:10.1016/j.neuroimage.2018.02.017 [^basser]: Basser PJ, Mattiello J, LeBihan D. MR diffusion tensor spectroscopy and imaging. Biophysical Journal 66:259–267 (1994). doi:10.1016/S0006-3495(94)80775-180775-1) [^noddi]: Zhang H, Schneider T, Wheeler-Kingshott CA, Alexander DC. NODDI: practical in vivo neurite orientation dispersion and density imaging of the human brain. NeuroImage 61:1000–1016 (2012). doi:10.1016/j.neuroimage.2012.03.072 [^amico]: Daducci A, Canales-Rodríguez EJ, Zhang H, et al. Acce"
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#diffusion-weighted-mri-preprocessing",
-    "url": "/docs/tutorial/diffusion-preprocessing/#diffusion-weighted-mri-preprocessing",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "Diffusion-Weighted MRI Preprocessing",
-    "category": "Tutorials",
-    "content": "This tutorial demonstrates the standard steps used to preprocess diffusion magnetic resonance imaging (dMRI) data on brainlife.io (connects.brainlife.io ). The goal of this tutorial is to process raw diffusion MRI scans and anatomical images into high-quality, analysis-ready outputs for: Microstructural modeling (Diffusion Tensor Imaging: FA, MD, RD, AD; and advanced NODDI models) Whole-brain diffusion tractography (streamline reconstruction) * Structural network neuroscience (connectomics and white matter mapping) This pipeline primarily uses MRtrix3 Preproc for comprehensive diffusion artifact correction and FSL DTIFit for microstructural tensor modeling. This tutorial builds on skills developed in the Introduction to brainlife.io and Anatomical Preprocessing tutorials. ---"
-  },
-  {
-    "id": "/docs/tutorial/diffusion-preprocessing/#preprocessing-overview",
-    "url": "/docs/tutorial/diffusion-preprocessing/#preprocessing-overview",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "Preprocessing Overview",
+    "id": "/docs/tutorial/diffusion-preprocessing/#diffusion-mri-preprocessing",
+    "url": "/docs/tutorial/diffusion-preprocessing/#diffusion-mri-preprocessing",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Diffusion MRI preprocessing",
     "category": "Tutorials",
     "content": ""
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#1-anatomical-acpc-alignment",
-    "url": "/docs/tutorial/diffusion-preprocessing/#1-anatomical-acpc-alignment",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "1. Anatomical ACPC Alignment",
+    "id": "/docs/tutorial/diffusion-preprocessing/#background-what-diffusion-mri-measures-and-what-gets-in-the-way",
+    "url": "/docs/tutorial/diffusion-preprocessing/#background-what-diffusion-mri-measures-and-what-gets-in-the-way",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Background: what diffusion MRI measures, and what gets in the way",
     "category": "Tutorials",
-    "content": "To ensure that all downstream diffusion measures and tractography streamlines are biologically and anatomically anchored, the high-resolution T1-weighted image must be linearly aligned to the Anterior Commissure - Posterior Commissure (ACPC) plane. This is accomplished using FSL Anat (T1) ."
+    "content": "Water molecules in the brain are always moving, a random walk driven by heat. In fluid-filled spaces they wander equally in every direction; inside white matter, the walls of long, tightly packed axons let water move much farther along the fibres than across them. Diffusion-weighted MRI measures that motion. The scanner applies two strong magnetic field gradients, one to label where each water molecule is and one to check whether it has moved: water that moved along the gradient's direction during the gap loses signal[^stejskal]. Each image is therefore weighted by how freely water moves along one direction. Two numbers describe each image: - the b-value (in s/mm²), how strongly the image is weighted by diffusion. A b=0 image has no diffusion weighting and looks like an ordinary T2-weighted scan, with bright fluid; at b=1000 and above, regions where water moves freely along that direction go dark; - the gradient direction (a b-vector), the direction along which motion was measured. A diffusion scan is a series of 3D volumes, a few at b=0 and many more at different b-values and directions. The files that go with it, dwi.bvals and dwi.bvecs, list each volume's b-value and direction. Comparing how the signal drops across directions is what lets later models estimate the orientation of fibres in each voxel (the diffusion tensor[^basser] and its successors) and, from there, follow fibres from voxel to voxel: tractography. The practice scan you will use has 199 volumes per acquisit"
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#2-correcting-diffusion-artifacts-mrtrix3-preprocessing",
-    "url": "/docs/tutorial/diffusion-preprocessing/#2-correcting-diffusion-artifacts-mrtrix3-preprocessing",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "2. Correcting Diffusion Artifacts (MRtrix3 Preprocessing)",
+    "id": "/docs/tutorial/diffusion-preprocessing/#why-raw-diffusion-data-cant-be-used-as-it-is",
+    "url": "/docs/tutorial/diffusion-preprocessing/#why-raw-diffusion-data-cant-be-used-as-it-is",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Why raw diffusion data can't be used as it is",
     "category": "Tutorials",
-    "content": "Diffusion MRI data has a relatively low signal-to-noise ratio (SNR) and is sensitive to several physical artifacts during rapid echo-planar imaging (EPI): Thermal Noise: Thermal fluctuations create high-frequency noise. MRtrix3 uses Marchenko-Pastur Principal Component Analysis (MP-PCA) and Rician estimation to suppress noise while preserving spatial resolution. Gibbs Ringing: Truncation in k-space acquisition causes oscillatory \"ringing\" artifacts near sharp tissue borders. Sub-voxel shifts remove these artifacts. Susceptibility Distortions & Eddy Currents: Rapid gradient switching induces electrical currents in the scanner bore (eddy currents), while air-tissue boundaries warp magnetic fields. Using reverse phase-encoded pairs (e.g. Posterior-to-Anterior PA and Anterior-to-Posterior AP), FSL topup and eddy model and correct these geometric distortions. Coregistration: Finally, the preprocessed dMRI volume is rigidly aligned to the ACPC-aligned T1w image."
+    "content": "To collect so many volumes in reasonable time, diffusion scans use echo-planar imaging (EPI), which reads a whole slice after a single excitation. EPI is fast but fragile, and the diffusion gradients add their own problems. Each of the following distorts every later measure, and each needs its own correction[^jones][^tax]: | Artefact | What causes it | What it does to the data | Correction in this tutorial | |---|---|---|---| | Thermal noise | Random electrical noise in the receiver; diffusion weighting makes the signal small | Grainy images; noisy fibre directions; FA biased upwards | MP-PCA denoising[^veraart] | | Gibbs ringing | The image is reconstructed from a limited range of spatial frequencies | Ripples parallel to sharp edges (brain–fluid borders) that look like tissue | Sub-voxel shift removal[^kellner] | | Susceptibility distortion | Air in the sinuses and ear canals bends the magnetic field; EPI turns field errors into position errors along the phase-encoding direction | The front of the brain and the temporal lobes are stretched or squashed; signal piles up into bright bands or vanishes | FSL topup, with the reverse phase-encoded scan[^topup] | | Eddy currents and head motion | Each diffusion gradient induces currents in the scanner that leave a residual field; the head moves during the 20-minute scan | Each volume is sheared, scaled or shifted differently; some slices drop out | FSL eddy[^eddy][^repol] | | Bias field | The receiver coils are more sensitive near "
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#3-diffusion-tensor-modeling-fsl-dtifit",
-    "url": "/docs/tutorial/diffusion-preprocessing/#3-diffusion-tensor-modeling-fsl-dtifit",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "3. Diffusion Tensor Modeling (FSL DTIFit)",
+    "id": "/docs/tutorial/diffusion-preprocessing/#why-the-scan-was-acquired-twice-the-reverse-phase-encoding-pair",
+    "url": "/docs/tutorial/diffusion-preprocessing/#why-the-scan-was-acquired-twice-the-reverse-phase-encoding-pair",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Why the scan was acquired twice: the reverse phase-encoding pair",
     "category": "Tutorials",
-    "content": "Once cleaned and aligned, the Diffusion Tensor (DTI) model is fit to the data: Fractional Anisotropy (FA): Measures the degree of directional organization of water diffusion (from 0 for isotropic fluid like CSF to 1 for highly aligned white matter tracts). Mean Diffusivity (MD): Total average diffusion across all directions. * Axial Diffusivity (AD) & Radial Diffusivity (RD): Diffusion along the primary fiber orientation vs. perpendicular to it. ---"
+    "content": "EPI distorts along one axis only, the phase-encoding direction. Our practice subject was scanned twice with the same protocol: once encoding from posterior to anterior (PA) and once from anterior to posterior (AP). The field errors are the same in both scans, but the shifts they cause go in opposite directions: where the PA scan is stretched, the AP scan is compressed by the same amount. FSL topup compares the two b=0 images, finds the field map that would make them match, and unwarps both[^topup]. Without a reverse phase-encoded scan (or a separate field map), susceptibility distortion can only be corrected roughly, by registration to the T1. The order of the steps matters. Denoising needs the original noise, so it goes first; Gibbs removal next; then the geometric corrections, which interpolate the data; then intensity corrections. This order follows the DESIGNER pipeline[^designer], and the App you will use, mrtrix3 preprocess, runs it with MRtrix3[^mrtrix], FSL and ANTs. A widely used alternative, QSIPrep[^qsiprep], runs a similar sequence with more automatic choices and is also on brainlife.io; this tutorial uses mrtrix3 preprocess because each step is a setting you can see and switch."
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#step-1-copy-tutorial-data",
-    "url": "/docs/tutorial/diffusion-preprocessing/#step-1-copy-tutorial-data",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "Step 1: Copy Tutorial Data",
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-1-copy-the-practice-data",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-1-copy-the-practice-data",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 1: Copy the practice data",
     "category": "Tutorials",
-    "content": "1. In your project on brainlife.io , open the 2. Data tab. 2. Open the Project Data menu. 3. Choose \"Copy Data From another Project\", open the Tutorial Data project (5e7638f6de643b02832a8246), and copy these datasets for subject test001 to your project: dwi (Both AP and PA phase-encoded scans) anat/t1w (Raw T1-weighted image) 4. Confirm. The datasets appear in your project's Project Data table. ---"
+    "content": "Preprocessing needs three scans of the same person: the diffusion scan, the same scan with the opposite phase encoding, and a T1-weighted image to align it to. Subject test001 in the public Tutorial project has all three. A separate project for this tutorial keeps its runs and outputs together, and the Tractography tutorial starts from them. 1. Create a project for this tutorial (My Projects → + Project), for example Diffusion preprocessing tutorial, as you did in the Introduction. 2. Open the Tutorial project's data. Under test001, tick three rows: anat/t1w, dwi PA and dwi AP (not anat/t2w). Select Copy (3) above the table. 3. Choose your new project and select Submit. In your project's 2. Data, three rows for test001: anat/t1w (13.1 MB) and two dwi datasets of about 520 MB each, tagged PA and AP. Their tags, PA and AP: the phase-encoding direction each was acquired with. The preprocessing App needs to know which scan is which, because topup unwarps them in opposite directions. - Only one row was copied. The subject's name shows only on its first row; tick the boxes on the next two rows too, then copy the missing ones. - A dwi row has no tag. You probably copied test004's scans, which are tagged differently. Delete them and copy test001's."
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#step-2-acpc-align-anatomical-t1w-image-fsl-anat",
-    "url": "/docs/tutorial/diffusion-preprocessing/#step-2-acpc-align-anatomical-t1w-image-fsl-anat",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "Step 2: ACPC-Align Anatomical T1w Image (FSL Anat)",
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-2-look-at-the-raw-diffusion-data",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-2-look-at-the-raw-diffusion-data",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 2: Look at the raw diffusion data",
     "category": "Tutorials",
-    "content": "1. On 2. Data, select the checkboxes next to your anat/t1w and dwi datasets and select Stage to process. 2. In Add to process, choose \"Create a new process\", name it dMRI Preprocessing Pipeline, and select Add and open editor. 3. In the process editor, select Add App. 4. Select App: search for FSL Anat (T1) and select it. 5. Configure App Settings: Turn on crop and reorient. template: MNI152_1MM. 6. Select Inputs: for t1, choose the raw anat/t1w dataset. 7. Configure Outputs: keep Archive Output on, then select Add App. ---"
+    "content": "Before correcting artefacts, see them. Two comparisons show most of what preprocessing has to fix: a b=0 volume next to a diffusion-weighted one (how much signal, and how much noise, is left after diffusion weighting), and the PA scan's b=0 next to the AP scan's (susceptibility distortion, in opposite directions). 1. On 2. Data, select the Visualize (eye) icon on the dwi PA row and choose FSLeyes. Diffusion data opens in desktop viewers that brainlife.io runs for you and shows in a panel: FSLeyes takes one to four minutes to start the first time. 2. FSLeyes opens on the first volume, a b=0, with a display range made for the brightest voxel, so the brain looks dark. Type 25000 into the Max. box at the top and press Enter. 3. Look at the coronal (middle) and axial (right) views. Then type 4 into Volume in the Location panel at the bottom and press Enter: volume 4 is a b=1000 image. Set Max. to 6000. (If the panel is cut off below Voxel location, select Open in new window at the top right of the panel for a larger view.) 4. Close the panel, open the dwi AP row in FSLeyes the same way and look at its volume 0 with Max. 25000. The b=0 volume of the PA scan (coronal and axial): fluid is bright (the ventricles), as in a T2-weighted image. The same scan at b=1000 (volume 4): the ventricles are now dark, white matter and grey matter differ by direction, and the image is much noisier. The bright bands at the front of the brain and under the temporal lobes are susceptibility distortion:"
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#step-3-preprocess-diffusion-mri-mrtrix3-preproc",
-    "url": "/docs/tutorial/diffusion-preprocessing/#step-3-preprocess-diffusion-mri-mrtrix3-preproc",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "Step 3: Preprocess Diffusion MRI (MRtrix3 Preproc)",
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-3-align-the-t1",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-3-align-the-t1",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 3: Align the T1",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for MRtrix3 Preproc (App Link ) and select it. 3. Configure App Settings: acqd: posterior -> anterior (y) (PA). Leave the other parameters at their defaults. 4. Select Inputs: anat/t1w: the ACPC-aligned T1w output from Step 2 (datatype tag acpc_aligned). dwi: the primary DWI dataset (tagged PA). * dwi (reverse): the reverse phase-encoded DWI dataset (tagged AP). 5. Configure Outputs: keep Archive Output on, then select Add App. When the job finishes, select Visualize next to the dwi output and choose the NiiVue volume viewer. ---"
+    "content": "The App aligns the diffusion data to the T1 you give it, so that T1 decides the space every later result lives in. Giving it a T1 aligned to the AC–PC line, as FSL Anat does, puts the diffusion data upright and in the same orientation as other subjects, which tractography and atlas-based steps rely on. 1. On 2. Data, tick all three rows and select Stage to process (3). 2. Choose Create a new process, name it Diffusion preprocessing and select Add and open editor. 3. Select Add App, find FSL Anat (T1) and run it on the T1 exactly as in the Introduction's step 4: tick reorient, crop and bias; under Configure Outputs, tick Archive Output; select Add App. You don't need to wait for it to finish: the next two steps add the other Apps to the same process now. FSL Anat on the process canvas, Requested and then Running in the Process panel, with its future outputs (greyed, NOT SAVED until the run finishes) beside it. - You did the Introduction and already have an aligned T1 of test001. You can copy it from that project instead (the anat/t1w row tagged acpc_aligned) and skip FSL Anat. Stage it with the two diffusion scans."
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#step-4-fit-the-dti-model-fsl-dtifit",
-    "url": "/docs/tutorial/diffusion-preprocessing/#step-4-fit-the-dti-model-fsl-dtifit",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "Step 4: Fit the DTI Model (FSL DTIFit)",
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-4-add-mrtrix3-preprocess",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-4-add-mrtrix3-preprocess",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 4: Add mrtrix3 preprocess",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for FSL DTIFit (App Link ) and select it. 3. Configure App Settings: shell: 1000 (fits the tensor model to the $b=1000\\text ^2$ shell). 4. Select Inputs: for dwi, choose the preprocessed, ACPC-aligned dwi output from Step 3. 5. Configure Outputs: keep Archive Output on, then select Add App. When the job finishes, your project contains tensor maps: Fractional Anisotropy (fa.nii.gz), Mean Diffusivity (md.nii.gz), and directional color vectors (v1.nii.gz). ---"
+    "content": "One App runs the whole chain of corrections in the background. You tell it three things: which scan is the main one and which the reverse, which way the main one was encoded, and which T1 to align to. Getting the direction wrong makes topup \"correct\" the distortion the wrong way, doubling it. 1. In the process editor select Add App, search for mrtrix3 preprocess and select its card (mrtrix3 preprocess, version 1.8), then Continue with mrtrix3 preprocess. 2. Configure App Settings: open acqd (the acquisition direction of the main scan) and choose Posterior -> Anterior (+y): the main scan will be the one tagged PA. Leave the others at their defaults: denoise, degibbs, eddy, bias and ricn (Rician noise removal) on, each one of the corrections in the background; acpc on (align to the T1); norm (intensity normalisation) off; reslice empty (keep the scan's 1.5 mm voxels). Select Next. 3. Select Inputs: - anat: the T1 tagged preprocessed acpcaligned, *Source: FSL Anat (T1)*. It doesn't exist yet; choosing it makes this App wait for FSL Anat. - dwi: the scan tagged PA. - reverse: the scan tagged AP. 4. Configure Outputs: tick Archive Output, then select Add App. src: /tutorials/diffusion-preprocessing/launch-preprocess-clip.mp4 poster: /tutorials/diffusion-preprocessing/launch-preprocess-clip.webp mrtrix3 preprocess's run opens with the status REQUESTED · *Waiting on dependencies* (the end of the clip above). Close it: on the canvas the App is linked to FSL Anat's aligned T1 and to b"
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#step-5-visual-quality-assurance-qa",
-    "url": "/docs/tutorial/diffusion-preprocessing/#step-5-visual-quality-assurance-qa",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "Step 5: Visual Quality Assurance (QA)",
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-5-add-the-brain-mask",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-5-add-the-brain-mask",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 5: Add the brain mask",
     "category": "Tutorials",
-    "content": "Run these QA Apps (with Add App, as above) to make standard summary figures for a quick review: 1. Anatomical Alignment QA: Run Generate images of T1 to generate orthogonal slices of the ACPC-aligned brain. 2. DWI-T1 Coregistration QA: Run Generate images of DWI overlaid on T1 to confirm that the preprocessed diffusion mask accurately matches the anatomical skull-stripped surface. 3. Tensor Color Map QA: Run Generate images of tensor to inspect the directionally-encoded color FA map (red = left-right corpus callosum; green = anterior-posterior; blue = superior-inferior corticospinal tract). ---"
+    "content": "Later steps (tensor fitting, tractography seeding, statistics) should only look inside the brain. A brain mask marks which voxels are brain. mrtrix3 preprocess makes one for its own use but doesn't save it, so a second App, FSL BET[^bet], makes one from the preprocessed data: it averages the b=0 volumes and finds the brain's surface. 1. Select Add App, search for BET and choose FSL Brain Extraction (BET) on DWI (not Apply mask to extract brain data - DWI, which needs a mask already). Keep its settings: fthreshold 0.4 (smaller values give a larger mask) and gthreshold 0. 2. Select Inputs: the App has one input (named 0, datatype dwi). Choose the dataset tagged preprocessed PA, Source: mrtrix3 preprocess: the output mrtrix3 preprocess will make. 3. Tick Archive Output and select Add App. Three Apps in the Process panel: FSL Anat Running, mrtrix3 preprocess and FSL BET Requested · Waiting on dependencies. The process holds the whole pipeline; each App starts when the one before it has finished. The greyed boxes on the canvas are the datasets the Apps will make. The raw scan is distorted and in a different position. A mask from it would not line up with the corrected, T1-aligned data it is meant for."
   },
   {
-    "id": "/docs/tutorial/diffusion-preprocessing/#next-steps",
-    "url": "/docs/tutorial/diffusion-preprocessing/#next-steps",
-    "pageTitle": "Diffusion-Weighted MRI Preprocessing",
-    "section": "Next Steps",
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-6-follow-the-runs",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-6-follow-the-runs",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 6: Follow the runs",
     "category": "Tutorials",
-    "content": "With preprocessed, coregistered diffusion data and DTI maps ready, you can continue with tractography and connectomics: Diffusion Tractography & Tractometry: Perform anatomically-constrained whole-brain tractography (ACT), segment major white matter tracts, and extract along-tract microstructural profiles. Structural Network Neuroscience: Generate cortical parcellation connectivity matrices using streamline counts and diffusion weights. * Cortex Tissue Mapping: Sample diffusion measures along the gray-matter / white-matter cortical boundary."
+    "content": "topup and eddy are the slow part: they model every one of the 398 volumes (199 from each scan), and topup compares 38 b=0 volumes. On brainlife.io's public computers our run of this scan took 20 hours (FSL Anat took one hour, BET two minutes). You can close the browser; the runs continue. 1. Open 3. Processing → Processes → Diffusion preprocessing. The Process panel shows each App's status and what it is doing (for example Performing Eddy correction). 2. When mrtrix3 preprocess says Finished, select it, open Run config and logs, and expand Logs. All three Apps Finished. Scroll up through the log to see each step as it ran: RPE assigned as: all (both scans used in full), denoising, Gibbs removal, Performing Eddy correction (dwifslpreproc)... rpe:all, bias correction, Rician noise removal and Aligning dwi data with AC-PC anatomy (epi_reg); it ends by cleaning up its working files. In 2. Data, new datasets: the preprocessed dwi (1.37 GB, tagged preprocessed), a raw dataset tagged eddyqc, and BET's mask (tagged dwi, brain) and brain-extracted dwi. Rows with a spinning icon are still being saved; they can be opened already. - mrtrix3 preprocess failed. Read the end of its log. Unable to determine matching reversed phase-encode direction: turn on round_bvals and retry. Errors in dwigradcheck on low-quality data: open ADVANCED SETTINGS and switch dwigradcheck off. Anything else: retry once (the circular arrows), then ask on the brainlife.io Slack with the run's link. - BET says Wait"
+  },
+  {
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-7-look-at-the-preprocessed-data",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-7-look-at-the-preprocessed-data",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 7: Look at the preprocessed data",
+    "category": "Tutorials",
+    "content": "The proof of preprocessing is in the images. Put the same views you looked at in step 2 next to the corrected data: each problem you saw there should be gone. Comparing before and after is also how you catch the failures automatic checks miss. 1. On 2. Data, open the dwi row tagged preprocessed in FSLeyes (Visualize → FSLeyes). 2. Set Volume to 0 and Max. to 25000 (the b=0, with the same display range as in step 2); then set Volume to 4 and Max. to 6000 (b=1000). 3. Compare each with the raw scans from step 2. FSLeyes opens at the same place in the brain: the App keeps the scan's voxel grid and records the alignment to the T1 in the image's header. Susceptibility distortion, before and after. The two raw b=0 images (PA and AP) disagree about the shape of the frontal lobes and the temporal poles, because their distortions run in opposite directions. After topup the two are combined into one image whose frontal lobes and temporal poles have their anatomical shape, upright and centred like the aligned T1. Noise and signal pile-up, before and after. At b=1000 the raw image is grainy, with bright bands at the front of the brain and under the temporal lobes. After denoising and distortion correction the image is smoother and the bands are gone; the white matter's differences by direction remain, because they are signal, not noise. Before and after from this tutorial's run of test001, same viewer, planes, cursor and display range: In the preprocessed b=0 the frontal lobes have a sha"
+  },
+  {
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-8-check-the-brain-mask",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-8-check-the-brain-mask",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 8: Check the brain mask",
+    "category": "Tutorials",
+    "content": "A mask that cuts off cortex removes data every later step will miss; one that includes the skull or eyes lets noise in. A quick look at the edges is enough. 1. On 2. Data, select Visualize on the mask row (tags dwi, brain) and choose Volume Viewer: masks open in the browser. A white brain-shaped region on black, covering the whole brain including the cerebellum and the temporal poles, with a smooth edge and nothing outside the head. - The mask cuts into the brain. Run BET again with a lower fthreshold (0.3 or 0.2). - The mask includes tissue outside the brain. Run it again with a higher fthreshold (0.5)."
+  },
+  {
+    "id": "/docs/tutorial/diffusion-preprocessing/#step-9-read-the-quality-control-report",
+    "url": "/docs/tutorial/diffusion-preprocessing/#step-9-read-the-quality-control-report",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "Step 9: Read the quality-control report",
+    "category": "Tutorials",
+    "content": "eddy measures how much the head moved and which slices it had to replace, for every volume. Those numbers are the objective record of data quality[^eddyqc]: a subject who moved a lot can look fine after correction but give biased results, and many studies exclude subjects above a motion threshold. mrtrix3 preprocess saves eddy's report as the raw dataset tagged eddyqc. 1. On 2. Data, open the raw row tagged eddyqc with Visualize → File Viewer. 2. Open the quad folder and select qc.pdf, the summary eddy's QC tool (EDDY QUAD) writes, to download it. The same numbers are in qc.json next to it. The report's first page summarises the scan: the b-values and number of volumes, the mean absolute and relative motion (in mm), and the percentage of outlier slices eddy replaced. Later pages plot motion over time and outliers per volume. For test001: 360 diffusion-weighted and 38 b=0 volumes on three shells (1000, 1747 and 2500 s/mm²) in two phase-encoding directions; mean absolute motion 0.87 mm, mean relative (volume-to-volume) motion 0.17 mm, and 0.10 % of slices replaced as outliers. For a cooperative adult, relative motion well under 0.5 mm and fewer than 1–2 % outlier slices are typical, so this scan is good. No. eddy corrects the images, but large motion also mixes signal between neighbouring voxels and is related to real differences between groups (patients often move more). Record each subject's motion and either exclude subjects above a threshold set in advance or include motion"
+  },
+  {
+    "id": "/docs/tutorial/diffusion-preprocessing/#what-you-did-and-where-to-go-next",
+    "url": "/docs/tutorial/diffusion-preprocessing/#what-you-did-and-where-to-go-next",
+    "pageTitle": "Diffusion MRI preprocessing",
+    "section": "What you did, and where to go next",
+    "category": "Tutorials",
+    "content": "You copied a diffusion scan acquired twice with opposite phase encoding, saw its noise and distortions, and chained three Apps in one process to align the T1, correct the diffusion data and make a brain mask. You checked the result in a viewer and read its motion report. Your project now holds what tractography needs: the preprocessed dwi, its mask and the aligned T1. - Diffusion tractography and tractometry: reconstruct white matter tracts from the data you preprocessed. - Structural network neuroscience: connectivity matrices between brain regions. - Further reading: Tax et al. (2022) for a review of current preprocessing[^tax]; Jones et al. (2013) for what diffusion measures can and cannot tell you[^jones]. [^stejskal]: Stejskal EO, Tanner JE. Spin diffusion measurements: spin echoes in the presence of a time-dependent field gradient. J Chem Phys 42:288–292 (1965). doi:10.1063/1.1695690 [^basser]: Basser PJ, Mattiello J, LeBihan D. MR diffusion tensor spectroscopy and imaging. Biophys J 66:259–267 (1994). doi:10.1016/S0006-3495(94)80775-180775-1) [^jones]: Jones DK, Knösche TR, Turner R. White matter integrity, fiber count, and other fallacies: the do's and don'ts of diffusion MRI. NeuroImage 73:239–254 (2013). doi:10.1016/j.neuroimage.2012.06.081 [^tax]: Tax CMW, Bastiani M, Veraart J, Garyfallidis E, Irfanoglu MO. What's new and what's next in diffusion MRI preprocessing. NeuroImage 249:118830 (2022). doi:10.1016/j.neuroimage.2021.118830 [^veraart]: Veraart J, Novikov DS"
   },
   {
     "id": "/docs/tutorial/diffusion-tractography/#diffusion-tractography-and-white-matter-tractometry",

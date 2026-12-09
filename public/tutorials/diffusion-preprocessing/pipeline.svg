@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" font-family="Work Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">The diffusion preprocessing pipeline in this tutorial</title>
+  <desc id="d">Three datasets of subject test001: a T1 image and two diffusion scans acquired with opposite phase encoding (PA and AP). FSL Anat aligns the T1. mrtrix3 preprocess takes both diffusion scans and the aligned T1 and runs, in order: denoising, Gibbs ringing removal, topup for susceptibility distortion using the two opposite scans, eddy for eddy currents and head motion, bias field correction, Rician noise floor removal and alignment to the T1. It saves the preprocessed diffusion data and an eddy quality-control report. FSL BET then makes a brain mask from the preprocessed data. The preprocessed data, the mask and the aligned T1 go on to the tractography tutorial.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d6a92"/>
+    </marker>
+  </defs>
+  <rect width="960" height="520" rx="14" fill="#ffffff"/>
+  <rect x="16" y="16" width="928" height="488" rx="12" fill="#eff2ee" stroke="#c9cfd6"/>
+  <text x="36" y="44" font-size="15" font-weight="600" fill="#3d6a92">Your project: Diffusion preprocessing tutorial</text>
+
+  <!-- inputs -->
+  <g font-size="13" text-anchor="middle">
+    <rect x="36" y="70" width="170" height="64" rx="10" fill="#fff" stroke="#9bb54a" stroke-width="2"/>
+    <text x="121" y="97" font-size="14" font-weight="600" fill="#1d2230">T1 image</text>
+    <text x="121" y="118" fill="#6b8a1e">neuro/anat/t1w</text>
+
+    <rect x="36" y="250" width="170" height="64" rx="10" fill="#fff" stroke="#9bb54a" stroke-width="2"/>
+    <text x="121" y="277" font-size="14" font-weight="600" fill="#1d2230">Diffusion, PA</text>
+    <text x="121" y="298" fill="#6b8a1e">neuro/dwi · PA</text>
+
+    <rect x="36" y="340" width="170" height="64" rx="10" fill="#fff" stroke="#9bb54a" stroke-width="2"/>
+    <text x="121" y="367" font-size="14" font-weight="600" fill="#1d2230">Diffusion, AP</text>
+    <text x="121" y="388" fill="#6b8a1e">neuro/dwi · AP (reverse)</text>
+  </g>
+
+  <!-- FSL Anat -->
+  <rect x="262" y="70" width="170" height="64" rx="10" fill="#fff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="347" y="97" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">FSL Anat (T1)</text>
+  <text x="347" y="118" font-size="13" text-anchor="middle" fill="#3d6a92">align to AC–PC</text>
+  <line x1="208" y1="102" x2="256" y2="102" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <rect x="488" y="70" width="170" height="64" rx="10" fill="#fff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="573" y="97" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Aligned T1</text>
+  <text x="573" y="118" font-size="13" text-anchor="middle" fill="#6b8a1e">anat/t1w · acpc_aligned</text>
+  <line x1="434" y1="102" x2="482" y2="102" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- mrtrix3 preprocess -->
+  <rect x="262" y="170" width="396" height="300" rx="12" fill="#fff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="460" y="198" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">mrtrix3 preprocess</text>
+  <g font-size="13" fill="#1d2230">
+    <text x="284" y="232"><tspan font-weight="600" fill="#3d6a92">1</tspan>  Denoise (MP-PCA)</text>
+    <text x="490" y="232" fill="#5a6273">thermal noise</text>
+    <text x="284" y="264"><tspan font-weight="600" fill="#3d6a92">2</tspan>  Remove Gibbs ringing</text>
+    <text x="490" y="264" fill="#5a6273">ripples at edges</text>
+    <text x="284" y="296"><tspan font-weight="600" fill="#3d6a92">3</tspan>  topup</text>
+    <text x="490" y="296" fill="#5a6273">susceptibility warp</text>
+    <text x="284" y="328"><tspan font-weight="600" fill="#3d6a92">4</tspan>  eddy</text>
+    <text x="490" y="328" fill="#5a6273">eddy currents, motion</text>
+    <text x="284" y="360"><tspan font-weight="600" fill="#3d6a92">5</tspan>  Bias field (ANTs N4)</text>
+    <text x="490" y="360" fill="#5a6273">coil shading</text>
+    <text x="284" y="392"><tspan font-weight="600" fill="#3d6a92">6</tspan>  Rician noise floor</text>
+    <text x="490" y="392" fill="#5a6273">bias at low signal</text>
+    <text x="284" y="424"><tspan font-weight="600" fill="#3d6a92">7</tspan>  Align to the T1 (BBR)</text>
+    <text x="490" y="424" fill="#5a6273">same space as anatomy</text>
+  </g>
+  <text x="460" y="455" font-size="12" text-anchor="middle" fill="#b4531c">step 3 needs both PA and AP: their distortions are equal and opposite</text>
+  <line x1="208" y1="282" x2="256" y2="282" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="208" y1="372" x2="256" y2="372" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 573 136 L 573 164" stroke="#3d6a92" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- outputs -->
+  <g text-anchor="middle">
+    <rect x="714" y="200" width="200" height="64" rx="10" fill="#fff" stroke="#9bb54a" stroke-width="2"/>
+    <text x="814" y="227" font-size="14" font-weight="600" fill="#1d2230">Preprocessed DWI</text>
+    <text x="814" y="248" font-size="13" fill="#6b8a1e">neuro/dwi · preprocessed</text>
+
+    <rect x="714" y="290" width="200" height="64" rx="10" fill="#fff" stroke="#9bb54a" stroke-width="2"/>
+    <text x="814" y="317" font-size="14" font-weight="600" fill="#1d2230">QC report</text>
+    <text x="814" y="338" font-size="13" fill="#6b8a1e">raw · eddyqc</text>
+
+    <rect x="714" y="70" width="200" height="64" rx="10" fill="#fff" stroke="#3d6a92" stroke-width="2"/>
+    <text x="814" y="97" font-size="14" font-weight="600" fill="#1d2230">FSL BET on DWI</text>
+    <text x="814" y="118" font-size="13" fill="#3d6a92">→ brain mask (mask · dwi, brain)</text>
+  </g>
+  <line x1="660" y1="232" x2="708" y2="232" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="660" y1="322" x2="708" y2="322" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 814 198 L 814 140" stroke="#3d6a92" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+
+  <text x="814" y="400" font-size="13" text-anchor="middle" fill="#1d2230">Preprocessed DWI, mask and</text>
+  <text x="814" y="418" font-size="13" text-anchor="middle" fill="#1d2230">aligned T1 go on to</text>
+  <text x="814" y="440" font-size="14" font-weight="600" text-anchor="middle" fill="#b4531c">Tractography →</text>
+</svg>
