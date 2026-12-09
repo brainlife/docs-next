@@ -267,6 +267,13 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
     module boxed. Right: each region's degree and participation coefficient. test001's structural modules replace it
     once this tutorial's run is captured.*
 
+!!! failed
+    - **The run stays Requested: "No resource currently available to run this task".** When this page was written
+      (December 2026), Network Communities 0.3.1 and Network Visualization 0.2.1 were not enabled on any of
+      brainlife.io's public computers, so their runs wait without starting, and Network Measurements waits on them.
+      Run Network Measurements on the Step 4 network instead (every measure except modularity and participation), and
+      ask on the [brainlife.io Slack](https://brainlife.slack.com) for the two Apps to be enabled.
+
 !!! check "You run Network Communities twice and get slightly different modules. Is something wrong?"
     No. Louvain starts from a random order of nodes, and brain networks have many near-equal splits. Studies run it
     many times and keep a consensus. Large changes between runs mean the modular structure is weak.
