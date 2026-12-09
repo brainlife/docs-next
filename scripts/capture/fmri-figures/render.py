@@ -65,7 +65,7 @@ def motion(tsv, out, tr=TR):
         if len(series) > 1:
             a.legend(loc='lower right', bbox_to_anchor=(1.0, 0.98), ncol=3, frameon=False, fontsize=9, labelcolor=INK)
     axes[2].axhline(0.2, color=MUTED, linewidth=0.8, linestyle='--')
-    axes[2].text(minutes[-1], 0.2, ' 0.2 mm', va='bottom', ha='right', fontsize=9, color=MUTED)
+    axes[2].text(0, axes[2].get_ylim()[1], '-- 0.2 mm', va='top', ha='left', fontsize=9, color=MUTED)
     axes[2].set_xlabel('Time (minutes)', color=MUTED, fontsize=10)
     fd = col('framewise_displacement')
     print(f'FD mean {np.nanmean(fd):.3f} median {np.nanmedian(fd):.3f} >0.2: {np.nansum(fd > 0.2)} >0.5: {np.nansum(fd > 0.5)} of {len(fd)}; max {np.nanmax(fd):.2f}')

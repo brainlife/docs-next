@@ -1,16 +1,16 @@
 ---
 title: Functional MRI preprocessing
-summary: Prepare a resting-state fMRI scan for analysis with fMRIPrep, and learn to tell from its report whether the result can be trusted. You correct head motion, slice timing and the distortion a fieldmap measures, and align the scan to the subject's anatomy.
-time: about 75 minutes of work, plus 3 to 6 hours waiting for fMRIPrep
+summary: Prepare a resting-state fMRI scan for analysis with fMRIPrep, and learn to tell from its report whether the result can be trusted. You correct head motion, slice timing and the scan's geometric distortion, and align it to the subject's anatomy.
+time: about 75 minutes of work, plus about 2 hours waiting for fMRIPrep (and 6 to 8 more if you run FreeSurfer yourself)
 level: Intermediate
-captured: 2026-12-08
+captured: 2026-12-09
 before:
 - The Introduction to brainlife.io tutorial (projects, copying data, running an App)
 - Useful but not required: the Anatomical preprocessing tutorial (FreeSurfer)
 goals:
 - Explain what the BOLD signal measures, and why a raw fMRI scan can't be analysed as it comes off the scanner
 - Read the metadata fMRI preprocessing depends on (repetition time, slice timing, phase encoding, fieldmap echo times)
-- Run fMRIPrep on a resting-state scan with its fieldmap, a T1 and FreeSurfer
+- Run fMRIPrep on a resting-state scan with the subject's T1 and FreeSurfer reconstruction
 - Judge a run from fMRIPrep's report: distortion correction, alignment to the T1, motion and the carpet plot
 - Find the preprocessed BOLD, its brain mask and its confounds, and say which confounds a later analysis needs
 ---
@@ -52,23 +52,22 @@ report of every step so you can check each one. Its outputs are the corrected sc
 **confounds**: signals that track motion and noise, which a later analysis removes. It deliberately stops there: no
 smoothing, no filtering, no removing of confounds, because those choices depend on the analysis[^protocol].
 
-![What fMRIPrep does to a BOLD run: three inputs, seven stages, four outputs](/tutorials/fmri-preprocessing/pipeline.svg)
+![What fMRIPrep does to a BOLD run: the anatomy and the BOLD run (and a fieldmap, when one can be used) go through seven stages to four outputs](/tutorials/fmri-preprocessing/pipeline.svg)
 
 The result is a scan you can trust to be in the right place: the BOLD image, corrected, lying exactly on the
 subject's anatomy.
 
-![Example from FRMI PREPROCESSING: a preprocessed BOLD reference with the grey–white (blue) and pial (red) boundaries of the subject's T1 on top](/tutorials/fmri-preprocessing/example-coreg.webp)
+![The result of this tutorial: test002's preprocessed BOLD reference, with the grey–white (blue) and pial (red) boundaries of their T1 on top (coronal and axial slices)](/tutorials/fmri-preprocessing/report-coreg.webp)
 
-In this tutorial you run fMRIPrep on one resting-state scan, with the fieldmap taken in the same session to correct
-its distortion, and check each stage in its report.
+In this tutorial you run fMRIPrep on one resting-state scan and check each stage in its report.
 
 ## Step 1: Make a project and copy the data {time=10 min}
 
 !!! why
     You keep this study in its own project so the data, the runs and their record stay together, as in the
-    Introduction. fMRIPrep needs three kinds of data from the same session: the BOLD scan, the subject's T1 image
-    (the anatomy everything is aligned to) and a **fieldmap** (a short scan that measures the magnetic field, used to
-    undo the distortion). Of the four subjects in the Tutorial project, only **test002** has all three.
+    Introduction. fMRIPrep needs the BOLD scan and the subject's T1 image (the anatomy everything is aligned to).
+    Many studies also record a **fieldmap**, a short scan that measures the magnetic field so the distortion can be
+    undone. Of the four subjects in the Tutorial project, only **test002** has all three, so you use test002.
 
 1. In **My Projects**, select **+ Project**, give it a title (for example *fMRI preprocessing tutorial*) and a
    description, and select **Create project**.
@@ -144,7 +143,7 @@ its distortion, and check each stage in its report.
     is `j` or `j-`) the fieldmap can't be turned into a displacement, so a correction could move voxels the wrong
     way.
 
-## Step 3: Bring in the anatomy: an aligned T1 and FreeSurfer {time=10 min, then hours of waiting or the shortcut}
+## Step 3: Bring in the anatomy: an aligned T1 and FreeSurfer {time=5 min with the shortcut, or 6 to 8 hours}
 
 !!! why
     fMRIPrep places the BOLD scan in the subject's anatomy, and on brainlife.io it takes that anatomy ready made:
@@ -154,29 +153,37 @@ its distortion, and check each stage in its report.
     [Introduction](/docs/tutorial/introduction-to-brainlife) and [Anatomical preprocessing](/docs/tutorial/t1w-preprocessing)
     tutorials make.
 
-1. On **2. Data**, tick the `anat/t1w` row and select **Stage to process (1)**; create a process named
+You can make this anatomy yourself, or copy it ready made. Both give the same datasets.
+
+**Option A: the shortcut (5 minutes).** The public project *brainlife tutorials: reference results* holds test002's aligned T1
+and FreeSurfer output, made exactly as in option B below.
+
+1. Open its data with [this direct link](https://connects.brainlife.io/projects/6b18d40b0931a8a24230e49d/data).
+2. Under **test002**, tick the `anat/t1w` row from **FSL Anat (T1)** (20.2 MB) and the `freesurfer` row
+   (354 MB), select **Copy (2)**, choose your project and select **Submit**, as in step 1.
+
+    ![test002's aligned T1 and FreeSurfer ticked in the reference project](/tutorials/fmri-preprocessing/shortcut-copy.webp)
+
+**Option B: make it yourself (6 to 8 hours of waiting).**
+
+1. On **2. Data**, tick your original `anat/t1w` row (run-01) and select **Stage to process (1)**; create a process named
    *Anatomy for fMRI* and add **FSL Anat (T1)** to it with **reorient**, **crop** and **bias** switched on and
-   **Archive Output** ticked, exactly as in the Introduction's step 4.
-2. When it finishes (about 45 minutes), add **Freesurfer 7.3.2** to the same process, with the T1 tagged
-   `acpc_aligned` as its **t1** input, its settings left as they are, and **Archive Output** ticked. FreeSurfer takes
-   4 to 8 hours.
+   **Archive Output** ticked, exactly as in the Introduction's step 4. It takes about an hour.
+2. When it finishes, add **Freesurfer 7.3.2** to the same process, with the T1 tagged `acpc_aligned` as its **t1**
+   input, its settings left as they are, and **Archive Output** ticked. It took 5½ hours on test002.
 
 !!! see
-    Two new rows among your project's data, both for test002, among FSL Anat's other outputs: an `anat/t1w` tagged
-    `acpc_aligned` (source **FSL Anat (T1)**) and a `freesurfer` dataset (source **Freesurfer 7.3.2**).
+    New rows among your project's data, all for test002: the `anat/t1w` tagged `acpc_aligned` (20.2 MB) and the
+    `freesurfer` dataset (354 MB). If you made them yourself you also have FSL Anat's other outputs and FreeSurfer's
+    three parcellations, as here.
 
-    The aligned T1 looks like the one you made in the Introduction: upright, centred, evenly bright.
+    ![The aligned T1 and the FreeSurfer output in your project](/tutorials/fmri-preprocessing/anat-ready.webp)
 
-    ![Example from the Introduction tutorial (subject test001): a T1 aligned by FSL Anat, coronal and axial](/tutorials/introduction/viewer.webp)
+    FreeSurfer's boundaries follow test002's cortex: the grey–white boundary (blue) along the edge of the white
+    matter, the pial surface (red) along the outside of the grey matter. These are the boundaries fMRIPrep aligns the
+    BOLD scan to. (This picture comes from fMRIPrep's report, which you open in step 6.)
 
-    FreeSurfer's boundaries follow the cortex: the grey–white boundary (blue) along the edge of the white matter, the
-    pial surface (red) along the outside of the grey matter. These are the boundaries fMRIPrep will align the BOLD
-    scan to.
-
-    ![Example from FRMI PREPROCESSING: FreeSurfer's grey–white (blue) and pial (red) boundaries on a T1, as fMRIPrep's report shows them](/tutorials/fmri-preprocessing/example-freesurfer.webp)
-
-!!! note "Screenshot coming"
-    This place will show the aligned T1 and the FreeSurfer output among your project's data. Needs the FreeSurfer run on test002 (running).
+    ![test002's FreeSurfer boundaries on the aligned T1, coronal and axial](/tutorials/fmri-preprocessing/freesurfer.webp)
 
 !!! failed
     - **FreeSurfer failed.** Read the end of its log. The most common cause is the Talairach check; add the App
@@ -188,7 +195,7 @@ its distortion, and check each stage in its report.
 !!! why
     One App run does all of fMRIPrep's stages (see the diagram above). The order matters: head motion is estimated
     first, on the raw images, because every later step needs to know where the head was in each image; slice timing
-    is corrected next; the fieldmap gives the distortion; boundary-based registration finds the position in the T1;
+    is corrected next; then the distortion is estimated; boundary-based registration finds the position in the T1;
     then all these corrections are applied **in one resampling**, so the images are interpolated once instead of
     four times, and stay sharper.
 
@@ -203,48 +210,56 @@ its distortion, and check each stage in its report.
     - **skipbidsvalidation** skips the check that the data follows BIDS. Leave it off: the check catches missing
       metadata before hours of computing.
 
-1. Open **3. Processing** → **Processes** and create a process for fMRIPrep: on **2. Data**, tick the `func/task`
-   and `fmap` rows, select **Stage to process (2)**, choose **Create a new process**, name it
-   *fMRI preprocessing* and select **Add and open editor**.
-2. In the editor, select **Add Data** and add the aligned T1 (`anat/t1w`, `acpc_aligned`) and the `freesurfer`
-   dataset, so that all four inputs are on the canvas.
+    **Distortion without a fieldmap.** fMRIPrep can't use this practice fieldmap yet: brainlife.io keeps its echo
+    times in the dataset's metadata (you saw them in step 2), but fMRIPrep reads them from a `phasediff.json` file
+    that this dataset doesn't have, and stops at its BIDS check. So you leave the **fmap** input empty. fMRIPrep
+    then corrects the distortion without a fieldmap ("SyN-SDC"): it warps the BOLD reference, only along the
+    phase-encoding direction, until its shape matches the T1, which has no such distortion[^synsdc]. It is less exact
+    than a measured fieldmap, but much better than no correction.
+
+1. Create a process for fMRIPrep: on **2. Data**, tick the `func/task` row, select **Stage to process (1)**,
+   choose **Create a new process**, name it *fMRI preprocessing* and select **Add and open editor**.
+2. In the editor, select **Add Data**, tick the aligned T1 (`anat/t1w` from **FSL Anat (T1)**, tagged
+   `acpc_aligned`: hover over its **+2** to check; here it is the 20.2 MB one) and the `freesurfer` row, and select
+   **Import 2 data objects**.
+
+    ![Adding the aligned T1 and FreeSurfer to the process](/tutorials/fmri-preprocessing/add-data.webp)
+
+    The three inputs are now on the canvas.
+
+    ![The process with its three inputs](/tutorials/fmri-preprocessing/editor.webp)
 
 3. Select **Add App**. **Select App**: search for *fMRIPrep*, select the **fMRIPrep - Volume Output** card, then
-   **Continue with fMRIPrep - Volume Output**.
+   **Continue with fMRIPrep - Volume Output**. (**Only show compatible apps** is on, so the App appears only once all
+   its required inputs are in the process.)
 
-4. **Configure App Settings**: set **space** to *T1w* and **resolution** to *original*. Leave
-   **skipbidsvalidation** and **aroma** off. Select **Next**.
+    ![Finding fMRIPrep - Volume Output](/tutorials/fmri-preprocessing/app-search.webp)
 
-5. **Select Inputs**: check each input: **t1w** is the T1 tagged `acpc_aligned`, **fmri** the `func/task` scan,
-   **freesurfer** your FreeSurfer output, and **fmap** the fieldmap (it is optional, so make sure it is chosen).
-   Leave **t2w** empty. Select **Next**.
+4. **Configure App Settings**: **space** *T1w* and **resolution** *original* are already chosen; leave them, and
+   leave **skipbidsvalidation** and **aroma** unticked. Select **Next**.
+
+    ![fMRIPrep's settings](/tutorials/fmri-preprocessing/app-settings.webp)
+
+5. **Select Inputs**: brainlife.io fills each input with the matching dataset in the process. Check them, scrolling
+   down: **t1w** the T1 tagged `acpc_aligned`, **fmri** the `func/task` scan, **freesurfer** your FreeSurfer output.
+   **t2w** and **fmap** stay empty (both are optional). Select **Next**.
+
+    ![The last inputs: FreeSurfer chosen, t2w and fmap empty](/tutorials/fmri-preprocessing/app-inputs.webp)
 
 6. **Configure Outputs**: tick **Archive Output**, then select **Add App**.
 
-!!! note "Screenshot coming"
-    This place will show the fMRI preprocessing process with its four inputs on the canvas. Needs the FreeSurfer output in the project.
+    ![Archive Output ticked](/tutorials/fmri-preprocessing/app-outputs.webp)
 
-!!! note "Screenshot coming"
-    This place will show the fMRIPrep - Volume Output card in Select App. Needs all four inputs in the process.
-
-!!! note "Screenshot coming"
-    This place will show fMRIPrep's settings, with space T1w and resolution original. Needs all four inputs in the process.
-
-!!! note "Screenshot coming"
-    This place will show the four inputs chosen in Select Inputs. Needs the FreeSurfer output.
-
-!!! note "Screenshot coming"
-    This place will show Configure Outputs with Archive Output ticked. Needs the FreeSurfer output.
-
-!!! note "Clip coming"
-    This place will show a clip of the whole launch, from Add App to a requested run. Recorded when fMRIPrep is launched.
+!!! video "Adding fMRIPrep to the process, from Add App to a requested run"
+    src: /tutorials/fmri-preprocessing/launch-app-clip.mp4
+    poster: /tutorials/fmri-preprocessing/launch-app-clip.webp
 
 !!! see
-    fMRIPrep on the canvas, linked to its four inputs and its outputs, and in the **Process** panel with the status
-    **Requested**, then **Running**.
+    fMRIPrep on the canvas, linked to its three inputs on the left and its eight outputs on the right, and in the
+    **Process** panel with the status **Requested** (here *No resource currently available to run this task..
+    waiting..*: the computers that run fMRIPrep are busy and the run waits its turn), then **Running**.
 
-!!! note "Screenshot coming"
-    This place will show fMRIPrep requested in the Process panel. Captured at launch.
+    ![fMRIPrep requested](/tutorials/fmri-preprocessing/run-requested.webp)
 
 !!! check "Why does fMRIPrep apply motion correction, distortion correction and the alignment to the T1 in one step instead of one after another?"
     Each resampling interpolates between voxels and blurs the image a little. Applying four corrections one after
@@ -254,13 +269,13 @@ its distortion, and check each stage in its report.
 !!! failed
     - **fMRIPrep can't be selected.** **Only show compatible apps** hides Apps whose required inputs aren't all in
       the process: check that the T1 and the FreeSurfer output are on the canvas.
-    - **The fmap input is empty.** It is optional, so the wizard doesn't insist. Without it, fMRIPrep skips distortion
-      correction. Choose the fieldmap before **Next**.
+    - **Failed within minutes, at the BIDS check.** If you chose the practice fieldmap as **fmap**, that is the
+      cause (see above): add the App again with **fmap** empty.
 
-## Step 5: Follow the run {time=3 to 6 hours of waiting}
+## Step 5: Follow the run {time=about 2 hours of waiting}
 
 !!! why
-    fMRIPrep runs many programs on 818 images, and takes hours. As in the Introduction, the run moves through
+    fMRIPrep runs many programs on 818 images: about an hour and a half on test002, longer when the computers are busy. As in the Introduction, the run moves through
     **Requested**, **Running** and **Finished** or **Failed**, and its log is where to look when it fails. fMRIPrep's
     log names each stage as it starts (for example *bold_hmc_wf*, head motion; *sdc_estimate_wf*, distortion;
     *bold_reg_wf*, registration), so it also tells you how far the run has got.
@@ -268,17 +283,15 @@ its distortion, and check each stage in its report.
 1. Open **3. Processing** → **Processes** → *fMRI preprocessing*. The **Process** panel shows fMRIPrep's status.
 2. When it says **Finished**, select **fMRIPrep - Volume Output** in the panel and open **Run config and logs**.
 
-!!! note "Screenshot coming"
-    This place will show the finished fMRIPrep run in the Process panel. Needs the fMRIPrep run to finish.
+    ![The finished run: about an hour and a half here](/tutorials/fmri-preprocessing/run-finished.webp)
 
 !!! see
     **Finished**, and on **2. Data** eight new datasets from **fMRIPrep - Volume Output**: the preprocessed BOLD
     (`func/task`, tagged `preprocessed`), two masks (`mask`, for the BOLD and for the T1), the confounds
-    (`regressors`), the report (`report/html`), the preprocessed T1, a transform and FreeSurfer's parcellation as a
-    volume.
+    (`regressors`), the report (`html`, tagged `fmriprep`), the preprocessed T1, a transform and FreeSurfer's
+    parcellation as a volume. The preprocessed BOLD is annotated `space-T1w`: it lies in the T1's space.
 
-!!! note "Screenshot coming"
-    This place will show fMRIPrep's eight outputs on 2. Data. Needs the fMRIPrep run to finish.
+    ![fMRIPrep's outputs on 2. Data, the preprocessed BOLD marked](/tutorials/fmri-preprocessing/data-after-run.webp)
 
 !!! failed
     - **Failed early, with a BIDS validation error.** The log says which file or field is wrong. Missing metadata
@@ -295,45 +308,47 @@ its distortion, and check each stage in its report.
     this subject's images, and is the fastest way to catch a failed distortion correction, a misaligned scan or a
     run with too much motion before they spoil every later analysis[^protocol].
 
-1. On **2. Data**, find the `report/html` row and select its **Visualize** (eye) icon, then **HTML Viewer**.
+1. On **2. Data**, find the `html` row (tagged `fmriprep`) and select its **Visualize** (eye) icon, then **HTML Viewer**.
 2. The report opens with a **Summary** of the subject and the scan, then a section per step. Move down to the
    functional section (*task-rest*).
 
-!!! note "Screenshot coming"
-    This place will show opening the report/html dataset with the HTML Viewer. Needs the fMRIPrep run to finish.
+    ![The html dataset's Visualize menu, with the HTML Viewer](/tutorials/fmri-preprocessing/report-open.webp)
 
 !!! see
-    The report opens with a **Summary** (subject, scans, output spaces, whether FreeSurfer was supplied), then an
-    *Anatomical* and a *Functional* section, and at the end the **Methods**: a paragraph describing exactly what was
-    done, with references, written for your paper.
+    The report opens with a **Summary** (subject, scans, output spaces, and *FreeSurfer reconstruction:
+    Pre-existing directory*, the one you supplied), then an *Anatomical* and a *Functional* section, and at the end
+    the **Methods**: a paragraph describing exactly what was done, with references, written for your paper.
 
-    ![Example from FRMI PREPROCESSING: the top of an fMRIPrep report](/tutorials/fmri-preprocessing/example-report.webp)
+    ![The top of test002's report](/tutorials/fmri-preprocessing/report-summary.webp)
+
+    The functional section starts with what was done to this run: slice timing **Applied**, distortion correction
+    **fieldmap-less, SyN-based** (step 4), registration with **bbregister**, and two *non-steady-state volumes* at the
+    start (the first images, before the signal settles, which an analysis should drop).
+
+    ![The run's summary in the report](/tutorials/fmri-preprocessing/report-func-summary.webp)
 
     **Distortion correction.** The *Susceptibility distortion correction* panel switches between the scan before and
-    after correction when you hover over it. After correction, the front of the brain and the bottom of the temporal
-    lobes move back into place, and the brain's outline follows the blue contours from the T1.
+    after correction when you hover over it. After correction the brain's outline follows the T1's grey–white
+    contour (blue) more closely, most visibly at the front of the brain and at the bottom of the temporal lobes. The
+    change is small: a fieldmap-less correction is cautious.
 
-    ![Example from FRMI PREPROCESSING: before (top) and after (bottom) distortion correction, coronal and axial slices](/tutorials/fmri-preprocessing/example-sdc.webp)
+    ![test002's BOLD before (top) and after (bottom) distortion correction, coronal and axial](/tutorials/fmri-preprocessing/report-sdc.webp)
 
     **Alignment to the T1.** The *Alignment of functional and anatomical MRI data* panel overlays the T1's grey–white
     (blue) and pial (red) boundaries, found by FreeSurfer, on the BOLD reference. Good: the boundaries follow the
     edges of the BOLD image all round the brain, as here. Bad: the outline is shifted or rotated, or crosses the
     ventricles.
 
-    ![Example from FRMI PREPROCESSING: the BOLD reference with the T1's boundaries](/tutorials/fmri-preprocessing/example-coreg.webp)
+    ![test002's BOLD reference with the T1's boundaries](/tutorials/fmri-preprocessing/report-coreg.webp)
 
     **Motion and the carpet plot.** The *BOLD Summary* plot shows, over the run, the global signal (GS) and the mean
     signals of cerebrospinal fluid (GSCSF) and white matter (GSWM), **DVARS** (how much the whole image changed from
     one volume to the next) and **FD** (framewise displacement: how far the head moved), above a "carpet" of every
-    voxel's signal, one row per voxel. Good: FD mostly below 0.2–0.3 mm and a carpet without vertical bands. A spike
-    in FD that lines up with a spike in DVARS and a vertical stripe in the carpet is a movement that changed the
-    signal everywhere at once; in this example, the FD spike just after 400 s is one.
+    voxel's signal, one row per voxel. Good: FD mostly low and a carpet without vertical bands. In test002's run the
+    first two thirds are calm; in the last third FD spikes, DVARS rises with it, and the carpet shows vertical bands:
+    movements that changed the signal everywhere at once.
 
-    ![Example from FRMI PREPROCESSING: the carpet plot with its global signals, DVARS and FD](/tutorials/fmri-preprocessing/example-carpet.webp)
-
-    These examples come from the public project [FRMI PREPROCESSING](https://connects.brainlife.io/projects/5e877e6d952fef18bd7a9f75), where fMRIPrep - Volume Output ran on a 10-minute resting-state
-    scan (an older version of the same App, writing in MNI space). Your own report looks the same, for a 30-minute scan
-    in the T1's space.
+    ![test002's carpet plot with its global signals, DVARS and FD](/tutorials/fmri-preprocessing/report-carpet.webp)
 
 !!! check "The carpet plot shows a bright vertical stripe at minute 12, and FD has a spike at the same time. What happened, and what does it mean for a connectivity analysis?"
     The participant moved at minute 12, and the movement changed the signal in most voxels at once. Left in, such
@@ -342,9 +357,12 @@ its distortion, and check each stage in its report.
 
 !!! failed
     - **The report doesn't open.** The HTML Viewer starts a small viewer session: wait a minute and try again. You
-      can also download the `report/html` dataset (download icon in its details) and open its `index.html`.
-    - **No distortion correction section.** fMRIPrep didn't use the fieldmap: check that the **fmap** input was
-      chosen in step 4.
+      can also download the `html` dataset (download icon in its details) and open its `index.html`.
+    - **The distortion correction says "fieldmap-less".** That is expected here: without a usable fieldmap,
+      fMRIPrep estimated the distortion from the T1 (step 4).
+    - **The report warns that this fMRIPrep version is flagged.** fMRIPrep 20.2.3 can misreport the BOLD-to-T1
+      alignment when the supplied FreeSurfer reconstruction doesn't exactly match the T1 fMRIPrep prepared. Check
+      the alignment panel with your own eyes, as above.
 
 ## Step 7: Look at the outputs and their confounds {time=15 min}
 
@@ -362,16 +380,26 @@ its distortion, and check each stage in its report.
    to page through it.
 
 !!! see
-    The mean of the preprocessed BOLD over time (coronal and axial slices, inside the brain mask). It looks like a
-    blurry brain: grey matter brighter than white matter, the ventricles bright, and nothing outside the mask.
+    The mean of the preprocessed BOLD over time (coronal and axial slices, inside the brain mask, in the T1's space).
+    It looks like a blurry brain at 4 mm: grey matter brighter than white matter, the ventricles bright, and nothing
+    outside the mask.
 
-    ![Example from FRMI PREPROCESSING: the mean preprocessed BOLD image](/tutorials/fmri-preprocessing/example-bold-mean.webp)
+    ![test002's mean preprocessed BOLD image](/tutorials/fmri-preprocessing/bold-mean.webp)
 
-    The motion confounds plotted over the run: translations in millimetres, rotations in degrees (the table stores
-    them in radians), and FD. In this example the head drifted by less than half a millimetre over ten minutes, and FD
-    stays below 0.2 mm except for a few short spikes: a run with little motion.
+    The motion confounds plotted over the 30 minutes: translations in millimetres, rotations in degrees (the table
+    stores them in radians), and FD. test002's head drifted slowly, by about 2 mm and 1° by the end, with more
+    movement in the last ten minutes. FD averages 0.22 mm; 422 of the 818 volumes are above 0.2 mm and 25 above
+    0.5 mm.
 
-    ![Example from FRMI PREPROCESSING: head motion and FD over a 10-minute run](/tutorials/fmri-preprocessing/example-motion.webp)
+    ![test002's head motion and FD over the run](/tutorials/fmri-preprocessing/motion-traces.webp)
+
+!!! check "Half of test002's volumes have FD above 0.2 mm, a common threshold for dropping volumes. Should you throw half the run away?"
+    Not without looking closer. FD here rises and falls quickly all through the run, even in the calm first part:
+    that pattern comes largely from breathing, which shifts the magnetic field and makes the head look as if it moved,
+    not only from real head movement. Studies of this very dataset (the Midnight Scan Club) filter that rhythm out of
+    the motion parameters before computing FD, and keep far more volumes without harming the results[^gratton]. The
+    movements in the last ten minutes, with DVARS rising and bands in the carpet, are real, and those volumes are the
+    ones to flag.
 
 !!! check "You want to correlate the signals of two brain regions at rest. Which columns of the confounds table would you use, and why not all of them?"
     A common choice is the six motion parameters (and their derivatives and squares), the white-matter and CSF signals
@@ -385,7 +413,7 @@ its distortion, and check each stage in its report.
 
 ## What you did, and where to go next
 
-You copied a resting-state scan with its fieldmap, read the metadata its corrections depend on, ran fMRIPrep with the
+You copied a resting-state scan and its fieldmap, read the metadata the corrections depend on, ran fMRIPrep with the
 subject's T1 and FreeSurfer, and checked its distortion correction, its alignment and the run's motion in the report.
 The result, a scan in the subject's anatomy with a table of confounds, is the starting point of any fMRI analysis.
 
@@ -412,3 +440,5 @@ The result, a scan in the subject's anatomy with a table of confounds, is the st
 [^compcor]: Behzadi Y, Restom K, Liau J, Liu TT. A component based noise correction method (CompCor) for BOLD and perfusion based fMRI. *NeuroImage* 37:90–101 (2007). [doi:10.1016/j.neuroimage.2007.04.042](https://doi.org/10.1016/j.neuroimage.2007.04.042)
 [^ciric]: Ciric R, Wolf DH, Power JD, et al. Benchmarking of participant-level confound regression strategies for the control of motion artifact in studies of functional connectivity. *NeuroImage* 154:174–187 (2017). [doi:10.1016/j.neuroimage.2017.03.020](https://doi.org/10.1016/j.neuroimage.2017.03.020)
 [^hcp]: Glasser MF, Sotiropoulos SN, Wilson JA, et al. The minimal preprocessing pipelines for the Human Connectome Project. *NeuroImage* 80:105–124 (2013). [doi:10.1016/j.neuroimage.2013.04.127](https://doi.org/10.1016/j.neuroimage.2013.04.127)
+[^synsdc]: Treiber JM, White NS, Steed TC, et al. Characterization and correction of geometric distortions in 814 diffusion weighted images. *PLoS ONE* 11:e0152472 (2016). [doi:10.1371/journal.pone.0152472](https://doi.org/10.1371/journal.pone.0152472)
+[^gratton]: Gratton C, Dworetsky A, Coalson RS, et al. Removal of high frequency contamination from motion estimates in single-band fMRI saves data without biasing functional connectivity. *NeuroImage* 217:116866 (2020). [doi:10.1016/j.neuroimage.2020.116866](https://doi.org/10.1016/j.neuroimage.2020.116866)

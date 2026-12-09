@@ -2,7 +2,7 @@
 // "you should see" images. Then crop them face-safe with compose.py (coronal and axial above the eyes only).
 //   node scripts/capture/fmri-figures/reportlets.mjs <report html dir> <out dir>
 // Writes sdc-before.png, sdc-after.png, coreg.png (the BOLD with the T1's boundaries), reconall.png, carpet.png and
-// report-top.png (the top of the report, cut above its first brain image).
+// report-top.png (the top of the report, cut above its first brain image) and report-func-summary.png.
 // The report is untrusted data: its figures are opened offline; only the report page itself loads its stylesheet.
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -53,4 +53,10 @@ await report.goto(`file://${readdirSync(htmlDir).map((f) => path.join(htmlDir, f
 await report.waitForTimeout(3000);
 const firstFigure = await report.locator('img, object, svg').first().boundingBox();
 await report.screenshot({ path: path.join(outDir, 'report-top.png'), clip: { x: 0, y: 0, width: 1200, height: Math.min(900, firstFigure ? firstFigure.y - 10 : 900) } });
+// the functional run's summary: which corrections were applied (slice timing, distortion, registration)
+const summary = report.locator('h2.sub-report-group').first();
+await summary.scrollIntoViewIfNeeded();
+const top = await summary.boundingBox();
+const next = await report.locator('h3.run-title', { hasText: 'Susceptibility distortion correction' }).first().boundingBox();
+await report.screenshot({ path: path.join(outDir, 'report-func-summary.png'), clip: { x: 0, y: top.y - 10, width: 1200, height: next.y - top.y } });
 await browser.close();
