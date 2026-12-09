@@ -3032,100 +3032,84 @@
     "content": "You turned scanner output from two people into a BIDS dataset: you named the scans, linked the field maps to the runs they correct, attached the task's timing and the participants' details, checked the result with the BIDS validator, and sent it to brainlife.io. - ezBIDS user documentation: every page and field, the data types ezBIDS supports (MRI, PET, MEG), running ezBIDS on your own computer, and how to cite it. - fMRI preprocessing: the next thing to do with functional runs and their field maps. - Introduction to brainlife.io: projects, Apps and provenance, if you started here. Questions or problems: the brainlife.io Slack or an ezBIDS issue on GitHub. [^bids]: Gorgolewski KJ, et al. The brain imaging data structure, a format for organizing and describing outputs of neuroimaging experiments. Scientific Data 3:160044 (2016). doi:10.1038/sdata.2016.44 [^ezbids]: Levitas D, Hayashi S, Vinci-Booher S, et al. ezBIDS: Guided standardization of neuroimaging data interoperable with major data archives and platforms. Scientific Data 11:179 (2024). doi:10.1038/s41597-024-02959-0 [^dcm2niix]: Li X, Morgan PS, Ashburner J, Smith J, Rorden C. The first step for neuroimaging data analysis: DICOM to NIfTI conversion. Journal of Neuroscience Methods 264:47–56 (2016). doi:10.1016/j.jneumeth.2016.03.001 [^openneuro]: Markiewicz CJ, et al. The OpenNeuro resource for sharing of neuroscience data. eLife 10:e71774 (2021). doi:10.7554/eLife.71774 [^brainlife]: Hayashi S, Caron BA, Heinsfeld AS,"
   },
   {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#functional-mri-fmri-preprocessing",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#functional-mri-fmri-preprocessing",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "Functional MRI (fMRI) Preprocessing",
-    "category": "Tutorials",
-    "content": "This tutorial demonstrates standard steps used to preprocess functional magnetic resonance imaging (fMRI) data on brainlife.io (connects.brainlife.io ). The goal of this tutorial is to process raw BOLD fMRI scans and structural data into analysis-ready outputs for: Functional activation & region-of-interest (ROI) analysis Functional connectivity network matrices (measuring synchronous BOLD signal correlations across brain networks) You will use fMRIPrep (fMRIPrep - Volume Output ) on brainlife.io. This tutorial builds on concepts from the Introduction to brainlife.io and Anatomical Preprocessing tutorials. ---"
-  },
-  {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#preprocessing-overview",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#preprocessing-overview",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "Preprocessing Overview",
-    "category": "Tutorials",
-    "content": "Processing functional MRI involves three core stages:"
-  },
-  {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#1-anatomical-preprocessing",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#1-anatomical-preprocessing",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "1. Anatomical Preprocessing",
-    "category": "Tutorials",
-    "content": "Before functional images can be properly interpreted, they must be registered to high-resolution structural images. Standardizing orientation and centering the brain to the Anterior Commissure - Posterior Commissure (ACPC) plane is accomplished with the FSL Anat (T1) and FSL Anat (T2) Apps. Cortical surfaces are subsequently reconstructed with FreeSurfer 7.3.2 ."
-  },
-  {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#2-functional-preprocessing-artifacts",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#2-functional-preprocessing-artifacts",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "2. Functional Preprocessing Artifacts",
-    "category": "Tutorials",
-    "content": "Functional BOLD scans suffer from several common acquisition artifacts: Head Motion: Participant motion during scan acquisition shifts voxels across volumes. fMRIPrep estimates head movement (translations and rotations) across all frames and realigns the volumes. B0 Susceptibility Distortions: Differences in magnetic susceptibility between brain tissue and air cavities cause geometric distortions (\"stretching\" or \"compression\" in frontal/temporal lobes). fMRIPrep uses phase-encoding fieldmaps (fmap) to unwarp distortions. Slice-Timing Differences: 2D multislice sequences acquire brain slices sequentially rather than instantaneously. Slice-timing correction interpolates the temporal signal so all slices reflect the same effective timepoint. Coregistration: Functional volumes are rigidly registered to the subject's high-resolution T1w anatomical surface and transformed into standardized space (e.g. MNI152). ---"
-  },
-  {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-1-copy-tutorial-data",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-1-copy-tutorial-data",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "Step 1: Copy Tutorial Data",
-    "category": "Tutorials",
-    "content": "You will use open tutorial data from the brainlife.io Tutorial Data project : 1. Open your project on brainlife.io . 2. Go to the 2. Data tab and open the Project Data menu. 3. Choose \"Copy Data From another Project\", open the Tutorial Data project (5e7638f6de643b02832a8246), and copy these datasets for subject test002 to your project: func/task rest (BOLD fMRI) anat/t1w (T1w anatomical) anat/t2w (T2w anatomical) fmap (Spin-echo fieldmaps) 4. Confirm. The datasets appear in your project's Project Data table. ---"
-  },
-  {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-2-preprocess-anatomical-data-fsl-anat",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-2-preprocess-anatomical-data-fsl-anat",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "Step 2: Preprocess Anatomical Data (FSL Anat)",
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#functional-mri-preprocessing",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#functional-mri-preprocessing",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Functional MRI preprocessing",
     "category": "Tutorials",
     "content": ""
   },
   {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#t1w-preprocessing",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#t1w-preprocessing",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "T1w Preprocessing",
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#background-what-fmri-measures-and-why-it-needs-preparing",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#background-what-fmri-measures-and-why-it-needs-preparing",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Background: what fMRI measures, and why it needs preparing",
     "category": "Tutorials",
-    "content": "1. On 2. Data, select your anat/t1w and anat/t2w datasets and select Stage to process. 2. In Add to process, choose \"Create a new process\", name it fMRI Prep Pipeline, and select Add and open editor. 3. In the process editor, select Add App. 4. Select App: search for FSL Anat (T1) and select it. 5. Configure App Settings: turn on crop and reorient. 6. Select Inputs: for t1, choose your raw T1w dataset. 7. Configure Outputs: keep Archive Output on, then select Add App."
+    "content": "What the signal is. Functional MRI does not record neurons. When a brain region becomes more active, blood flow to it rises more than its oxygen use, so the blood there carries relatively less deoxygenated haemoglobin. Deoxygenated haemoglobin is paramagnetic: it disturbs the magnetic field around the vessels and darkens a T2\\*-weighted image. Less of it means a slightly brighter image. This is the blood-oxygenation-level-dependent (BOLD) contrast[^ogawa]. It follows local neural activity, most closely the synaptic input to a region[^logothetis], but slowly: the response peaks 4–6 seconds after the activity and is only a few percent of the image's intensity. What a scan is. To follow that slow, small signal, an fMRI scan takes a whole-brain image every one to three seconds for many minutes. The images are fast echo-planar images (EPI): each one is a stack of 2D slices, acquired one after another. In this tutorial you use a resting-state scan: the participant lay still looking at a cross for 30 minutes (818 images, one every 2.2 s) while their brain's spontaneous activity was recorded. Regions that work together fluctuate together at rest, and those correlations map the brain's networks[^biswal]. The scan comes from the Midnight Scan Club, a study that scanned ten people for many hours each[^msc]. Why it can't be analysed as it comes. The few-percent BOLD changes are smaller than what the scan itself gets wrong: - Head motion. A head that moves by a millimetre shifts every vox"
   },
   {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#t2w-preprocessing",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#t2w-preprocessing",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "T2w Preprocessing",
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-1-make-a-project-and-copy-the-data",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-1-make-a-project-and-copy-the-data",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Step 1: Make a project and copy the data",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App again. 2. Select App: search for FSL Anat (T2) and select it. 3. Configure App Settings: turn on crop and reorient. 4. Select Inputs: for t2, choose your raw T2w dataset. 5. Configure Outputs: keep Archive Output on, then select Add App. When both jobs finish, check the anatomical outputs: select Visualize and choose the NiiVue volume viewer. ---"
+    "content": "You keep this study in its own project so the data, the runs and their record stay together, as in the Introduction. fMRIPrep needs three kinds of data from the same session: the BOLD scan, the subject's T1 image (the anatomy everything is aligned to) and a fieldmap (a short scan that measures the magnetic field, used to undo the distortion). Of the four subjects in the Tutorial project, only test002 has all three. 1. In My Projects, select + Project, give it a title (for example fMRI preprocessing tutorial) and a description, and select Create project. 2. Open the public Tutorial project's data with this direct link. Under test002 (source Datalad OpenNeuro/ds000224), tick three rows: - anat/t1w with annotation run-01 (the first of test002's two T1s), - func/task with annotation task-rest (the resting-state BOLD scan), - fmap (the fieldmap). 3. Select Copy (3) above the table. 4. Choose your project and select Submit. src: /tutorials/fmri-preprocessing/copy-data-clip.mp4 poster: /tutorials/fmri-preprocessing/copy-data-clip.webp Your project's 2. Data tab with three rows for test002: anat/t1w (run-01), func/task (task-rest) and fmap. - You copied test004's scan. test004 also has a func/task row, but no fieldmap. Its source is InterTVA; test002's is Datalad OpenNeuro/ds000224. Delete the wrong row (tick it, Delete) and copy again. - No size shows for the test002 rows. That is expected: the files stay in the OpenNeuro dataset they came from (ds000224) and are fetched when an App"
   },
   {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-3-reconstruct-cortical-surfaces-freesurfer-732",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-3-reconstruct-cortical-surfaces-freesurfer-732",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "Step 3: Reconstruct Cortical Surfaces (FreeSurfer 7.3.2)",
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-2-read-what-the-scanner-recorded",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-2-read-what-the-scanner-recorded",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Step 2: Read what the scanner recorded",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for FreeSurfer 7.3.2 and select it. 3. Configure App Settings: turn on hippocampal and thalamicnuclei (optional subfield segmentations). 4. Select Inputs: t1: your ACPC-aligned T1w output from FSL Anat (datatype tag acpc_aligned). t2: your ACPC-aligned T2w output from FSL Anat (datatype tag acpc_aligned). 5. Configure Outputs: keep Archive Output on, then select Add App. When FreeSurfer finishes, select Visualize on its output to inspect the cortical surfaces and subcortical parcellations in a browser surface viewer. ---"
+    "content": "Every correction fMRIPrep makes depends on numbers the scanner wrote next to the images, the sidecar metadata of the BIDS standard[^bids]. If they are missing or wrong, fMRIPrep skips the correction or, worse, applies it wrongly: - RepetitionTime (2.2 s): the time between whole-brain images. - SliceTiming: when, within those 2.2 s, each slice was taken. Slice-timing correction uses it. - PhaseEncodingDirection (j-) and EffectiveEchoSpacing: the direction along which the image is distorted, and by how much per unit of field error. Distortion correction uses both. - EchoTime1 and EchoTime2 of the fieldmap: it measures the field from the phase difference between two images taken at these two echo times. 1. On 2. Data, select the func/task row (not its icons) to open the dataset, and open the Metadata/Sidecar tab. 2. Scroll through SliceTiming to the end, where PhaseEncodingDirection is. Then select Close. 3. Open the fmap row the same way, and its Metadata/Sidecar tab. The BOLD scan: RepetitionTime 2.2, EffectiveEchoSpacing 0.00059, 36 values in SliceTiming (one per slice, between 0 and about 2.1 s), PhaseEncodingDirection j-. The fieldmap: EchoTime1 0.00519 and EchoTime2 0.00765 seconds. That they were taken interleaved: slice 2 first (at 0 s), then slice 4 (0.06 s), and so on through the even slices, then the odd ones from 1.105 s. Neighbouring slices are about 1.1 s apart in time, which is why a correction is needed before comparing signals across slices. Distortion moves vox"
   },
   {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-4-run-fmriprep-volume-output",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-4-run-fmriprep-volume-output",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "Step 4: Run fMRIPrep (Volume Output)",
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-3-bring-in-the-anatomy-an-aligned-t1-and-freesurfer",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-3-bring-in-the-anatomy-an-aligned-t1-and-freesurfer",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Step 3: Bring in the anatomy: an aligned T1 and FreeSurfer",
     "category": "Tutorials",
-    "content": "Now run the functional preprocessing: 1. In the process editor, select Add Data and add your func/task rest and fmap datasets. Then select Add App. 2. Select App: search for fMRIPrep - Volume Output (App Link ) and select it. 3. Configure App Settings: for space, select T1w (or MNI152NLin2009cAsym for a standard group space). 4. Select Inputs: t1: your ACPC-aligned T1w output (anat/t1w). t2: your ACPC-aligned T2w output (anat/t2w). freesurfer: the FreeSurfer 7.3.2 output. bold: your functional scan (func/task rest). * fmap: your fieldmap dataset (fmap). 5. Configure Outputs: keep Archive Output on, then select Add App."
+    "content": "fMRIPrep places the BOLD scan in the subject's anatomy, and on brainlife.io it takes that anatomy ready made: the T1 aligned by FSL Anat and the cortical surfaces FreeSurfer reconstructed from it. The surfaces matter: the alignment method fMRIPrep uses, boundary-based registration, lines up the BOLD image with the boundary between grey and white matter that FreeSurfer found[^bbr]. This is the same anatomy the Introduction and Anatomical preprocessing tutorials make. 1. On 2. Data, tick the anat/t1w row and select Stage to process (1); create a process named Anatomy for fMRI and add FSL Anat (T1) to it with reorient, crop and bias switched on and Archive Output ticked, exactly as in the Introduction's step 4. 2. When it finishes (about 45 minutes), add Freesurfer 7.3.2 to the same process, with the T1 tagged acpcaligned as its t1 input, its settings left as they are, and Archive Output ticked. FreeSurfer takes 4 to 8 hours. Two new rows among your project's data, both for test002, among FSL Anat's other outputs: an anat/t1w tagged acpcaligned (source FSL Anat (T1)) and a freesurfer dataset (source Freesurfer 7.3.2). The aligned T1 looks like the one you made in the Introduction: upright, centred, evenly bright. FreeSurfer's boundaries follow the cortex: the grey–white boundary (blue) along the edge of the white matter, the pial surface (red) along the outside of the grey matter. These are the boundaries fMRIPrep will align the BOLD scan to. This place will show the aligned T1 "
   },
   {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#reviewing-quality-control-qc-reports",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#reviewing-quality-control-qc-reports",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "Reviewing Quality Control (QC) Reports",
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-4-run-fmriprep",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-4-run-fmriprep",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Step 4: Run fMRIPrep",
     "category": "Tutorials",
-    "content": "When fMRIPrep completes: 1. Find the html output (in the process side panel under Results, or on 2. Data). 2. Select Visualize and choose the HTML Report Viewer. 3. Review fMRIPrep's visual report: B0 fieldmap unwarping carpet plots Framewise displacement (FD) and DVARS motion metrics * Coregistration alignment between BOLD volumes and anatomical boundaries ---"
+    "content": "One App run does all of fMRIPrep's stages (see the diagram above). The order matters: head motion is estimated first, on the raw images, because every later step needs to know where the head was in each image; slice timing is corrected next; the fieldmap gives the distortion; boundary-based registration finds the position in the T1; then all these corrections are applied in one resampling, so the images are interpolated once instead of four times, and stay sharper. The settings choose where the output lives: - space: T1w keeps the scan in the subject's own anatomy, aligned to their T1. MNI152NLin2009cAsym or MNI152NLin6Asym warp it to a standard template brain[^mni], so many subjects can be compared voxel by voxel. The Functional network neuroscience tutorial works in each subject's own space, so you choose T1w. - resolution: original keeps the scan's own 4 mm voxels. - aroma adds ICA-AROMA, a second way of finding motion in the data[^aroma]. It adds to the run's time and is not needed here, so leave it off. - skipbidsvalidation skips the check that the data follows BIDS. Leave it off: the check catches missing metadata before hours of computing. 1. Open 3. Processing → Processes and create a process for fMRIPrep: on 2. Data, tick the func/task and fmap rows, select Stage to process (2), choose Create a new process, name it fMRI preprocessing and select Add and open editor. 2. In the editor, select Add Data and add the aligned T1 (anat/t1w, acpcaligned) and the freesurfer dat"
   },
   {
-    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#next-steps",
-    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#next-steps",
-    "pageTitle": "Functional MRI (fMRI) Preprocessing",
-    "section": "Next Steps",
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-5-follow-the-run",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-5-follow-the-run",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Step 5: Follow the run",
     "category": "Tutorials",
-    "content": "With your fMRI data preprocessed, you can continue with network neuroscience and functional connectivity: Functional Network Neuroscience: extract region-of-interest timeseries with cortical parcellations (for example Glasser HCP-MMP) and compute functional connectivity matrices. Group Analysis: load preprocessed timeseries and motion metrics into Jupyter notebooks (4. Analysis) for statistical modeling."
+    "content": "fMRIPrep runs many programs on 818 images, and takes hours. As in the Introduction, the run moves through Requested, Running and Finished or Failed, and its log is where to look when it fails. fMRIPrep's log names each stage as it starts (for example bold_hmc_wf, head motion; sdc_estimate_wf, distortion; bold_reg_wf, registration), so it also tells you how far the run has got. 1. Open 3. Processing → Processes → fMRI preprocessing. The Process panel shows fMRIPrep's status. 2. When it says Finished, select fMRIPrep - Volume Output in the panel and open Run config and logs. This place will show the finished fMRIPrep run in the Process panel. Needs the fMRIPrep run to finish. Finished, and on 2. Data eight new datasets from fMRIPrep - Volume Output: the preprocessed BOLD (func/task, tagged preprocessed), two masks (mask, for the BOLD and for the T1), the confounds (regressors), the report (report/html), the preprocessed T1, a transform and FreeSurfer's parcellation as a volume. This place will show fMRIPrep's eight outputs on 2. Data. Needs the fMRIPrep run to finish. - Failed early, with a BIDS validation error. The log says which file or field is wrong. Missing metadata (step 2) is the usual cause. - Failed at the FreeSurfer stage. The FreeSurfer output must come from the same T1 you gave as t1w. Choose the acpc_aligned T1 FreeSurfer ran on. - Failed, out of memory or time. Retry once with the circular arrows next to the status; long scans sometimes land on a busy computer."
+  },
+  {
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-6-read-fmripreps-report",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-6-read-fmripreps-report",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Step 6: Read fMRIPrep's report",
+    "category": "Tutorials",
+    "content": "fMRIPrep always produces output; whether the output is right is for you to check. Its report shows each stage on this subject's images, and is the fastest way to catch a failed distortion correction, a misaligned scan or a run with too much motion before they spoil every later analysis[^protocol]. 1. On 2. Data, find the report/html row and select its Visualize (eye) icon, then HTML Viewer. 2. The report opens with a Summary of the subject and the scan, then a section per step. Move down to the functional section (task-rest). This place will show opening the report/html dataset with the HTML Viewer. Needs the fMRIPrep run to finish. The report opens with a Summary (subject, scans, output spaces, whether FreeSurfer was supplied), then an Anatomical and a Functional section, and at the end the Methods: a paragraph describing exactly what was done, with references, written for your paper. Distortion correction. The Susceptibility distortion correction panel switches between the scan before and after correction when you hover over it. After correction, the front of the brain and the bottom of the temporal lobes move back into place, and the brain's outline follows the blue contours from the T1. Alignment to the T1. The Alignment of functional and anatomical MRI data panel overlays the T1's grey–white (blue) and pial (red) boundaries, found by FreeSurfer, on the BOLD reference. Good: the boundaries follow the edges of the BOLD image all round the brain, as here. Bad: the outline i"
+  },
+  {
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#step-7-look-at-the-outputs-and-their-confounds",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#step-7-look-at-the-outputs-and-their-confounds",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "Step 7: Look at the outputs and their confounds",
+    "category": "Tutorials",
+    "content": "The preprocessed BOLD is the input to every later fMRI analysis, but it still contains motion, breathing and heartbeat effects: fMRIPrep measures them and leaves the decision of what to remove to you. The confounds table holds those measurements, one row per volume[^fmriprep]: the six motion parameters (three translations, three rotations), FD and DVARS, the mean signals of white matter and cerebrospinal fluid, and CompCor components (the main patterns of variation in voxels that can't contain neural signal)[^compcor]. Which ones to regress out is one of the most studied choices in resting-state fMRI[^ciric]. 1. On 2. Data, open the regressors dataset and its Visualize → File Viewer to see regressors.tsv: one column per confound, one row per volume (818 rows). 2. Download the preprocessed BOLD (func/task, tagged preprocessed) or open it with Visualize → FSLeyes to page through it. The mean of the preprocessed BOLD over time (coronal and axial slices, inside the brain mask). It looks like a blurry brain: grey matter brighter than white matter, the ventricles bright, and nothing outside the mask. The motion confounds plotted over the run: translations in millimetres, rotations in degrees (the table stores them in radians), and FD. In this example the head drifted by less than half a millimetre over ten minutes, and FD stays below 0.2 mm except for a few short spikes: a run with little motion. A common choice is the six motion parameters (and their derivatives and squares), the "
+  },
+  {
+    "id": "/docs/tutorial/fmri-preprocessing-tutorial/#what-you-did-and-where-to-go-next",
+    "url": "/docs/tutorial/fmri-preprocessing-tutorial/#what-you-did-and-where-to-go-next",
+    "pageTitle": "Functional MRI preprocessing",
+    "section": "What you did, and where to go next",
+    "category": "Tutorials",
+    "content": "You copied a resting-state scan with its fieldmap, read the metadata its corrections depend on, ran fMRIPrep with the subject's T1 and FreeSurfer, and checked its distortion correction, its alignment and the run's motion in the report. The result, a scan in the subject's anatomy with a table of confounds, is the starting point of any fMRI analysis. - Functional network neuroscience: average the preprocessed scan within the regions of a parcellation, remove confounds, and build a functional connectivity matrix. - fMRIPrep - Surface Output: the same pipeline, writing the signal on the cortical surface (fsaverage or the subject's own surface) instead of in volume space, as the Human Connectome Project does[^hcp]. - The fMRIPrep documentation describes every stage and every output. [^ogawa]: Ogawa S, Lee TM, Kay AR, Tank DW. Brain magnetic resonance imaging with contrast dependent on blood oxygenation. PNAS 87:9868–9872 (1990). doi:10.1073/pnas.87.24.9868 [^logothetis]: Logothetis NK, Pauls J, Augath M, Trinath T, Oeltermann A. Neurophysiological investigation of the basis of the fMRI signal. Nature 412:150–157 (2001). doi:10.1038/35084005 [^biswal]: Biswal B, Yetkin FZ, Haughton VM, Hyde JS. Functional connectivity in the motor cortex of resting human brain using echo-planar MRI. Magnetic Resonance in Medicine 34:537–541 (1995). doi:10.1002/mrm.1910340409 [^msc]: Gordon EM, Laumann TO, Gilmore AW, et al. Precision functional mapping of individual human brains. Neuron 95:791–807 "
   },
   {
     "id": "/docs/tutorial/introduction-to-brainlife/#introduction-to-brainlifeio",
