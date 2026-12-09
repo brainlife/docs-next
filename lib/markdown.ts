@@ -297,11 +297,12 @@ export function processMarkdown(rawMarkdown: string, currentDocRelPath: string =
     };
 
     // Custom code block renderer with optional language header
-    renderer.code = ({ text, lang }: { text: string; lang?: string }) => {
+    // `escaped` is set when marked has already escaped the text (it hasn't for fenced blocks)
+    renderer.code = ({ text, lang, escaped }: { text: string; lang?: string; escaped?: boolean }) => {
         return `
         <div class="my-6 rounded-lg overflow-hidden border border-bl-line bg-bl-code-bg text-bl-code-ink shadow-sm">
             ${lang ? `<div class="px-4 py-1.5 bg-bl-code-bar text-xs font-mono text-bl-code-muted border-b border-bl-code-line flex justify-between items-center uppercase tracking-wider"><span>${lang}</span></div>` : ''}
-            <pre class="p-4 text-xs font-mono overflow-x-auto leading-relaxed"><code>${text}</code></pre>
+            <pre class="p-4 text-xs font-mono overflow-x-auto leading-relaxed"><code>${escaped ? text : escapeHtml(text)}</code></pre>
         </div>
         `;
     };

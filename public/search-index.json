@@ -2568,68 +2568,76 @@
     "content": "1. Automation: once your automations are set up, every new subject you add to the project runs through the whole pipeline without manual steps. 2. Quality control: use annotations as checkpoints (for example, run tractography only on datasets annotated as passing QA). 3. Reproducibility: every output records its provenance, and you can publish your data and the Apps you used with a citable DOI."
   },
   {
-    "id": "/docs/tutorial/aws-brainlife/#using-brainlifeio-with-amazon-web-services",
-    "url": "/docs/tutorial/aws-brainlife/#using-brainlifeio-with-amazon-web-services",
-    "pageTitle": "Using brainlife.io with Amazon Web Services",
-    "section": "Using brainlife.io with Amazon Web Services",
+    "id": "/docs/tutorial/aws-brainlife/#cloud-computing-and-storage-with-brainlifeio-aws",
+    "url": "/docs/tutorial/aws-brainlife/#cloud-computing-and-storage-with-brainlifeio-aws",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "Cloud computing and storage with brainlife.io (AWS)",
     "category": "Tutorials",
     "content": ""
   },
   {
-    "id": "/docs/tutorial/aws-brainlife/#introduction",
-    "url": "/docs/tutorial/aws-brainlife/#introduction",
-    "pageTitle": "Using brainlife.io with Amazon Web Services",
-    "section": "Introduction",
+    "id": "/docs/tutorial/aws-brainlife/#background-storage-compute-and-the-job-in-between",
+    "url": "/docs/tutorial/aws-brainlife/#background-storage-compute-and-the-job-in-between",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "Background: storage, compute and the job in between",
     "category": "Tutorials",
-    "content": "This tutorial shows you how to access brainlife.io datasets and use them with AWS services. brainlife.io datasets are stored on Amazon S3, so you can use them with SageMaker, Lambda, EC2 and Batch for analysis and processing."
+    "content": "brainlife.io separates three things that a laptop keeps together: where data is stored, where an analysis runs, and the record of what was done[^brainlife]. A project's datasets sit in storage; when you run an App, brainlife.io's workflow service (Amaretti) copies the inputs to a compute resource, runs the App's container there, and archives the outputs back into your project with their provenance. Because the App is a container pinned to a version, the same job gives the same result whichever computer runs it[^abcd]. That separation is what lets brainlife.io use the cloud. Storage can be brainlife.io's own, a project stored on Amazon S3, or a public archive that already lives in the cloud (DANDI, BossDB and OpenNeuro keep their data on AWS through its Open Data program[^opendata]). Compute can be the public resources everyone shares, or a private resource registered for your projects: a cluster reached over SSH, or AWS Batch in an AWS account. In this tutorial you look at each part in the interface, using your own project and one public project stored on S3. You don't need to enter any credentials, and nothing you do creates resources in an AWS account. Never paste AWS access keys, secret keys or passwords into a project description, a dataset, a notebook in 4. Analysis or an App's settings. Anyone who can open the project could read them. Step 6 shows how to move data with keys that stay on your own computer or in an AWS role."
   },
   {
-    "id": "/docs/tutorial/aws-brainlife/#accessing-brainlifeio-datasets",
-    "url": "/docs/tutorial/aws-brainlife/#accessing-brainlifeio-datasets",
-    "pageTitle": "Using brainlife.io with Amazon Web Services",
-    "section": "Accessing brainlife.io Datasets",
+    "id": "/docs/tutorial/aws-brainlife/#step-1-see-where-your-apps-run",
+    "url": "/docs/tutorial/aws-brainlife/#step-1-see-where-your-apps-run",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "Step 1: See where your Apps run",
     "category": "Tutorials",
-    "content": "brainlife.io datasets are stored in an S3 bucket at s3://brainlife/. Each dataset includes a config.json file with its metadata. To list available datasets using the AWS CLI:"
+    "content": "Every App run is a job on some computer, and that computer decides how long the job waits, how fast it runs and who else could see its temporary files. By default your projects use brainlife.io's public resources, clusters and servers shared by all users. Knowing them helps you read a run's details (\"Resource Used\") and understand why a job sometimes waits in Requested. 1. In the left menu, under Explore, select Public Resources. 2. Read the list: each resource has a name, a short description, its health and how many jobs it is running out of how many it accepts (for example 21 / 80 running). A handful of resources marked Healthy. Some run Apps (the clusters), others do specific jobs: the brainlife upload / validator checks every uploaded dataset against its datatype, and the Visualization Server runs desktop viewers in your browser. Select one to open its page, with the Apps it may run and its recent jobs. That every public resource that can run FSL Anat was full (all its slots running), so the job queued until a slot freed up. Nothing was wrong with the job. The run's details show which resource finally ran it."
   },
   {
-    "id": "/docs/tutorial/aws-brainlife/#using-datasets-with-aws-services",
-    "url": "/docs/tutorial/aws-brainlife/#using-datasets-with-aws-services",
-    "pageTitle": "Using brainlife.io with Amazon Web Services",
-    "section": "Using Datasets with AWS Services",
+    "id": "/docs/tutorial/aws-brainlife/#step-2-check-which-resources-your-project-may-use",
+    "url": "/docs/tutorial/aws-brainlife/#step-2-check-which-resources-your-project-may-use",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "Step 2: Check which resources your project may use",
     "category": "Tutorials",
-    "content": ""
+    "content": "Each project decides where its jobs may run. Most projects use public resources. A project with sensitive data, or with a lab's own allocation, can switch public resources off and use only private resources enabled for it, so its data never leaves computers the lab controls. 1. Open one of your projects (My Projects). On 1. Overview, find Resources on the right. 2. Select Edit at the top right, then the Resources tab. Here are the two settings: - Allow this project to use public resources: on by default. Turn it off and jobs in the project run only on its private resources. - Private resources: add a resource you own or administer to let it run this project's jobs. The list is empty until you have one (step 3). Changes here are saved immediately. 3. Leave the settings as they are and select Cancel. On the overview, Using public resources (green) and No private resources are enabled for this project. In the settings, the box ticked and the private resources list empty. It can't run: there is no computer it is allowed to use. It waits in Requested. Switch public resources back on, or enable a private resource first. - There is no Edit button. Only a project's admins can change its settings; ask one of them (they are listed on 1. Overview)."
   },
   {
-    "id": "/docs/tutorial/aws-brainlife/#sagemaker",
-    "url": "/docs/tutorial/aws-brainlife/#sagemaker",
-    "pageTitle": "Using brainlife.io with Amazon Web Services",
-    "section": "SageMaker",
+    "id": "/docs/tutorial/aws-brainlife/#step-3-bring-your-own-compute-ssh-or-aws-batch",
+    "url": "/docs/tutorial/aws-brainlife/#step-3-bring-your-own-compute-ssh-or-aws-batch",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "Step 3: Bring your own compute: SSH or AWS Batch",
     "category": "Tutorials",
-    "content": "In a SageMaker notebook, you can copy brainlife.io datasets with: Replace projectid and datasetid with the brainlife.io project and dataset IDs"
+    "content": "A private resource gives your projects their own computers: no waiting behind other users, your institution's data rules, or hardware the public resources don't have (GPUs, more memory). brainlife.io connects to it either over SSH (a login node of an HPC cluster with Slurm or PBS, or a plain server) or through AWS Batch (a job queue in an AWS account, which starts cloud machines only while there are jobs to run). 1. In the left menu, select My Resources. A new account sees You do not have access to any private resources yet. 2. Registering a resource needs permission from the brainlife.io team. With it, a + Resource button appears next to Registering resources, and opens Create New Resource with: - Resource Type: SSH (traditional HPC) or AWS Batch. It can't be changed later. - Resource Name: any name you will recognise. - Projects: the projects whose members' jobs may run on it (you must be an admin of each). - Active: untick to pause the resource without deleting it. Then Create Resource opens the resource's settings, where you choose the Apps it may run. 3. For AWS Batch, the connection to your AWS account (its region, job queue, compute environment, job definition, and the memory and time each job gets by default) is set up together with the brainlife.io team, not typed into the interface. Once it is set up, the resource's page shows those settings under Configuration, and the region and job queue under its name. No keys are shown there. Today, as a new user: the empty My "
   },
   {
-    "id": "/docs/tutorial/aws-brainlife/#lambda",
-    "url": "/docs/tutorial/aws-brainlife/#lambda",
-    "pageTitle": "Using brainlife.io with Amazon Web Services",
-    "section": "Lambda",
+    "id": "/docs/tutorial/aws-brainlife/#step-4-find-data-that-already-lives-in-the-cloud",
+    "url": "/docs/tutorial/aws-brainlife/#step-4-find-data-that-already-lives-in-the-cloud",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "Step 4: Find data that already lives in the cloud",
     "category": "Tutorials",
-    "content": "For serverless applications, reference brainlife.io datasets in your Lambda function by specifying the S3 path and using the AWS SDK to access the data."
+    "content": "Much open neuroscience data is already in the cloud: neurophysiology and microscopy in DANDI, electron and light microscopy in BossDB, MRI in OpenNeuro, and multimodal data in EMBER. brainlife.io lists these archives side by side with its own Dataset Library, so you can find a dataset without downloading it to your own computer first. 1. In the left menu, select Public Datasets. 2. Use the source buttons under the search box (All sources, DANDI, EMBER, BossDB, OpenNeuro, Dataset Library) to see one archive at a time; the number is how many datasets each has. Try BossDB. 3. Type a word in Search datasets… (for example retina) or pick a Datatype. A list of datasets with their archive, identifier, size and date; select one to open its page with its files and, where brainlife.io can show it, a viewer. The viewer reads only the pieces it needs (one region, one zoom level) straight from cloud storage. Formats such as OME-Zarr are made for that: the image is cut into chunks at several resolutions (step 5)."
   },
   {
-    "id": "/docs/tutorial/aws-brainlife/#ec2-batch",
-    "url": "/docs/tutorial/aws-brainlife/#ec2-batch",
-    "pageTitle": "Using brainlife.io with Amazon Web Services",
-    "section": "EC2 & Batch",
+    "id": "/docs/tutorial/aws-brainlife/#step-5-browse-a-project-stored-on-s3",
+    "url": "/docs/tutorial/aws-brainlife/#step-5-browse-a-project-stored-on-s3",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "Step 5: Browse a project stored on S3",
     "category": "Tutorials",
-    "content": "For compute-intensive tasks, you can use EC2 instances or AWS Batch with brainlife.io datasets. Access the datasets directly from S3 using the AWS SDK or CLI commands in your processing scripts. For neuroimaging workflows, you can write your own code or run brainlife.io Apps."
+    "content": "Some projects keep their files on Amazon S3 as they came from the instrument (folders of TIFFs, movies, Zarr stores) instead of as datasets of a datatype. brainlife.io shows them in two views: Files, the folders and files as stored, and Project Data, the ones already registered as datasets that Apps and viewers can use. 1. Open the public project Axonal Connectomics, a light-sheet microscopy project stored on S3. Its 2. Data tab opens on Files. 2. Select the folder tiffs. Each file has three actions: Visualize (the eye), Download, and Use with apps, which registers the file as a dataset of a datatype so Apps can read it (in your own projects). src: /tutorials/aws/s3-browse-clip.mp4 poster: /tutorials/aws/s3-browse-clip.webp 3. Switch to Project Data. These rows are datasets of datatype ome-zarr. Select the Visualize (eye) icon on the first row. A choice of viewers for OME-Zarr, Neuroglancer and Niivue, which read the image straight from S3: An OME-Zarr store is a folder: in the common (Zarr v2) layout, .zattrs and .zgroup (JSON) describe the image, and numbered folders 0, 1, … hold the same image at decreasing resolutions, each cut into chunk files[^omezarr]. A viewer reads the coarse level first and fetches finer chunks only where you zoom. A row in Project Data has a datatype, a subject and provenance, so Apps and pipelines can use it. A file in Files is only stored; Use with apps turns it into a dataset. - The project opens on a table, not on folders. Use the Files / Proje"
   },
   {
-    "id": "/docs/tutorial/aws-brainlife/#ome-zarr-on-s3",
-    "url": "/docs/tutorial/aws-brainlife/#ome-zarr-on-s3",
-    "pageTitle": "Using brainlife.io with Amazon Web Services",
-    "section": "OME-Zarr on S3",
+    "id": "/docs/tutorial/aws-brainlife/#step-6-take-a-dataset-to-your-own-aws-account",
+    "url": "/docs/tutorial/aws-brainlife/#step-6-take-a-dataset-to-your-own-aws-account",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "Step 6: Take a dataset to your own AWS account",
     "category": "Tutorials",
-    "content": "OME-Zarr is a format for storing bioimaging data, often used in microscopy workflows. If you’re storing an OME-Zarr dataset in S3 (including brainlife.io's S3 buckets), you’ll find a directory structure containing various .z* files that specify metadata, multiscale images, and associated attributes. Here’s an example of what an OME-Zarr layout might look like: - .zattrs and .zgroup store high-level metadata about the dataset. - The numbered directories (0, 1, etc.) represent different resolutions or scales of the image data. - Each .zarray contains metadata for that specific resolution level. - The numbered files within each resolution directory (for example, 0, 1, 2) contain the actual chunked pixel data. When working with OME-Zarr data on S3, you can use tools such as zarr-python or ome-zarr-py to read and write image data directly from the bucket."
+    "content": "Sometimes you need brainlife.io data next to your own cloud work: a SageMaker notebook, a model trained on EC2, an AWS Batch job of your own. Move it with its record, so you can still say exactly how it was made, and with AWS credentials that live in an AWS role or on your own computer, never in the data or in brainlife.io. 1. Find the dataset's id. In your project's 2. Data, select a dataset's row to open it (here the test001 T1 from the Introduction). The id is the last part of the page address, also shown at the end of the breadcrumb at the top. 2. On the machine where you want the data (an EC2 instance, a SageMaker terminal, or your own computer), with Node.js installed, install the brainlife.io CLI and sign in with bl login. Then download the dataset and save its record (datatype, tags and provenance) next to it: For a project stored on S3 (step 5), list and download its files with bl data query --project --s3 and bl data download --project --path --directory ./files (details). 3. Copy the folder into your own S3 bucket with the AWS command line. On EC2 or SageMaker, give the machine an IAM role that may write to that bucket, so no keys are typed at all; on your own computer, aws configure keeps them in your home folder. Replace with a bucket in your account. To use the data in a notebook, copy it back the same way (aws s3 cp s3:// /brainlife/test001/ . --recursive). After step 2, a folder t1 with the image (t1.nii.gz, 13 MB for test001) and brainlife-record.json. After "
+  },
+  {
+    "id": "/docs/tutorial/aws-brainlife/#what-you-did-and-where-to-go-next",
+    "url": "/docs/tutorial/aws-brainlife/#what-you-did-and-where-to-go-next",
+    "pageTitle": "Cloud computing and storage with brainlife.io (AWS)",
+    "section": "What you did, and where to go next",
+    "category": "Tutorials",
+    "content": "You saw where brainlife.io runs Apps and how a project chooses its computers, what a private SSH or AWS Batch resource involves, where cloud-hosted public data is listed, how a project stored on S3 shows its files and datasets, and how to move a dataset with its record into your own AWS account. - Registering resources: preparing a cluster or server for brainlife.io Apps. - Downloading data with the CLI: datasets, BIDS, publications and S3 files. - Amaretti: how brainlife.io sends jobs to resources, including AWS Batch. [^brainlife]: Hayashi S, Caron BA, Heinsfeld AS, et al. brainlife.io: a decentralized and open-source cloud platform to support neuroscience research. Nature Methods 21:809–813 (2024). doi:10.1038/s41592-024-02237-2 [^abcd]: The App contract brainlife.io uses to start, monitor and stop an App on any resource: ABCD specification. [^opendata]: Registry of Open Data on AWS, which hosts DANDI, BossDB, OpenNeuro and other neuroscience archives. [^omezarr]: Moore J, Basurto-Lozada D, Besson S, et al. OME-Zarr: a cloud-optimized bioimaging file format with international community support. Histochemistry and Cell Biology 160:223–251 (2023). doi:10.1007/s00418-023-02209-1"
   },
   {
     "id": "/docs/tutorial/cortex-tissue-mapping/#cortex-tissue-mapping-diffusion-measures-on-the-cortical-boundary",
