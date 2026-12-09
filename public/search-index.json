@@ -2928,116 +2928,108 @@
     "content": "Group Analysis: load your tractprofile and macrostructural summary tables into a Jupyter notebook (4. Analysis) for ANOVA, regression models and tractometry plots. Structural Network Neuroscience: Combine tractography streamlines with multi-atlas parcellations to build whole-brain structural connectomes."
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#ezbids-tutorial",
-    "url": "/docs/tutorial/ezBIDS/#ezbids-tutorial",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "ezBIDS Tutorial",
+    "id": "/docs/tutorial/ezBIDS/#convert-mri-data-to-bids-with-ezbids",
+    "url": "/docs/tutorial/ezBIDS/#convert-mri-data-to-bids-with-ezbids",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Convert MRI data to BIDS with ezBIDS",
     "category": "Tutorials",
-    "content": "This page provides a simple tutorial for using ezBIDS. The goal of this tutorial is to demonstrate how to use ezBIDS in order to convert imaging data to BIDS. For more in-depth information regarding the functionality and features of ezBIDS, please refer to the user documentation. This tutorial converts MRI. ezBIDS on the web also converts PET and MEG; EEG, iEEG, NIRS, EMG and microscopy are imported on your own computer with aimport. Before we begin, we'll need some test data, which can be found here. After a few minutes, the data will be downloaded to your Downloads folder, titled \"ezBIDStutorialdata\"."
+    "content": ""
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#about-the-data",
-    "url": "/docs/tutorial/ezBIDS/#about-the-data",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "About the Data",
+    "id": "/docs/tutorial/ezBIDS/#what-ezbids-is-for",
+    "url": "/docs/tutorial/ezBIDS/#what-ezbids-is-for",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "What ezBIDS is for",
     "category": "Tutorials",
-    "content": "Here is a tree structure of the downloaded data: As you can see, we have a standard collection of MRI data and corresponding timing data for two subjects. The MRI data in the data folder includes localizers, anatomical T1w, spin-echo field maps, and functional BOLD (and SBRef) sequences. The logs folder contains timing data corresponding to the runs of the bart task from each subject's scans. This sample data contains NIfTI/JSON file pairs rather than the raw DICOMs themselves. ezBIDS accepts either option (DICOMs, NIfTI/JSON) when uploading data."
+    "content": "A scanner names files after its own protocol: anat-T1w202001221429472.nii.gz, functask-bart2020012214294713.nii.gz. Every lab, scanner and technician names things differently, so every analysis script has to be taught where each scan is and what it is. The Brain Imaging Data Structure (BIDS) removes that work: one agreed set of folder names, file names and metadata files that says what each scan is (sub-01/anat/sub-01T1w.nii.gz), who it belongs to and how it was acquired[^bids]. Tools that read BIDS (fMRIPrep, MRIQC, the BIDS Apps) and archives that accept it (OpenNeuro[^openneuro], brainlife.io[^brainlife]) can then take a dataset without being told anything about it. Writing BIDS by hand means knowing the specification well. ezBIDS does most of it for you[^ezbids]. You upload the scanner's files; it converts DICOM images with dcm2niix[^dcm2niix], reads each scan's metadata, and guesses what the scan is and what it should be called. Then it walks you through its guesses page by page: you confirm them, fix what it got wrong and add what a computer can't know (who the authors are, which field map corrects which run, which columns of your task logs hold the event times). At the end it writes the dataset and checks it with the official BIDS validator. In this tutorial you convert a small study: two people, each with a T1-weighted anatomical scan, two spin-echo field maps, and functional runs of a risk-taking task (bart) and of rest. For a reference to every field on every page, "
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#begin",
-    "url": "/docs/tutorial/ezBIDS/#begin",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "Begin",
+    "id": "/docs/tutorial/ezBIDS/#step-1-get-the-sample-data",
+    "url": "/docs/tutorial/ezBIDS/#step-1-get-the-sample-data",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 1: Get the sample data",
     "category": "Tutorials",
-    "content": "Now, we are ready to use ezBIDS. All you need is a web browser (Chrome or Firefox preferred) and an internet connection. Copy and paste the ezBIDS URL (https://brainlife.io/ezbids) into your web browser. For a companion video that follows this documentation, see our ezBIDS tutorial video."
+    "content": "You need scans whose answers are known, without privacy risks. The ezBIDS team shares a small sample made for this tutorial: two volunteers scanned on a Siemens Prisma, already converted from DICOM with dcm2niix (so each image is a .nii.gz with a .json file of its scan settings) and with no names or birth dates in it. ezBIDS takes raw DICOM folders the same way. 1. Open the ezBIDS tutorial data folder and select Download (no Google account needed). Unzip the file you get. 2. Check that you have a folder ezBIDStutorialdata with two folders in it: 238 MB of imaging data in data (56 files) and four small .csv files in logs. Each CSV has one row per trial, with columns tStart, Dur, Recog, StimCat and task. - Drive splits the download into several zips. Unzip them all into the same folder. - You don't see a data folder. Some unzip tools add an extra folder level; look one level deeper."
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#1-homepage",
-    "url": "/docs/tutorial/ezBIDS/#1-homepage",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "1. Homepage",
+    "id": "/docs/tutorial/ezBIDS/#step-2-upload-the-imaging-data",
+    "url": "/docs/tutorial/ezBIDS/#step-2-upload-the-imaging-data",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 2: Upload the imaging data",
     "category": "Tutorials",
-    "content": "Upon reaching the ezBIDS homepage, click \"LOG IN/REGISTER\" in the upper right part of the web page to sign into your brainlife.io account. If you do not have a brainlife.io account, you will be guided through a quick setup. This process is simple and meant for authentication purposes. If you are already logged into your brainlife.io account, you will instead see and click \"GET STARTED\"."
+    "content": "ezBIDS runs on brainlife.io's servers, so the files are uploaded first. There it converts any DICOM, reads every scan's metadata and groups scans that were acquired the same way. Everything you do on the next pages starts from these guesses. 1. Go to brainlife.io/ezbids and select Get started. If you are not signed in, brainlife.io asks you to sign in first. 2. Under Start a new conversion, select Choose folder… and pick the data folder inside ezBIDStutorialdata (not the logs; they come later). You can also drag the folder onto the box. Your browser asks you to confirm the upload of 56 files. 3. Keep the page open while it uploads (about 2 minutes on a good connection), then while ezBIDS analyses the files. Analysis complete! and an Object List (28): the 28 images ezBIDS found, each a .json and .nii.gz pair. Select any object to look at it in the NIfTI viewer or read its Metadata (shown here). The steps on the left are the pages you will go through. Each object is one image: the picture itself (.nii.gz) and its sidecar of scan settings (.json). BIDS keeps the same pairing, so the two files travel together through the conversion. - The upload stops or the page reloads. Start again from Get started. A session that never finished its upload can't be resumed; one that did shows under Previous sessions on the same browser. - You closed the tab halfway through the pages. Reopening the session from Previous sessions keeps the upload but starts again at page 1: your edits are kept on"
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#2-upload-imaging-data",
-    "url": "/docs/tutorial/ezBIDS/#2-upload-imaging-data",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "2. Upload Imaging Data",
+    "id": "/docs/tutorial/ezBIDS/#step-3-describe-the-dataset",
+    "url": "/docs/tutorial/ezBIDS/#step-3-describe-the-dataset",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 3: Describe the dataset",
     "category": "Tutorials",
-    "content": "Click the \"Choose Files\" (or \"Browse\") button and select the data folder to upload the imaging data. We will upload the logs folder later. The tutorial should be in your Downloads folder, titled \"ezBIDStutorialdata\". This upload process may take a couple of minutes, depending on the strength of your internet connection. Once uploaded, you will see some text generated on the screen, indicating that ezBIDS is performing several automated, behind-the-scenes processes to extract as much relevant BIDS information about your dataset as possible. This is meant to save you time later on. Once complete, you will see text reading \"Analysis complete!\" along with a list of your uploaded imaging data. From here, ezBIDS will guide you through several steps for you to verify and make any corrections or modifications to ensure that the data is specified to your liking. Importantly, ezBIDS will alert you to any details that need to be addressed in order to ensure BIDS compliance."
+    "content": "dataset_description.json is the dataset's title page: its name, the BIDS version, who made it, its licence and how to cite it. Archives show it, and the people who reuse your data read it first. ezBIDS fills in what it can; the rest only you know. 1. Select Next. On Dataset description, replace Untitled in Dataset name with ezBIDS tutorial. 2. In Authors, type your name and press Enter: each name becomes a tag, one per author. 3. Fill in more if you like (a License such as CC0-1.0, Funding). Only the fields with a red asterisk are required. The new name in Dataset name and your name as a tag in Authors. BIDS version (1.9.0) and Dataset type (raw) are filled in for you. No. A warning is advice, not an error: it reminds you to list every contributor. If you are the only author, the dataset is still valid BIDS."
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#3-dataset-description",
-    "url": "/docs/tutorial/ezBIDS/#3-dataset-description",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "3. Dataset Description",
+    "id": "/docs/tutorial/ezBIDS/#step-4-check-subjects-and-sessions",
+    "url": "/docs/tutorial/ezBIDS/#step-4-check-subjects-and-sessions",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 4: Check subjects and sessions",
     "category": "Tutorials",
-    "content": "This page allows you to specify information about the entire dataset. Notice how ezBIDS will autofill several fields for you. Required fields have been marked with a red asterisk, indicating that this information is absolutely needed to have a BIDS-compliant dataset. However, the information that ezBIDS provides may not always be appropriate, necessitating changes if you so choose. For example, the Dataset Name is specified as Untitled, which isn't very informative. Let's change that field instead to myDataset. Additionally, the Authors field is currently blank since ezBIDS couldn't determine that information, and it's not a required field for BIDS compliance. Select the Authors field, type your name (e.g. John Doe), and press the Return (or Enter) button on your keyboard. You are more than welcome to provide additional information on this page, but for this tutorial, we will move on by clicking the \"Next\" button at the bottom right side of the web page."
+    "content": "BIDS names every file after its subject (and, for people scanned on several visits, its session). ezBIDS reads the subject from the scan headers or, as here, from folder names like sub-01. A mistake on this page puts someone's scans under someone else's name. 1. Select Next. Subject mapping lists each person it found with the BIDS subject it will use. 2. Check that Directory data/sub-01 maps to sub- 01 and data/sub-02 to 02. Leave ses- empty: each person was scanned once. Two rows, 01 and 02, with no session. PatientName shows n/a because the sample has no names in it. When the same person was scanned on separate visits (for example before and after a treatment). Each visit gets its own ses- label, so the files from different days don't overwrite each other."
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#4-subjects-and-sessions",
-    "url": "/docs/tutorial/ezBIDS/#4-subjects-and-sessions",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "4. Subjects and Sessions",
+    "id": "/docs/tutorial/ezBIDS/#step-5-map-the-series",
+    "url": "/docs/tutorial/ezBIDS/#step-5-map-the-series",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 5: Map the series",
     "category": "Tutorials",
-    "content": "This page allows you to verify or modify the subject (and session) IDs for your data. ezBIDS provided the correct subject IDs (01, 02), but you may modify them if you like. For the purpose of this tutorial, though, let's leave them as they are. Note that the session fields for each subject are left blank. A session ID denotes that an individual subject was scanned multiple times. This field should thus remain empty unless the individual subjects were scanned more than once during separate visits. In the case of our data, each subject was scanned only once, and thus no session ID should be specified. Since ezBIDS specified the correct subject IDs, we can click the \"Next\" button to proceed."
+    "content": "A series is one kind of scan, acquired the same way for everyone (the T1 of each subject, say). Fixing a series here fixes it for all subjects at once. Two things need you: - Entities, the key-value parts of a BIDS name. Adding acquisition-mprage to the T1 records which T1 sequence (MPRAGE) was used, which matters when a study has several. - IntendedFor on field maps. The fast echo-planar images used for fMRI are stretched where the head's magnetic field is uneven (near the sinuses and ear canals). Two spin-echo images with opposite phase-encoding directions (AP and PA) measure that distortion, so it can be undone[^topup]. Processing tools such as fMRIPrep[^fmriprep] apply a field map only to the runs it lists in IntendedFor. 1. Select Next. Series Mapping lists eight series on the left, each with its datatype and suffix (anat/T1w, fmap/epi, func/bold, …). The localizers (#0) are set to exclude: they only position the head. 2. Select #1 anat-T1w and type mprage in acquisition-. 3. Select #2 fmap-SE-AP. It shows 1 warning: field maps should list the runs they correct. 4. Open IntendedFor and choose (#5) func/bold and (#7) func/bold (the bart and rest runs). Select somewhere outside the list to close it. 5. Do the same for #3 fmap-SE-PA. src: /tutorials/ezbids/intendedfor-clip.mp4 poster: /tutorials/ezbids/intendedfor-clip.webp No more warnings on the left. #1 carries the tag acquisition-mprage, and each field map lists (#5) func/bold and (#7) func/bold. The distortion the fiel"
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#5-series-mapping",
-    "url": "/docs/tutorial/ezBIDS/#5-series-mapping",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "5. Series Mapping",
+    "id": "/docs/tutorial/ezBIDS/#step-6-add-the-task-events",
+    "url": "/docs/tutorial/ezBIDS/#step-6-add-the-task-events",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 6: Add the task events",
     "category": "Tutorials",
-    "content": "This page allows you to verify and modify the imaging data identity, as well as provide additional information that will better describe the dataset. You will notice on the left side of the page that the data has been labeled and grouped into a list of \"like-minded\" groups, specified by a group ID value (e.g. #1). The purpose of this grouping is to organize data that are the same but collected across separate subjects (or sessions). For example, each subject has an anatomical T1w sequence collected containing the same scan parameters, so ezBIDS groups these two sequences together for now. The number of sequences in each group is also provided (e.g. 2 objs). When you make a modification to a group, it will be applied to all files in the group. Thereby saving you time having to modify each sequence individually, though that is an option later on. It is best practice to make as many necessary edits on this page as possible. On upcoming pages, you can see the changes for each file and make more surgical changes then. Note that the data have been identified with a specific datatype and suffix pairing (e.g. the anatomical T1w data group is specified as anat/T1w). This is how BIDS standardizes the identity of data. For example, this is anatomical (anat) data, but more specifically, it is a T1w sequence. Any additional labeling information for the data (known as \"entities\" in BIDS parlance) is also provided if ezBIDS detects it. For example, the functional BOLD and SBRef data (func/b"
+    "content": "An fMRI run of a task is only useful with its timing: when each trial started and how long it lasted. BIDS stores this as an events.tsv next to each run. ezBIDS reads your task software's logs and matches each file to its run from the subject, task and run in its path (logs/sub-01/task-bart_run-1.csv). 1. Select Next. On Events Mapping, select Choose File and pick the logs folder. 2. Under Column Mapping, tell ezBIDS which column is which: for Onset\\ choose tstart, for Duration\\ choose dur. The menus show a few values of each column to help. tstart in Onset\\ and dur in Duration\\, both in seconds. The other fields are optional. No. Resting-state runs have no trials, so there are no events to record. Only task runs need an events.tsv. - \"Please specify duration column\" when you select Next: choose a column for Duration\\*. - Your own logs aren't matched to runs. Put subject, task and run in the file path, as in the sample, or as columns in the file."
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#6-events",
-    "url": "/docs/tutorial/ezBIDS/#6-events",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "6. Events",
+    "id": "/docs/tutorial/ezBIDS/#step-7-review-every-file",
+    "url": "/docs/tutorial/ezBIDS/#step-7-review-every-file",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 7: Review every file",
     "category": "Tutorials",
-    "content": "We will now upload the timing files in the logs directory of our tutorial data. Simply click the \"Select File(s)\" (or \"Browse\") button and specify the logs directory (you will upload all contents in there) in your \"ezBIDStutorialdata\" folder. You will then see a list of header fields on the left (Onset, Duration, etc) with a corresponding drop-down menu. This is ezBIDS's way of asking you to specify which columns in the timing files correspond to the header fields on the left. For Onset, choose tstart, and for Duration choose dur. These two headers are the only required fields to proceed; the rest are optional and can be left empty for this tutorial."
+    "content": "The series page set defaults; this page shows the result for each file, subject by subject, in the order they were acquired. It is the place to catch the one run that went differently: a repeated scan, a run stopped early, a field map that belongs to one run only. 1. Select Next. Object Mapping lists every object of sub-01, then sub-02. Notice the acquisition-mprage tag on each T1, the run numbers ezBIDS added to the functional runs, and the func/events objects from your logs. 2. Select Next. ezBIDS stops with Failed: Please correct all issues.: in sub-02, the two field maps show a red 1. 3. Select sub-02's fmap-SE-AP. The red message says a field map, #3 fmap/epi, is in its IntendedFor, which BIDS doesn't allow. Remove it with its × and keep the four func/bold runs. 4. Do the same for sub-02's fmap-SE-PA. No red badges left, and Next takes you on to Deface. Each field map of both subjects lists four runs: bart and rest, runs 1 and 2. The series page sets IntendedFor by series, and ezBIDS turns that into each subject's own files. Here that translation added the wrong file for sub-02 (an ezBIDS slip, seen on 2026-12-08). Catching what the defaults got wrong for one subject is what this page is for. Checking each subject, not only the series, is how you find it. - Still blocked after the fix. Look for any other red badge in the list, including under sub-01."
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#7-dataset-review",
-    "url": "/docs/tutorial/ezBIDS/#7-dataset-review",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "7. Dataset Review",
+    "id": "/docs/tutorial/ezBIDS/#step-8-deface-and-participant-details",
+    "url": "/docs/tutorial/ezBIDS/#step-8-deface-and-participant-details",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 8: Deface and participant details",
     "category": "Tutorials",
-    "content": "On this page, you will see all your data labeled and organized by subject ID and in order of when they were collected during the scan. Notably, the grouping has been removed so every sequence can be examined individually. Note that the acquisition-mprage addition we made back on the Series Mapping page has been applied to each anat/T1w sequence. You will also notice that the timing files have been identified as func/events and contain the same entity labels as their corresponding func/bold sequences (i.e. task-bart). Additionally, the func/events are placed directly underneath their corresponding func/bold, to better visualize the correspondence. As always, you are able to modify things as you see fit, but for this tutorial, everything appears to be in good order (i.e. no errors or warnings) so we will proceed."
+    "content": "A T1 image shows the face, and faces in MRI scans can be matched to photographs[^faces]. Before sharing a dataset, anatomical images are defaced: the face is removed and the brain kept. Participants Info records one row per person (participants.tsv), the variables most analyses compare across people. 1. Select Next. Deface says No defacing tool is available on this server.: the web version of ezBIDS can't deface right now, so Run Deface is greyed out. Select Next to go on. 2. On Participant Metadata, ezBIDS proposes sex and age. In the participants.tsv table, enter M and 30 for sub-01, F and 26 for sub-02. Both rows filled in. You can add columns (handedness, group) with Add New Column. Before anyone outside the study can open it: a public archive, a collaborator, a shared project. Do it with pydeface or quickshear on your own computer, or with aimport (ezBIDS's local importer, in beta), which defaces before anything leaves your machine."
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#8-deface",
-    "url": "/docs/tutorial/ezBIDS/#8-deface",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "8. Deface",
+    "id": "/docs/tutorial/ezBIDS/#step-9-finalize-and-check-the-result",
+    "url": "/docs/tutorial/ezBIDS/#step-9-finalize-and-check-the-result",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 9: Finalize and check the result",
     "category": "Tutorials",
-    "content": "This page allows you to deface (i.e. remove) the facial features from every anatomical (anat) sequence in the uploaded data, by selecting an option in the Defacing Method drop-down menu. The recommended option is to use the quickshear package because it is relatively quick and effective; however, you may choose the pydeface package instead. Once a defacing procedure is selected, a screenshot of the original (un-defaced) data is shown on the left. Once defacing is complete, a screenshot of the defaced image is provided on the right, allowing you to see the quality of the resulting defacing. If the defacing is bad (i.e. part of the brain has been cut) you can either select the other defacing option or simply forgo defacing for that specific anatomical sequence. If you choose the latter in this situation, select the \"Use Original\" button above the original screenshot. Defacing is an optional procedure, so you can skip this step if you so choose. However, it is highly recommended that you perform defacing to remove identifying information. This form of anonymization is particularly important if you plan on sharing data with colleagues or the broader imaging community."
+    "content": "Until now ezBIDS has only kept your decisions. Finalize applies them: it writes every file under its BIDS name, adds datasetdescription.json, participants.tsv and the events.tsv files, and runs the BIDS validator, which reports anything that breaks the standard (errors) or is advised against (warnings). 1. Select Next, then the green Finalize. Leave Save all acquisitions set to 'exclude'… ticked: the localizers are kept in an excluded folder that BIDS tools ignore. 2. Wait a few seconds for All Done! BIDS Structure shows the new tree: sub-01/anat/sub-01acq-mprageT1w.nii.gz, sub-01/fmap/sub-01dir-APepi.nii.gz, sub-01/func/sub-01task-bartrun-1bold.nii.gz with its _events.tsv, and the same for sub-02. The subject (sub-01), the task (bart), which run it is (run-1) and what kind of image it is (bold, a functional time series), all in a form any BIDS tool can read without being told your naming habits. - bids-validator output shows [ERR] Quick validation failed with a line starting with a dot (the session's name). On brainlife.io's ezBIDS the validator currently checks the wrong folder, so this message says nothing about your dataset (seen on 2026-12-08). Check the downloaded dataset yourself (next step). - Red errors naming your files. Go Back to the page that sets what they name, fix it, return and select Rerun Finalize Step."
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#9-participants-info",
-    "url": "/docs/tutorial/ezBIDS/#9-participants-info",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "9. Participants Info",
+    "id": "/docs/tutorial/ezBIDS/#step-10-take-the-dataset-further",
+    "url": "/docs/tutorial/ezBIDS/#step-10-take-the-dataset-further",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "Step 10: Take the dataset further",
     "category": "Tutorials",
-    "content": "This page allows you to specify phenotype data pertaining to each subject. By default, ezBIDS will attempt to extract and provide the sex and age information, and you may include additional phenotype information if you wish (e.g. handedness experiment_group, etc) or even remove fields. In this example, ezBIDS was unable to determine the sex and age of the two subjects because this information could not be found in the data. It is generally good practice to provide some level of phenotypical information, thus, for sub-01, set the sex and age as M and 30 respectively. For sub-02 do F and 26."
+    "content": "A BIDS dataset is meant to move: to your lab's server, to an analysis platform, to a public archive. ezBIDS can send it directly. It can also save your choices, so the next subjects of the same study convert with almost no clicks. 1. Select Download BIDS for a zip of the dataset, and Download configuration/template for ezBIDS_template.json. Next time, put the template in the folder you upload: ezBIDS reapplies this study's choices (the mprage label, the field maps, the events columns). 2. Check the download with the BIDS validator in your browser (nothing is uploaded). The zip also holds validator.json, ezBIDS's own validation record, which the validator reports as not part of BIDS: delete it first. 3. To work on the data in brainlife.io, select Send to Brainlife.io → Send to brainlife. 4. In the Import ezBIDS Dataset dialog choose Import to an existing Project, pick your project (or Create a new Project), and select Submit. The dialog is brainlife.io's earlier interface; if a notice about storage migration shows behind it, ignore it. The import starts as a run of brainlife/app-bids-import, first RUNNING. Select Close; the import goes on without the page. About ten minutes later your project's 2. Data on connects.brainlife.io lists 12 datasets, six per subject: the T1 (anat/t1w, annotated acq-mprage), the field maps (fmap) and the four functional runs (func/task, annotated with their task and run), each ready for the Apps that read it. BIDS already says what each file is, so "
   },
   {
-    "id": "/docs/tutorial/ezBIDS/#10-access-bids-data",
-    "url": "/docs/tutorial/ezBIDS/#10-access-bids-data",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "10. Access BIDS data",
+    "id": "/docs/tutorial/ezBIDS/#what-you-did-and-where-to-go-next",
+    "url": "/docs/tutorial/ezBIDS/#what-you-did-and-where-to-go-next",
+    "pageTitle": "Convert MRI data to BIDS with ezBIDS",
+    "section": "What you did, and where to go next",
     "category": "Tutorials",
-    "content": "Upon reaching this page, you've completed all the ezBIDS steps. What you'll now do is click on the green Finalize button so that ezBIDS can apply all the edits and modifications you made earlier. The result should be a dataset that is properly organized and labeled according to BIDS. If you do not wish for the previously excluded data to be included in the BIDS dataset (by default it gets placed in an excluded folder) you can uncheck the blue checkmark above the Finalize button. Once finalized, you will see two boxes underneath. On the left is the BIDS Structure, which provides a tree structure of your BIDS data (notice the differences in this output compared to what we started with at the beginning of this tutorial). On the right is the bids-validator output, which runs the BIDS-validator as a final assessment to see whether your data is BIDS-compliant (i.e. passes validation). If any red text is present in the bids-validator output, this means that your data is NOT BIDS-compliant and requires some additional work. In such cases, you might need to go back a few pages to correct the error(s). Once you return to this page, click the Rerun Finalize Step to apply your new changes. If any gold text is present, this means that there is a warning and should be corrected, but you do not necessarily have to. You still have a BIDS-compliant dataset! Once you have a BIDS-compliant dataset, you'll need to decide what to do with your data. If you'd like to download it to your local machi"
-  },
-  {
-    "id": "/docs/tutorial/ezBIDS/#feedback",
-    "url": "/docs/tutorial/ezBIDS/#feedback",
-    "pageTitle": "ezBIDS Tutorial",
-    "section": "Feedback",
-    "category": "Tutorials",
-    "content": "Congratulations, you've successfully used ezBIDS to create a BIDS-compliant dataset! If you have questions or wish to provide feedback you can reach us the following ways: 1. Post on our brainlife.io Slack channel 2. Submit a GitHub Issue"
+    "content": "You turned scanner output from two people into a BIDS dataset: you named the scans, linked the field maps to the runs they correct, attached the task's timing and the participants' details, checked the result with the BIDS validator, and sent it to brainlife.io. - ezBIDS user documentation: every page and field, the data types ezBIDS supports (MRI, PET, MEG), running ezBIDS on your own computer, and how to cite it. - fMRI preprocessing: the next thing to do with functional runs and their field maps. - Introduction to brainlife.io: projects, Apps and provenance, if you started here. Questions or problems: the brainlife.io Slack or an ezBIDS issue on GitHub. [^bids]: Gorgolewski KJ, et al. The brain imaging data structure, a format for organizing and describing outputs of neuroimaging experiments. Scientific Data 3:160044 (2016). doi:10.1038/sdata.2016.44 [^ezbids]: Levitas D, Hayashi S, Vinci-Booher S, et al. ezBIDS: Guided standardization of neuroimaging data interoperable with major data archives and platforms. Scientific Data 11:179 (2024). doi:10.1038/s41597-024-02959-0 [^dcm2niix]: Li X, Morgan PS, Ashburner J, Smith J, Rorden C. The first step for neuroimaging data analysis: DICOM to NIfTI conversion. Journal of Neuroscience Methods 264:47–56 (2016). doi:10.1016/j.jneumeth.2016.03.001 [^openneuro]: Markiewicz CJ, et al. The OpenNeuro resource for sharing of neuroscience data. eLife 10:e71774 (2021). doi:10.7554/eLife.71774 [^brainlife]: Hayashi S, Caron BA, Heinsfeld AS,"
   },
   {
     "id": "/docs/tutorial/fmri-preprocessing-tutorial/#functional-mri-fmri-preprocessing",
