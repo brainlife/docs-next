@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" font-family="Work Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
   <title id="t">What fMRIPrep does to a BOLD run</title>
-  <desc id="d">Three inputs (the aligned T1 with its FreeSurfer reconstruction, the resting-state BOLD run, and the fieldmap) go into fMRIPrep. fMRIPrep makes a reference volume, estimates head motion, corrects slice timing, estimates the distortion from the fieldmap, aligns the BOLD to the T1 with boundary-based registration, applies all of these in one resampling, and computes confounds. Its outputs are the preprocessed BOLD, a brain mask, the confounds table and an HTML report.</desc>
+  <desc id="d">The aligned T1 with its FreeSurfer reconstruction and the resting-state BOLD run go into fMRIPrep, with a fieldmap when one can be used (not in this tutorial). fMRIPrep makes a reference volume, estimates head motion, corrects slice timing, estimates the distortion (from a fieldmap, or without one by registering to the T1), aligns the BOLD to the T1 with boundary-based registration, applies all of these in one resampling, and computes confounds. Its outputs are the preprocessed BOLD, a brain mask, the confounds table and an HTML report.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#3d6a92"/>
@@ -20,14 +20,14 @@
   <text x="110" y="230" font-size="13" text-anchor="middle" fill="#6b8a1e">func/task (rest)</text>
   <text x="110" y="250" font-size="12" text-anchor="middle" fill="#5a6273">818 volumes, TR 2.2 s</text>
 
-  <rect x="20" y="300" width="180" height="92" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
-  <text x="110" y="328" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Fieldmap</text>
+  <rect x="20" y="300" width="180" height="92" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="110" y="328" font-size="14" font-weight="600" text-anchor="middle" fill="#1d2230">Fieldmap (optional)</text>
   <text x="110" y="350" font-size="13" text-anchor="middle" fill="#6b8a1e">fmap (phasediff)</text>
-  <text x="110" y="370" font-size="12" text-anchor="middle" fill="#5a6273">two echo times</text>
+  <text x="110" y="370" font-size="12" text-anchor="middle" fill="#5a6273">not used in this tutorial</text>
 
   <line x1="202" y1="106" x2="262" y2="200" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
   <line x1="202" y1="226" x2="262" y2="226" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
-  <line x1="202" y1="346" x2="262" y2="252" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="202" y1="346" x2="262" y2="252" stroke="#3d6a92" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
 
   <!-- fMRIPrep -->
   <rect x="268" y="40" width="430" height="400" rx="12" fill="#eff2ee" stroke="#c9cfd6"/>
@@ -41,7 +41,7 @@
     <rect x="290" y="176" width="386" height="38" rx="8" fill="#ffffff" stroke="#3d6a92"/>
     <text x="304" y="200"><tspan font-weight="600">3. Slice timing</tspan>: every slice to one time</text>
     <rect x="290" y="222" width="386" height="38" rx="8" fill="#ffffff" stroke="#3d6a92"/>
-    <text x="304" y="246"><tspan font-weight="600">4. Distortion</tspan>: unwarp with the fieldmap</text>
+    <text x="304" y="246"><tspan font-weight="600">4. Distortion</tspan>: fieldmap, or SyN to the T1</text>
     <rect x="290" y="268" width="386" height="38" rx="8" fill="#ffffff" stroke="#3d6a92"/>
     <text x="304" y="292"><tspan font-weight="600">5. Coregistration</tspan>: BOLD onto the T1 (BBR)</text>
     <rect x="290" y="314" width="386" height="38" rx="8" fill="#ffffff" stroke="#e57536" stroke-width="2"/>
@@ -69,6 +69,6 @@
     <text x="845" y="294" font-size="12" fill="#5a6273">one row per volume</text>
     <rect x="746" y="316" width="198" height="64" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
     <text x="845" y="342" font-weight="600" fill="#1d2230">Report</text>
-    <text x="845" y="364" fill="#6b8a1e">report/html</text>
+    <text x="845" y="364" fill="#6b8a1e">html (fmriprep)</text>
   </g>
 </svg>

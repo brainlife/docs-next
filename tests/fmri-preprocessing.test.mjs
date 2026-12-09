@@ -40,7 +40,7 @@ test('no old screenshots and no links to the old interface', { skip }, () => {
 });
 
 test('the header shows the capture date', { skip }, () => {
-    assert.match(html, /Screens captured on (<!-- -->)?2026-12-08/);
+    assert.match(html, /Screens captured on (<!-- -->)?2026-12-09/);
 });
 
 test('the background has the pipeline diagram and the methods are referenced', { skip }, () => {

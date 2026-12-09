@@ -65,3 +65,13 @@ Phases: `data` (project, copy from Tutorial, the BOLD's metadata in its details)
 ### Task 5: Preview and hand-off
 
 - [ ] Build, serve on port 8772, look at the page; report to the user. No push, no PR.
+
+---
+
+## Outcome (2026-12-09)
+
+- Runs (tutorial account, project *fMRI preprocessing tutorial* `6b1882950931a8a2422abe83`, test002): FSL Anat (T1) finished in 60 min; Freesurfer 7.3.2 in 322 min; fMRIPrep - Volume Output **with the fieldmap failed** at BIDS validation within 3 min; **without the fieldmap finished in 92 min** (slurm147).
+- Why the fieldmap fails: the abcd-spec `bl2bids` hook links an `fmap` dataset's NIfTI files but writes `phasediff.json` only from a `phasediff.json` file in the dataset; test002's fieldmap (OpenNeuro ds000224 via datalad) has its echo times only in the dataset's metadata, so the BIDS validator rejects the phasediff. Fix options (not done here): make `bl2bids` write the fmap sidecars from `meta` when the file is absent, or add the sidecar to the Tutorial project's fieldmap. Until then the tutorial runs fieldmap-less (SyN-SDC; the App always passes `--use-syn-sdc`) and says so.
+- fMRIPrep 20.2.3 prints a "FLAGGED" warning (BOLD–anat coregistration can be misreported with precomputed FreeSurfer); the tutorial tells learners to check the alignment panel by eye.
+- Shortcut for learners: test002's aligned T1 and FreeSurfer from the public project *brainlife tutorials: reference results* `6b18d40b0931a8a24230e49d` (made by the Anatomy tutorial's runs).
+- Figures from fMRIPrep's outputs are made by `scripts/capture/fmri-figures/` (report reportlets rendered offline, cropped face-safe; mean BOLD and motion plots from the downloaded outputs).
