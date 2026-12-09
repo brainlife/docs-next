@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" font-family="Work Sans, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+  <title id="t">From a concussion scan to a Clairvoy prediction</title>
+  <desc id="d">DICOM scans (T1-weighted and diffusion) are converted to BIDS by ezBIDS. On brainlife.io, QSIPrep preprocesses the diffusion data, FreeSurfer parcellates the T1, MRtrix3 builds a whole-brain tractogram and fits the tensor, White Matter Anatomy Segmentation and Remove Tract Outliers give the major tracts, and Tract Analysis Profiles samples FA at 100 nodes along each tract. Clairvoy keeps 16 tracts, averages FA over nodes 10 to 89 and applies a logistic regression model, which reports low or high risk of persisting post-concussion symptoms.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3d6a92"/>
+    </marker>
+  </defs>
+  <rect width="960" height="400" rx="14" fill="#ffffff"/>
+
+  <!-- row 1: data in -->
+  <rect x="20" y="30" width="190" height="96" rx="10" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="115" y="60" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Scans, 24–48 h</text>
+  <text x="115" y="84" font-size="13" text-anchor="middle" fill="#5a6273">after the injury</text>
+  <text x="115" y="106" font-size="13" text-anchor="middle" fill="#6b8a1e">DICOM: T1w + dMRI</text>
+
+  <rect x="270" y="30" width="190" height="96" rx="10" fill="#ffffff" stroke="#3d6a92" stroke-width="2"/>
+  <text x="365" y="60" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">ezBIDS</text>
+  <text x="365" y="84" font-size="13" text-anchor="middle" fill="#5a6273">to BIDS, defaced</text>
+  <text x="365" y="106" font-size="13" text-anchor="middle" fill="#6b8a1e">anat/t1w · dwi</text>
+
+  <line x1="212" y1="78" x2="264" y2="78" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- brainlife frame -->
+  <rect x="500" y="14" width="440" height="372" rx="12" fill="#eff2ee" stroke="#c9cfd6"/>
+  <text x="520" y="40" font-size="14" font-weight="600" fill="#3d6a92">On brainlife.io: the DWI pipeline (automations)</text>
+  <line x1="462" y1="78" x2="514" y2="78" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <rect x="520" y="56" width="190" height="52" rx="8" fill="#ffffff" stroke="#3d6a92" stroke-width="1.5"/>
+  <text x="615" y="78" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">QSIPrep</text>
+  <text x="615" y="97" font-size="12" text-anchor="middle" fill="#5a6273">clean, align the dMRI</text>
+  <rect x="730" y="56" width="190" height="52" rx="8" fill="#ffffff" stroke="#3d6a92" stroke-width="1.5"/>
+  <text x="825" y="78" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">FreeSurfer 7.1.1</text>
+  <text x="825" y="97" font-size="12" text-anchor="middle" fill="#5a6273">cortex and parcels from T1</text>
+
+  <rect x="520" y="130" width="400" height="52" rx="8" fill="#ffffff" stroke="#3d6a92" stroke-width="1.5"/>
+  <text x="720" y="152" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">MRtrix3 ACT tractography</text>
+  <text x="720" y="171" font-size="12" text-anchor="middle" fill="#5a6273">whole-brain streamlines + tensor (FA, MD)</text>
+
+  <rect x="520" y="204" width="400" height="52" rx="8" fill="#ffffff" stroke="#3d6a92" stroke-width="1.5"/>
+  <text x="720" y="226" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">White Matter Anatomy Segmentation → Remove Tract Outliers</text>
+  <text x="720" y="245" font-size="12" text-anchor="middle" fill="#5a6273">the major tracts, named (neuro/wmc)</text>
+
+  <rect x="520" y="278" width="400" height="52" rx="8" fill="#ffffff" stroke="#9bb54a" stroke-width="2"/>
+  <text x="720" y="300" font-size="13" font-weight="600" text-anchor="middle" fill="#1d2230">Tract Analysis Profiles</text>
+  <text x="720" y="319" font-size="12" text-anchor="middle" fill="#6b8a1e">FA at 100 nodes per tract (neuro/tractmeasures, profiles)</text>
+
+  <line x1="615" y1="110" x2="615" y2="126" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="825" y1="110" x2="825" y2="126" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="720" y1="184" x2="720" y2="200" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="720" y1="258" x2="720" y2="274" stroke="#3d6a92" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Clairvoy -->
+  <rect x="20" y="230" width="440" height="140" rx="10" fill="#ffffff" stroke="#e57536" stroke-width="2.5"/>
+  <text x="240" y="260" font-size="15" font-weight="600" text-anchor="middle" fill="#1d2230">Clairvoy (minutes)</text>
+  <text x="240" y="286" font-size="13" text-anchor="middle" fill="#5a6273">16 tracts · mean FA over nodes 10–89</text>
+  <text x="240" y="308" font-size="13" text-anchor="middle" fill="#5a6273">→ pretrained logistic regression</text>
+  <text x="240" y="340" font-size="14" font-weight="600" text-anchor="middle" fill="#b4531c">low or high risk of PPCS (≥ 28 days)</text>
+  <path d="M 518 304 C 490 304, 480 300, 466 300" fill="none" stroke="#3d6a92" stroke-width="2.5" marker-end="url(#arrow)"/>
+</svg>
