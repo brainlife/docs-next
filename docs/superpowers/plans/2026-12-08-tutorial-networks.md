@@ -60,7 +60,14 @@ project. 2. Parcellate the cortex (MaTT, hcp-mmp-b). 3. Extract one time series 
 
 - [x] Recon: old texts, Apps, data, which subject each upstream tutorial used.
 - [x] Project created; inputs polled.
-- [ ] Background, theory and diagrams (`public/tutorials/<slug>/flow.svg`).
-- [ ] Runs as inputs appear (one subject each); capture wizard screens, launches, results.
-- [ ] Rewrite both pages; tests fail first then pass; `npm test`, eslint.
-- [ ] Build, serve on port 8779, report.
+- [x] Background, theory and diagrams (`public/tutorials/<slug>/flow.svg`).
+- [x] Runs as inputs appear (one subject each); capture wizard screens, launches, results.
+- [x] Rewrite both pages; tests fail first then pass; `npm test`, eslint.
+- [x] Build, serve on port 8779, report.
+
+## Found while building (2026-12-09/10)
+
+- Network Communities 0.3.1 and Network Visualization 0.2.1 are enabled on no public compute resource
+  (amaretti-next#32): their runs stay Requested. Both pages say so (If it failed) and show modules computed with
+  networkx's Louvain from the Apps' own networks, labelled as such; the Visualization drawing stays a public example.
+- Network Measurements 0.2.1 runs only on slurm147; Conmat to network and the other graph Apps on quartz.
