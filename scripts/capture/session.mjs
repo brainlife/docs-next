@@ -59,6 +59,12 @@ export function contextOptions({ width = 1440, height = 900, recordVideoDir, pho
     };
 }
 
+// The browser's launch options. `gpu` draws WebGL on the GPU (Metal through ANGLE on macOS): NiiVue's 3D tract views
+// are too heavy for the software renderer, whose screenshots time out.
+export function launchOptions({ gpu = false } = {}) {
+    return gpu ? { args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] } : {};
+}
+
 export async function openSession({
     baseUrl = 'https://connects.brainlife.io',
     signedIn = true,
@@ -66,8 +72,9 @@ export async function openSession({
     height = 900,
     recordVideoDir,
     phone = false,
+    gpu = false,
 } = {}) {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch(launchOptions({ gpu }));
     const context = await browser.newContext(contextOptions({ width, height, recordVideoDir, phone }));
     if (signedIn) {
         const { token, profile, sub } = readToken();

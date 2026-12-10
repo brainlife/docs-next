@@ -34,3 +34,11 @@ test('a desktop session keeps its size, scale and light colours', async () => {
     assert.equal(desktop.isMobile, undefined);
     assert.equal(desktop.recordVideo, undefined);
 });
+
+test('a session for 3D viewers asks for the GPU; others launch as before', async () => {
+    const { launchOptions } = await import('../scripts/capture/session.mjs');
+    assert.deepEqual(launchOptions({}), {});
+    const gpu = launchOptions({ gpu: true });
+    assert.ok(gpu.args.includes('--enable-gpu'));
+    assert.ok(gpu.args.includes('--ignore-gpu-blocklist'));
+});

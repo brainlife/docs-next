@@ -2824,108 +2824,76 @@
     "content": "You copied a diffusion scan acquired twice with opposite phase encoding, saw its noise and distortions, and chained three Apps in one process to align the T1, correct the diffusion data and make a brain mask. You checked the result in a viewer and read its motion report. Your project now holds what tractography needs: the preprocessed dwi, its mask and the aligned T1. - Diffusion tractography and tractometry: reconstruct white matter tracts from the data you preprocessed. - Structural network neuroscience: connectivity matrices between brain regions. - Further reading: Tax et al. (2022) for a review of current preprocessing[^tax]; Jones et al. (2013) for what diffusion measures can and cannot tell you[^jones]. [^stejskal]: Stejskal EO, Tanner JE. Spin diffusion measurements: spin echoes in the presence of a time-dependent field gradient. J Chem Phys 42:288–292 (1965). doi:10.1063/1.1695690 [^basser]: Basser PJ, Mattiello J, LeBihan D. MR diffusion tensor spectroscopy and imaging. Biophys J 66:259–267 (1994). doi:10.1016/S0006-3495(94)80775-180775-1) [^jones]: Jones DK, Knösche TR, Turner R. White matter integrity, fiber count, and other fallacies: the do's and don'ts of diffusion MRI. NeuroImage 73:239–254 (2013). doi:10.1016/j.neuroimage.2012.06.081 [^tax]: Tax CMW, Bastiani M, Veraart J, Garyfallidis E, Irfanoglu MO. What's new and what's next in diffusion MRI preprocessing. NeuroImage 249:118830 (2022). doi:10.1016/j.neuroimage.2021.118830 [^veraart]: Veraart J, Novikov DS"
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#diffusion-tractography-and-white-matter-tractometry",
-    "url": "/docs/tutorial/diffusion-tractography/#diffusion-tractography-and-white-matter-tractometry",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Diffusion Tractography and White Matter Tractometry",
-    "category": "Tutorials",
-    "content": "This tutorial demonstrates the standard pipeline used to perform whole-brain diffusion tractography, major white matter tract segmentation, and tractometry analysis on brainlife.io (connects.brainlife.io ). The goal of this tutorial is to process anatomical and diffusion MRI data to: Generate whole-brain tractograms using Constrained Spherical Deconvolution (CSD) and Anatomically-Constrained Tractography (ACT). Segment major white matter tracts (such as the Arcuate Fasciculus, Corticospinal Tract, and Corpus Callosum) with automated anatomical segmentation. Remove outlier streamlines to isolate biologically plausible tract cores. Map microstructural profiles (tractometry) along each tract's length for group statistical comparisons. This tutorial builds on concepts from the Introduction to brainlife.io, Anatomical Preprocessing, and Diffusion MRI Preprocessing tutorials. ---"
-  },
-  {
-    "id": "/docs/tutorial/diffusion-tractography/#tractography-tractometry-overview",
-    "url": "/docs/tutorial/diffusion-tractography/#tractography-tractometry-overview",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Tractography & Tractometry Overview",
+    "id": "/docs/tutorial/diffusion-tractography/#diffusion-tractography-and-tractometry",
+    "url": "/docs/tutorial/diffusion-tractography/#diffusion-tractography-and-tractometry",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "Diffusion tractography and tractometry",
     "category": "Tutorials",
     "content": ""
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#1-constrained-spherical-deconvolution-csd-act",
-    "url": "/docs/tutorial/diffusion-tractography/#1-constrained-spherical-deconvolution-csd-act",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "1. Constrained Spherical Deconvolution (CSD) & ACT",
+    "id": "/docs/tutorial/diffusion-tractography/#background-from-water-diffusion-to-white-matter-tracts",
+    "url": "/docs/tutorial/diffusion-tractography/#background-from-water-diffusion-to-white-matter-tracts",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "Background: from water diffusion to white matter tracts",
     "category": "Tutorials",
-    "content": "Unlike simple tensor models that assume only a single fiber orientation per voxel, Constrained Spherical Deconvolution (CSD) estimates the continuous fiber orientation distribution function (fODF). This allows tractography algorithms to track through complex regions of crossing, kissing, and branching fibers. Anatomically-Constrained Tractography (ACT) utilizes FreeSurfer tissue boundaries (5TT segmentation) to ensure streamlines begin and terminate only in gray matter and do not traverse cerebrospinal fluid."
+    "content": "White matter is made of axons packed into bundles, the tracts, that connect distant parts of the brain. MRI cannot see single axons, which are a few micrometres wide, but diffusion MRI can see their effect on water: in a bundle, water moves more easily along the axons than across them. Measuring that preference in many directions, in every 1.5 mm voxel, is what lets us follow tracts through the brain without opening it[^hayashi]. Where this tutorial ends: one person's major tracts, each named and in its own colour, ready to be measured. These are test001's, made with the steps below: This tutorial goes from that measurement to numbers you can compare between people, in four ideas: - A model of the signal in each voxel. The diffusion tensor[^basser] describes diffusion in a voxel as one ellipsoid. It gives the familiar measures: fractional anisotropy (FA, 0 = no preferred direction, 1 = all along one), mean (MD), axial (AD) and radial (RD) diffusivity. But one ellipsoid has one main direction, and most white matter voxels contain two or more crossing bundles. Constrained spherical deconvolution (CSD)[^tournier2007] instead estimates a fibre orientation distribution: how much fibre points in each direction. It resolves crossings, so it is the model tractography follows; the tensor is kept for its measures. - Tractography. Starting from seed points, an algorithm steps from voxel to voxel along the fibre orientations, drawing streamlines: lines that follow the most likely paths o"
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#2-automated-white-matter-segmentation",
-    "url": "/docs/tutorial/diffusion-tractography/#2-automated-white-matter-segmentation",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "2. Automated White Matter Segmentation",
+    "id": "/docs/tutorial/diffusion-tractography/#step-1-bring-the-four-inputs-into-one-project",
+    "url": "/docs/tutorial/diffusion-tractography/#step-1-bring-the-four-inputs-into-one-project",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "Step 1: Bring the four inputs into one project",
     "category": "Tutorials",
-    "content": "Once millions of whole-brain streamlines are generated, the White Matter Anatomy Segmentation App uses digital anatomical waypoint ROIs and cortical parcellations to segment the whole-brain tractogram into 61 reproducible major white matter tracts."
+    "content": "An App can only use data in the project it runs in, and the Apps here need four inputs made in earlier tutorials: the preprocessed diffusion data and its brain mask, the AC-PC aligned T1 and FreeSurfer's output. All of them must be in the same space: the diffusion preprocessing aligned the diffusion data to this same T1, and FreeSurfer ran on it, so a streamline's position in the diffusion data points to the right place in FreeSurfer's regions. Copying doesn't duplicate files; your project points to the same stored data, and the provenance keeps the link. 1. In My Projects, create a project for this tutorial (for example Tractography tutorial), as in the Introduction. 2. Open My first brainlife project (where you ran FSL Anat and FreeSurfer), go to 2. Data, and tick two rows of subject test001: the anat/t1w from FSL Anat (T1) tagged acpc_aligned (hover over +2 to see the tags) and the freesurfer row. Select Copy (2) above the table. 3. In Choose a project to copy this data to, keep Existing, select your tractography project, and select Submit. 4. Do the same from your diffusion preprocessing project: tick test001's dwi row from mrtrix3 preprocess (tags preprocessed and PA, about 1.4 GB) and the mask row from FSL Brain Extraction (BET) on DWI (tags dwi and brain), select Copy (2) and choose the same project. Your project's 2. Data lists four rows for test001: anat/t1w (FSL Anat (T1)), freesurfer, dwi tagged preprocessed and mask tagged dwi and brain. Because the diffusion data"
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#3-tract-profiles-tractometry",
-    "url": "/docs/tutorial/diffusion-tractography/#3-tract-profiles-tractometry",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "3. Tract Profiles (Tractometry)",
+    "id": "/docs/tutorial/diffusion-tractography/#step-2-model-the-diffusion-and-track-the-whole-brain",
+    "url": "/docs/tutorial/diffusion-tractography/#step-2-model-the-diffusion-and-track-the-whole-brain",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "Step 2: Model the diffusion and track the whole brain",
     "category": "Tutorials",
-    "content": "Rather than averaging diffusion values across an entire tract volume, tract profiles sample microstructural metrics (FA, MD, RD, AD, or NODDI parameters) at 100 equidistant nodes along the central trajectory of each tract. This reveals localized focal differences between clinical cohorts. ---"
+    "content": "This App fits constrained spherical deconvolution[^tournier2007] (with several b-values, as here, the multi-tissue version[^msmt], which also separates grey matter and fluid) and follows its fibre orientations to track the whole brain[^mrtrix]. It makes a five-tissue image from the T1 and tracks anatomically constrained, probabilistic streamlines[^act] (MRtrix3's iFOD2): seeded at the boundary between grey and white matter, stopped and backtracked when they would end in white matter or run into fluid, and kept only if they are 25–220 mm long and bend less than 35° per step. Its default is 1.5 million streamlines: enough to fill small tracts, at the price of a long run. 1. In your project's 2. Data, tick the four test001 rows and select Stage to process (4). Choose Create a new process, name it Tractography, and select Add and open editor. (Your table has only these four rows at this point; the one below was taken at the end of the tutorial.) 2. Select Add App. Select App: search for Anatomically Constrained Tractography, select mrtrix3 - WMC Anatomically Constrained Tractography (ACT) (its page), then Continue with it. 3. Configure App Settings: keep the defaults (minlength 25, maxlength 220, curvs 35, numfibers 1500000, doprb2 enabled). enslmax and the other options are under ADVANCED SETTINGS; leave them as they are (see the note below). Select Next. 4. Select Inputs: dwi is already your preprocessed dwi (*Source: mrtrix3 preprocess*) and anat your AC-PC aligned T1 (*Source"
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#step-1-copy-tutorial-data",
-    "url": "/docs/tutorial/diffusion-tractography/#step-1-copy-tutorial-data",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Step 1: Copy Tutorial Data",
+    "id": "/docs/tutorial/diffusion-tractography/#step-3-segment-the-tractogram-into-tracts",
+    "url": "/docs/tutorial/diffusion-tractography/#step-3-segment-the-tractogram-into-tracts",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "Step 3: Segment the tractogram into tracts",
     "category": "Tutorials",
-    "content": "1. In your project on brainlife.io , open the 2. Data tab. 2. Open the Project Data menu and choose \"Copy Data From another Project\". 3. Open the Tutorial Data project (5ae916e7f446980028b15eb3) and copy these datasets for subject 10217 to your project: dwi (Preprocessed diffusion dataset) anat/t1w (Raw or ACPC-aligned T1w image) 4. Confirm. The datasets appear in your project's Project Data table. ---"
+    "content": "A tractogram doesn't say which streamline belongs to which tract. White Matter Anatomy Segmentation[^bullock] applies anatomical rules to each streamline, using the FreeSurfer regions (the Destrieux atlas) its ends and its path fall in: for example, an arcuate streamline must run between the temporal and the frontal lobes, arching around the Sylvian fissure. Rules written by anatomists make the result reproducible across people and labs, and each tract keeps its standard name (leftArc, rightCST, forcepsMajor…). 1. In the process editor, select Add App, search for White Matter Anatomy Segmentation (its page), select it and Continue with it. It has no settings to change; select Next. 2. Select Inputs: freesurfer is your FreeSurfer output and tracks the tractogram from step 2 (here still being made, hence the paper-plane icon). 3. Configure Outputs: tick Archive Output, then Add App. 4. When it has finished, on 2. Data select the Visualize (eye) icon on the new wmc row and choose WMC NiiVue. 5. In WMC NiiVue, set Show to 3D only. Drag to rotate, scroll to zoom. Under Groups, select Hide all, then tick a few tracts to see them alone: for example leftArc, leftCST, leftILF, leftUncinate, forcepsMajor and forcepsMinor. 61 named tracts, each in its own colour, over FreeSurfer's brain surfaces; the number next to each is how many of its streamlines the viewer draws (at most 1000 per tract, to stay fast). test001's tracts: With a few tracts chosen, check that each runs where the anatom"
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#step-2-anatomical-alignment-freesurfer-parcellation",
-    "url": "/docs/tutorial/diffusion-tractography/#step-2-anatomical-alignment-freesurfer-parcellation",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Step 2: Anatomical Alignment & FreeSurfer Parcellation",
+    "id": "/docs/tutorial/diffusion-tractography/#step-4-remove-outlier-streamlines",
+    "url": "/docs/tutorial/diffusion-tractography/#step-4-remove-outlier-streamlines",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "Step 4: Remove outlier streamlines",
     "category": "Tutorials",
-    "content": "1. On 2. Data, select your anat/t1w and dwi datasets and select Stage to process. 2. In Add to process, choose \"Create a new process\", name it Tractography Pipeline, and select Add and open editor. 3. In the process editor, select Add App: * Run FSL Anat (T1) to generate an ACPC-aligned anatomical image (anat/t1w with the datatype tag acpc_aligned). 4. Next, add FreeSurfer 7.3.2 using the ACPC-aligned T1w output to reconstruct the cortical surfaces and tissue segmentations. ---"
+    "content": "Rules let through some streamlines that pass the right regions by an odd path: a loop, a detour through another bundle, a streamline much longer than the rest. They are few, but they pull measurements taken along the tract towards tissue that isn't the tract. Remove Tract Outliers computes each tract's core and drops streamlines more than 4 standard deviations from it, or 4 standard deviations from the mean length, repeating up to 5 times, as in AFQ[^yeatman]. 1. Add App: search for Remove Tract Outliers (its page). 2. Keep the settings (centroidSD 4, lengthSD 4, maxIter 5) and select Next. 3. Select Inputs: classification is the wmc from step 3, wbfg the tractogram from step 2. 4. Tick Archive Output, then Add App. 5. When it has finished, open the new wmc (tagged cleaned) in WMC NiiVue. Under Compare related datasets, select Add dataset and add the wmc from step 3 to see both side by side. A second wmc tagged cleaned. Each tract keeps its shape with fewer stray streamlines. For test001's left arcuate, 793 of 8,039 streamlines were removed. Drawn here from every streamline of the tract (the viewer shows a sample of 1000), seen from the left with the front on the left: the removed ones (orange) are mostly the longest, running past the tract's ends into the temporal and frontal lobes, plus a few loops; the kept ones form the tract's core: Tracts differ in width: a few millimetres away is far for the thin uncinate and normal for the broad corticospinal tract. Measuring from eac"
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#step-3-whole-brain-anatomically-constrained-tractography",
-    "url": "/docs/tutorial/diffusion-tractography/#step-3-whole-brain-anatomically-constrained-tractography",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Step 3: Whole-Brain Anatomically-Constrained Tractography",
+    "id": "/docs/tutorial/diffusion-tractography/#step-5-fit-the-tensor-and-measure-tract-profiles",
+    "url": "/docs/tutorial/diffusion-tractography/#step-5-fit-the-tensor-and-measure-tract-profiles",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "Step 5: Fit the tensor and measure tract profiles",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for MRtrix3 Anatomically-Constrained Tractography (ACT) (App Link ) and select it. 3. Set the parameters (Configure App Settings) and inputs (Select Inputs): dwi: Preprocessed, ACPC-aligned dwi dataset. anat: ACPC-aligned anat/t1w dataset. freesurfer: Completed FreeSurfer output directory (used to generate the 5-tissue-type mask). num_fibers: Set to 1000000 (or 100000 for rapid testing). 4. On Configure Outputs, keep Archive Output on, then select Add App. When the job finishes, select Visualize on the track/tck output and choose the 3D Tract Viewer to inspect the whole-brain streamlines in your browser. ---"
+    "content": "A tract profile[^yeatman] resamples each tract into a fixed number of nodes from one end to the other and, at each node, averages FA, MD, RD and AD across the tract's streamlines, weighting those near the core more. The same node then means the same place in every person's tract, so profiles can be compared point by point. This matters because diffusion measures change along a tract (FA drops where another bundle crosses, and near the cortex): averaging the whole tract would mix those parts, and a difference confined to one segment, the kind a local injury or a developmental change produces, could disappear in the average. The measures come from the diffusion tensor[^basser], fitted here by FSL DTIFIT[^fsl] on the b = 1000 shell only. The tensor assumes that the signal falls off with b-value as in free (Gaussian) diffusion, which holds up to about b = 1000 s/mm²; at higher b-values, like this dataset's shells near b = 1750 and 2500, it doesn't, and mixing them changes FA and MD. Fitting on b ≤ 1000 also keeps the numbers comparable with most published tensor studies, which acquired a single shell near b = 1000[^jones]. (The ACT App of step 2 also outputs a tensor, fitted on all shells with a kurtosis term; this tutorial doesn't use it.) 1. Add App: search for FSL DTIFIT (its page), select it and Continue with it. 2. Configure App Settings: keep shell at 1000 and the other options off. Select Next. 3. Select Inputs: dwi is your preprocessed dwi, mask the brain mask (Source: FS"
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#step-4-segment-major-white-matter-tracts",
-    "url": "/docs/tutorial/diffusion-tractography/#step-4-segment-major-white-matter-tracts",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Step 4: Segment Major White Matter Tracts",
+    "id": "/docs/tutorial/diffusion-tractography/#step-6-measure-the-tracts-size-and-shape",
+    "url": "/docs/tutorial/diffusion-tractography/#step-6-measure-the-tracts-size-and-shape",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "Step 6: Measure the tracts' size and shape",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for White Matter Anatomy Segmentation (App Link ) and select it. 3. Set the parameters (Configure App Settings) and inputs (Select Inputs): freesurfer: FreeSurfer output. track/tck: Whole-brain tractogram from Step 3. 4. On Configure Outputs, keep Archive Output on, then select Add App. This App classifies streamlines into major association, projection, and commissural bundles (e.g. IFOF, ILF, SLF, Arcuate, CST). ---"
+    "content": "Besides the tissue along a tract, its macrostructure (how many streamlines it has, how long they are, how much volume they cover) is a check on the tractography: a tract much shorter or smaller than its partner on the other side, or than other people's, flags a tracking or segmentation problem before you trust its profile. These numbers depend on the tracking settings, so compare them only between data processed the same way[^jones]. 1. Add App: search for Tractography quality check (its page). 2. Select Inputs: wbfg the tractogram, classification the wmc tagged cleaned (choose it in the list, as in step 5). 3. Tick Archive Output, then Add App. 4. When it has finished, open the tractmeasures row tagged macro with File Viewer and select tractmeasures.csv. A table with one row for the whole brain (wbfg) and one per tract: StreamlineCount, volume, averageStreamlineLength and its standard deviation, and more. test001's: Not necessarily. A larger left arcuate is common in right-handed people, but streamline counts are not axon counts[^jones]: they also depend on how easily each side is tracked. Compare the volumes (75,963 and 72,208 here: much closer), and compare people only when their data were tracked the same way."
   },
   {
-    "id": "/docs/tutorial/diffusion-tractography/#step-5-clean-outlier-streamlines",
-    "url": "/docs/tutorial/diffusion-tractography/#step-5-clean-outlier-streamlines",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Step 5: Clean Outlier Streamlines",
+    "id": "/docs/tutorial/diffusion-tractography/#what-you-did-and-where-to-go-next",
+    "url": "/docs/tutorial/diffusion-tractography/#what-you-did-and-where-to-go-next",
+    "pageTitle": "Diffusion tractography and tractometry",
+    "section": "What you did, and where to go next",
     "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for Remove Tract Outliers (App Link ) and select it. 3. Select Inputs: choose the segmented tract output from Step 4. 4. On Configure Outputs, keep Archive Output on, then select Add App. The cleaned tract classification output (wmc) retains only coherent bundle cores. ---"
-  },
-  {
-    "id": "/docs/tutorial/diffusion-tractography/#step-6-extract-along-tract-microstructural-profiles",
-    "url": "/docs/tutorial/diffusion-tractography/#step-6-extract-along-tract-microstructural-profiles",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Step 6: Extract Along-Tract Microstructural Profiles",
-    "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for Tract Analysis Profiles (App Link ) and select it. 3. Set the parameters (Configure App Settings) and inputs (Select Inputs): wmc: Cleaned tract classification output. track/tck: Whole-brain tractogram. * tensor: DTI tensor maps (e.g. from FSL DTIFit). 4. On Configure Outputs, keep Archive Output on, then select Add App. This produces a neuro/tractprofile dataset containing 100-node profiles of Fractional Anisotropy, Mean Diffusivity, and Radial Diffusivity for each bundle. ---"
-  },
-  {
-    "id": "/docs/tutorial/diffusion-tractography/#step-7-macrostructural-tract-statistics",
-    "url": "/docs/tutorial/diffusion-tractography/#step-7-macrostructural-tract-statistics",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Step 7: Macrostructural Tract Statistics",
-    "category": "Tutorials",
-    "content": "1. In the process editor, select Add App. 2. Select App: search for Tractography Quality Check / Macrostructural Statistics (App Link ) and select it. 3. Select Inputs: choose the cleaned wmc and the track/tck outputs. 4. On Configure Outputs, keep Archive Output on, then select Add App. This extracts summary volumetric and geometric metrics (mean tract length, volume, streamline count, endpoint spread) into tidy .csv tables. ---"
-  },
-  {
-    "id": "/docs/tutorial/diffusion-tractography/#next-steps",
-    "url": "/docs/tutorial/diffusion-tractography/#next-steps",
-    "pageTitle": "Diffusion Tractography and White Matter Tractometry",
-    "section": "Next Steps",
-    "category": "Tutorials",
-    "content": "Group Analysis: load your tractprofile and macrostructural summary tables into a Jupyter notebook (4. Analysis) for ANOVA, regression models and tractometry plots. Structural Network Neuroscience: Combine tractography streamlines with multi-atlas parcellations to build whole-brain structural connectomes."
+    "content": "From one person's preprocessed diffusion MRI you made a whole-brain tractogram and the tensor and CSD models, named the major tracts, cleaned them, and measured FA, MD, RD and AD along each, with a table of their sizes. Run the same Apps on every subject (a pipeline automation does it for you) and the profiles are ready for group statistics. (This project also keeps a second, earlier pair of tract-profile datasets from a first run, which used the ACT App's tensor.) - Group analysis: load the tractmeasures tables of many subjects into a Jupyter notebook (4. Analysis) and compare profiles node by node. - Clairvoy: a model that reads FA profiles like these to predict slow recovery after a concussion. - Structural network neuroscience: the whole-brain tractogram as a map of connections between cortical regions. [^hayashi]: Hayashi S, Caron BA, Heinsfeld AS, et al. brainlife.io: a decentralized and open-source cloud platform to support neuroscience research. Nature Methods 21:809–813 (2024). doi:10.1038/s41592-024-02237-2 [^basser]: Basser PJ, Mattiello J, LeBihan D. MR diffusion tensor spectroscopy and imaging. Biophysical Journal 66:259–267 (1994). doi:10.1016/S0006-3495(94)80775-180775-1) [^tournier2007]: Tournier J-D, Calamante F, Connelly A. Robust determination of the fibre orientation distribution in diffusion MRI: non-negativity constrained super-resolved spherical deconvolution. NeuroImage 35:1459–1472 (2007). doi:10.1016/j.neuroimage.2007.02.016 [^msmt]: Jeurissen B, Tou"
   },
   {
     "id": "/docs/tutorial/ezBIDS/#convert-mri-data-to-bids-with-ezbids",
