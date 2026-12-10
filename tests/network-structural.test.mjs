@@ -31,8 +31,8 @@ test('every step has why, see and at least one way to check or recover', { skip 
 
 test('every image and clip exists and is within budget', { skip }, () => {
     const media = [...html.matchAll(/(?:src|poster)="(\/tutorials\/network-structural\/[^"]+)"/g)].map((m) => m[1]);
-    // 16 today; raise as test001's own run screens replace the 'coming' notes
-    assert.ok(media.length >= 16, `only ${media.length} media references`);
+    // test001's own run screens, plus a public example where Network Visualization could not run yet
+    assert.ok(media.length >= 31, `only ${media.length} media references`);
     for (const ref of new Set(media)) {
         const file = `public${ref}`;
         assert.ok(existsSync(file), `missing ${file}`);

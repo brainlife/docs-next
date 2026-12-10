@@ -53,12 +53,12 @@ Three choices make the network, and each changes every number you compute from i
 
 ![test001's parcellation: each colour is one node of the network. Axial slices, front at the top, left hemisphere on the left; the patches in the middle of the first slice are subcortical regions (caudate and thalamus)](/tutorials/network-structural/parcellation.webp)
 
-By the end you will have, for test001, a connectivity matrix and a drawing of the network like these (examples from
-another person in the public project *Diffusion MRI*, made with the same atlas):
+By the end you will have test001's connectivity matrices, its graph measures, and a view of the network that shows
+its modules and hubs:
 
-![The end result: a structural connectivity matrix (log density) and the network drawn from it](/tutorials/network-structural/matrices.webp)
+![The end result: test001's streamline count and density matrices](/tutorials/network-structural/matrices.webp)
 
-![The end result: the same network drawn by Network Visualization](/tutorials/network-structural/network-drawing.webp)
+![The end result: test001's strongest connections, coloured by module, and one hub's connections](/tutorials/network-structural/network-backbone.webp)
 
 Streamlines are not axons. Tractography misses some true connections and invents others, especially between nearby
 regions and along sharp turns[^maierhein2017], and streamline counts are only loosely related to the number of axons
@@ -96,17 +96,17 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
 4. Do the same for the tractogram: in your Tractography tutorial's project, tick the **track/tck** row of test001
    (source **mrtrix3 - WMC Anatomically Constrained Tractography (ACT)**) and copy it into the same project.
 
-    *Screenshot coming: The tractogram ticked in the Tractography tutorial's project. It is captured when this step is run for the tutorial.*
+    ![The tractogram ticked in the Tractography tutorial's project](/tutorials/network-structural/copy-track-select.webp)
 
 !!! see
     The parcellation you copied: 374 regions, one colour each (axial slices of test001, from its own file).
 
     ![test001's HCP-MMP parcellation](/tutorials/network-structural/parcellation.webp)
 
-    Your project's **2. Data** tab with two rows for test001: **parcellation/volume** (annotation *hcp-mmp-b*) and
-    **track/tck**.
+    Your project's **2. Data** tab with two rows for test001: **track/tck** (1.67 GB: 1.5 million streamlines) and
+    **parcellation/volume** (annotation *hcp-mmp-b*). The rows under test002 belong to the functional tutorial.
 
-    *Screenshot coming: The two inputs in the network project. It is captured when this step is run for the tutorial.*
+    ![The two inputs in the network project](/tutorials/network-structural/data-inputs.webp)
 
 !!! check "Why not use FreeSurfer's own parcellation (aparc, 68 regions) instead of HCP-MMP?"
     You could, and the App would run. But the network would have 68 cortical nodes instead of 360, with different hubs,
@@ -129,41 +129,43 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
     matrices: **count** (streamlines per pair), **density** (count divided by the two regions' volumes), **length**
     (count weighted by one over each streamline's length) and **denlen** (both corrections).
 
-1. In **2. Data**, tick the **parcellation/volume** and **track/tck** rows and select **Stage to process (2)**.
-   Create a new process named *Structural network* and select **Add and open editor**.
+1. In **2. Data**, tick the **track/tck** and **parcellation/volume** rows of test001 and select **Stage to process
+   (2)**. Choose **Create a new process**, name it *Structural network* and select **Add and open editor**.
 
-    *Screenshot coming: Staging the two inputs. It is captured when this step is run for the tutorial.*
+    ![Staging the two inputs into a new process](/tutorials/network-structural/stage.webp)
 
-2. Select **Add App**, search for *Structural Connectome*, and select **Structural Connectome MRTrix3 (SCMRT)**. Several
-   versions are listed: pick the one named exactly that, without *SIFT2*, *No labels or weights* or *deprecated*.
+2. Select **Add App** and search for *Structural Connectome*. Two Apps are offered; select **Structural Connectome
+   MRTrix3 (SCMRT)** (not the one ending *- No labels or weights*), then **Continue with Structural Connectome
+   MRTrix3 (SCMRT)**.
 
-    *Screenshot coming: The SCMRT App in the search results. It is captured when this step is run for the tutorial.*
+    ![SCMRT in the App search](/tutorials/network-structural/app-search.webp)
 
-3. **Configure App Settings**: keep the defaults (**assignment_radial_search** 4 mm). Select **Next**.
+3. **Configure App Settings**: keep **inverse_length** *Enabled* (the *length* and *denlen* matrices then weight
+   each streamline by one over its length). The search distances for assigning streamline ends to regions are under
+   **ADVANCED SETTINGS** (4 mm by default). Select **Next**.
 
-    *Screenshot coming: SCMRT's settings. It is captured when this step is run for the tutorial.*
+    ![SCMRT's settings](/tutorials/network-structural/app-settings.webp)
 
-4. **Select Inputs**: **track** is your tractogram and **parc** your parcellation. The other inputs are optional
-   (tissue measures such as FA, to weight edges by microstructure); leave them empty. Select **Next**.
+4. **Select Inputs**: **track** is your tractogram and **parc** your parcellation, both chosen for you. The other
+   inputs are optional (tissue measures such as FA, to weight edges by microstructure); leave them empty. Select
+   **Next**.
 
-    *Screenshot coming: SCMRT's inputs. It is captured when this step is run for the tutorial.*
+    ![SCMRT's inputs: the tractogram and the parcellation](/tutorials/network-structural/app-inputs.webp)
 
 5. **Configure Outputs**: tick **Archive Output**, then select **Add App**.
 
-    *Screenshot coming: Archive Output ticked. It is captured when this step is run for the tutorial.*
+    ![Archive Output ticked](/tutorials/network-structural/app-outputs.webp)
 
-!!! note "Clip coming"
-    Clip coming: Adding SCMRT and starting the run. It is recorded when this step is run for the tutorial.
+!!! video "Adding SCMRT and starting the run"
+    src: /tutorials/network-structural/launch-clip.mp4
+    poster: /tutorials/network-structural/launch-clip.webp
 
 !!! see
-    The run **Finished** in the **Process** panel after about 10 to 20 minutes, and new datasets in **2. Data**: four
-    **conmat** rows (annotations *count*, *density*, *length*, *denlen*), a **labels** row (which streamline went to
-    which pair) and a **raw** row with every matrix as a CSV file. Each conmat holds a matrix like the one in
-    [Step 3](#step-3-read-the-connectivity-matrices).
+    The run **Finished** in the **Process** panel (11 minutes for test001), and new datasets in **2. Data**: four
+    **conmat** rows (annotations *count*, *density*, *length*, *denlen*), a **labels** row (which pair each
+    streamline was assigned to) and a **raw** row with every matrix as a CSV file.
 
-    ![What a density conmat holds: example matrix](/tutorials/network-structural/matrices.webp)
-
-    *Screenshot coming: SCMRT's outputs in the project. It is captured when this step is run for the tutorial.*
+    ![SCMRT's outputs, the density conmat highlighted](/tutorials/network-structural/data-conmat.webp)
 
 !!! failed
     - **Failed with an error about the parcellation.** The parcellation must be a volume (`parcellation/volume`) in the
@@ -182,7 +184,7 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
    **File Viewer**. The matrix is `csv/correlation.csv` (the name is historical: it holds streamline densities, not
    correlations), with the region names in `label.json`.
 
-    *Screenshot coming: The density matrix in the File Viewer. It is captured when this step is run for the tutorial.*
+    ![The density matrix in the File Viewer](/tutorials/network-structural/file-viewer.webp)
 
 2. Download the CSV, or open a notebook in **4. Analysis**, and plot it as an image. A few lines of Python are enough:
 
@@ -193,17 +195,21 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
     ```
 
 !!! see
-    A density matrix drawn on a log scale (the weights span several orders of magnitude). Regions 1–180 are the left
-    cortex, 181–360 the right, and the last rows and columns the subcortical regions.
+    test001's count and density matrices, drawn from these files on a log scale (the weights span several orders of
+    magnitude). Regions 1–180 are the left cortex, 181–360 the right, and 361–374 the subcortical regions; dark
+    cells have no streamline.
 
-    ![A structural density matrix: example from the public project Diffusion MRI (subject 41, the same HCP-MMP atlas; its matrix was made with the older Network Matrices App)](/tutorials/network-structural/matrices.webp)
+    ![test001's count and density matrices](/tutorials/network-structural/matrices.webp)
 
-    *Example from the public project *Diffusion MRI* (subject 41, the same HCP-MMP atlas; its matrix was made with the older Network Matrices App); test001's own matrix replaces it once this tutorial's run is captured.*
-
-    - Two bright squares along the diagonal: each hemisphere is densely connected within itself.
-    - The off-diagonal squares are much darker: fewer streamlines cross between hemispheres, mostly through the corpus
-      callosum, and they join mainly matching regions (the faint diagonal line inside them).
-    - In the example, 31 % of all possible pairs have at least one streamline: a sparse but not empty network.
+    - Of the 1.5 million streamlines, 1.29 million end in two different regions and count towards an edge. Half the
+      pairs of regions (37,639 of 69,751) have at least one streamline; the median connected pair has 5.
+    - Two bright squares along the diagonal: each hemisphere is densely connected within itself, and most strongly
+      between neighbouring regions (the bright band along the diagonal).
+    - The left–right squares are much darker: only 11 % of the streamlines cross between hemispheres. Within them,
+      the faint diagonal line joins matching regions; 66 % of the 180 left–right mirror pairs are connected.
+    - The thin bright rows and columns at the end are the subcortical regions (thalamus, caudate, putamen), which
+      connect to much of the cortex. Density makes them stand out more than count does, because it divides by
+      their small volume.
 
 !!! check "Region A has twice as many streamlines to region B as region C has to region D. Is A–B a stronger connection?"
     Not necessarily. A and B may simply be larger, or closer together (tractography finds short connections more
@@ -222,20 +228,19 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
     functional, or another species. **Conmat to network** converts the matrix and keeps the region names, so the
     measures computed later stay attached to named regions.
 
-1. In the process editor, select **Add App** and choose **Conmat to network** (the *0.2.1* version is the current
-   one).
-2. **Select Inputs**: **conmat** is the conmat annotated *density*. Select **Next**, tick **Archive Output** and
-   select **Add App**.
+1. In the process editor, select **Add App**, search for *Conmat to network* and select **Conmat to network 0.2.1**
+   (the card without a version is the older 0.2). It has no settings; select **Next**.
+2. **Select Inputs**: the process holds four conmats, so none is chosen for you. Open **select one dataset...** and
+   pick the one tagged *density*. You can do this before SCMRT has finished: the editor adds the App, and its run
+   starts when the input is ready. Select **Next**, tick **Archive Output** and select **Add App**.
 
-    *Screenshot coming: Conmat to network, with the density matrix as its input. It is captured when this step is run for the tutorial.*
+    ![Choosing the density conmat](/tutorials/network-structural/conmat2network-choose.webp)
 
 !!! see
-    A new **network** dataset in **2. Data**, a few minutes later. It holds the same weights as the density matrix,
-    stored as nodes (with their region names) and weighted edges:
+    A new **network** dataset, annotated *density*, in **2. Data** about two minutes later. It holds the same weights
+    as the density matrix, stored as 374 named nodes and 37,639 weighted edges.
 
-    ![The matrix the network holds: example](/tutorials/network-structural/matrices.webp)
-
-    *Screenshot coming: The network dataset. It is captured when this step is run for the tutorial.*
+    ![The network dataset](/tutorials/network-structural/data-network.webp)
 
 !!! failed
     - **The count matrix went in.** The input list shows all four conmats. Check the annotation before **Next**.
@@ -249,23 +254,29 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
     *Q* largest with the Louvain algorithm[^blondel2008]. Network Measurements needs these modules to compute
     modularity and each region's participation coefficient in the next step.
 
-1. **Add App** → **Network Communities** (version *0.3.1*). Keep **method** *louvain*, **louvain-quality-function**
-   *modularity* and **louvain-resolution** *1*.
-2. **Select Inputs**: the **network** from Step 4. Tick **Archive Output** and select **Add App**.
+1. **Add App** → **Network Communities 0.3.1**. Keep **method** *Louvain*; under **ADVANCED SETTINGS** the
+   **louvain-quality-function** is *Modularity* (louvain-resolution, 1, is only used by other quality functions).
+   Select **Next**.
 
-    *Screenshot coming: Network Communities' settings. It is captured when this step is run for the tutorial.*
+    ![Network Communities: method Louvain](/tutorials/network-structural/communities-settings.webp)
+
+2. **Select Inputs**: the **network** from Step 4 (source **Conmat to network 0.2.1**) is chosen. Select **Next**,
+   tick **Archive Output** and select **Add App**.
 
 !!! see
     A new **network** dataset with annotation **communities**: every region now carries a module number. Ordering
     the matrix by module shows the result: blocks of strong connections along the diagonal, one per module, and the
     modularity *Q* of the split (above about 0.3 is usually taken as clear modular structure).
 
-    ![Modules found by Network Communities: example](/tutorials/network-structural/modules.webp)
+    ![test001's density matrix ordered by module](/tutorials/network-structural/modules.webp)
 
-    *Example: Network Communities and Network Measurements on a functional network (subject 01 of the public project
-    "Networks: Depression vs healthy participants", FreeSurfer regions). Left: the matrix ordered by module, each
-    module boxed. Right: each region's degree and participation coefficient. test001's structural modules replace it
-    once this tutorial's run is captured.*
+    test001's network splits into 5 modules (Q = 0.46). Four lie within one hemisphere: in each hemisphere, one
+    module of frontal and prefrontal regions and one of sensorimotor, auditory, parietal and occipital regions. The
+    fifth joins the cingulate, medial and motor regions of both hemispheres, linked across the midline by the corpus
+    callosum.
+
+    *These modules were computed with networkx's Louvain (the same method and settings) from the Step 4 network,
+    because Network Communities could not run on brainlife's public computers when this page was written (see below).*
 
 !!! failed
     - **The run stays Requested: "No resource currently available to run this task".** When this page was written
@@ -293,21 +304,31 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
     - **Network-wide**: averages of the above, assortativity, the **rich-club** coefficient and, from the modules,
       **modularity**.
 
-1. **Add App** → **Network Measurements** (version *0.2.1*). Keep **richClubPercentage** at 80 (the rich club is
-   tested among the 20 % highest-degree regions).
-2. **Select Inputs**: the **network** annotated *communities*. Tick **Archive Output** and select **Add App**.
+1. **Add App** → **Network Measurements 0.2.1**. Its one setting, **richClubPercentage** (80: the rich club is
+   tested among the 20 % highest-degree regions), is under **ADVANCED SETTINGS**; keep it. Select **Next**.
+2. **Select Inputs**: pick the network whose source is **Network Communities 0.3.1** (tags *communities*,
+   *density*). Tick **Archive Output** and select **Add App**.
 
-    *Screenshot coming: Network Measurements' input. It is captured when this step is run for the tutorial.*
+    ![Choosing the network with modules](/tutorials/network-structural/measurements-choose.webp)
+
+    While Network Communities cannot run (see Step 5), add a second Network Measurements the same way with the
+    Step 4 network (source **Conmat to network 0.2.1**) as its input: it gives every measure except modularity and
+    participation. The results below come from that run.
 
 !!! see
-    A **network** dataset annotated **measurements**. Its `network.json.gz` holds every measure per region. The
-    distributions of three of them over the regions:
+    A **network** dataset annotated **measurements** (two minutes for test001). Its `network.json.gz` holds every
+    measure per region, and the network-wide ones in its metadata. Three of them for test001's 374 regions:
 
-    ![Degree, strength and clustering of each region: example](/tutorials/network-structural/measures.webp)
+    ![Degree, strength and clustering of test001's regions](/tutorials/network-structural/measures.webp)
 
-    *Example computed with the same definitions (binary degree and clustering, summed weights) from the matrix of
-    the public project *Diffusion MRI* (subject 41, the same HCP-MMP atlas; its matrix was made with the older Network Matrices App); test001's own measures replace it once this tutorial's run is captured.* Most regions connect to 50–200
-    others; a few with far higher degree and strength are the hub candidates.
+    - **Degree**: on average a region has streamlines to 201 of the other 373; the thalami reach 368 and 361. With
+      every edge kept, however weak, degree mostly says how many places tractography reached.
+    - **Strength** tells the weighted story: the caudate nuclei (about 20) and the putamen (11–13) stand far above
+      the cortex (median about 3): small structures with many streamline ends.
+    - **Clustering** is high (0.71 on average; computed on the edges, ignoring weights): a dense network is clustered
+      almost by construction.
+    - **Network-wide**: rich-club coefficient 0.97 (the top 20 % by degree are almost all connected to each other)
+      and assortativity −0.05.
 
 !!! check "Betweenness is computed with the weights as distances. Why is that a problem for a density network?"
     In a density network a larger weight means a stronger connection, but a shortest-path algorithm reads a larger
@@ -326,44 +347,51 @@ way from resting-state fMRI, for test002, because test001 has no fMRI scan.
     whether a few hubs dominate. **Network Visualization** draws the network with a force-directed layout, in which
     connected nodes pull together, so modules appear as clusters.
 
-1. **Add App** → **Network Visualization** (version *0.2.1*). Keep **color-property** and **size-property** at
-   *degree*.
-2. **Select Inputs**: the **network** annotated *measurements*. Tick **Archive Output** and select **Add App**.
+1. **Add App** → **Network Visualization 0.2.1**. Keep **color-property** and **size-property** at *degree* and
+   **plot-labels** *Enabled*.
+2. **Select Inputs**: pick the network whose source is **Network Measurements 0.2.1** and whose tags include
+   *communities*. Tick **Archive Output** and select **Add App**.
+
+    The process now holds the whole chain. In the **Process** panel each App shows its status: finished, running,
+    or **Requested** and *Waiting on dependencies* until the one before it finishes.
+
+    ![The chain in the Process panel](/tutorials/network-structural/chain-requested.webp)
 3. When it finishes, open the new **pdf** dataset (annotation *visualization*) with **Visualize** → **File Viewer**
    and open `report.pdf`.
 
 !!! see
-    A network of a few hundred regions placed by their connections. In a dense structural network the two
-    hemispheres separate as two lobes of the drawing, joined by fewer edges.
+    `report.pdf` holds the drawing: a few hundred regions placed by their connections, coloured and sized by degree.
 
     ![A structural network drawn by Network Visualization: example](/tutorials/network-structural/network-drawing.webp)
 
-    *Example: Network Visualization's drawing of the structural network in the public project *Diffusion MRI* (subject 41, the same HCP-MMP atlas; its matrix was made with the older Network Matrices App); test001's replaces it once this
-    tutorial's run is captured.*
+    *Example: Network Visualization's drawing of a structural network in the same atlas, from the public project
+    Diffusion MRI (subject 41). test001's run was waiting for a computer when this page was written (see Step 5).*
 
     With every edge drawn, a network of a few hundred nodes is a hairball. Keeping only the strongest edges makes the
-    structure readable. Below, the same example network with its strongest 3 % of edges, each region coloured by the
-    module Louvain finds in it, and on the right the connections of its best-connected region:
+    structure readable. Below, test001's network with its strongest 3 % of edges, each region coloured by the module
+    Louvain finds in it, and on the right the connections of its best-connected region:
 
-    ![The same network, strongest edges only: modules, and one hub's connections](/tutorials/network-structural/network-backbone.webp)
+    ![test001's strongest connections: modules, and one hub's connections](/tutorials/network-structural/network-backbone.webp)
 
     What to look for:
 
-    - **Modules are compact and mostly anatomical.** Each colour forms its own cluster, and 15 of the 19 modules lie
-      within one hemisphere: early visual areas (V1–V4) of the left hemisphere form one module, for example. The
-      strongest streamline connections are mostly between neighbouring regions, which tractography finds most easily.
-    - **Hubs reach across modules.** The best-connected region here, the left caudate (a subcortical node), has 17
-      strong connections spread over 3 modules: a connector between parts of the cortex rather than a member of one.
-    - **The threshold is a choice.** At 3 % the network falls into many small modules (Q = 0.83). Keeping 10 % of
-      the edges gives 11 modules (Q = 0.70); keeping all of them, 8 (Q = 0.60). Compare networks only at the same
-      threshold.
+    - **Modules are compact and anatomical.** Each colour forms its own cluster, and all 10 modules lie within one
+      hemisphere: the visual and parietal regions of each side form their own module, for example, and the right
+      auditory cortex another.
+      The strongest streamline connections are between neighbouring regions, which tractography also finds most
+      easily.
+    - **Hubs reach across modules.** The best-connected region here, the left caudate (a subcortical node), has 54
+      strong connections spread over 5 modules: a connector between parts of the cortex rather than a member of one.
+    - **The threshold is a choice.** At 3 % the network falls into 10 modules (Q = 0.70). Keeping 10 % of the edges
+      gives 8 (Q = 0.59); keeping all of them, 5 (Q = 0.46, Step 5). Compare networks only at the same threshold.
 
-    *Drawn from the same public example matrix with networkx (spring layout); not an output of the App.*
+    *Drawn from test001's density matrix with networkx (spring layout); not an output of the App.*
 
-    Then trace where it came from: the **pdf** dataset's **Provenance (history)** tab shows the whole chain, from the
-    two copied inputs through SCMRT, Conmat to network, Network Communities and Network Measurements.
+    Then trace where the measures came from: the measurements dataset's **Provenance (history)** tab (select its row
+    in **2. Data**) shows the whole chain. Zoomed on its last steps: the copied parcellation and tractogram, SCMRT
+    (*app-sift2-connectome-generation*), Conmat to network and Network Measurements.
 
-    *Screenshot coming: The drawing's provenance. It is captured when this step is run for the tutorial.*
+    ![The provenance of test001's measures](/tutorials/network-structural/provenance.webp)
 
 !!! check "Two regions sit close together in the drawing. Are they close in the brain?"
     Not necessarily. The layout places nodes by their connections, not their positions in the head. Two regions
