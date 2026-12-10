@@ -31,8 +31,8 @@ test('every image and clip the text references is in public/', () => {
 
 test('every image and clip exists and is within budget', { skip }, () => {
     const media = [...html.matchAll(/(?:src|poster)="(\/tutorials\/cortex-mapping\/[^"]+)"/g)].map((m) => m[1]);
-    // 7 today (examples from a public project); raise as this tutorial's own run screens replace the 'coming' notes
-    assert.ok(media.length >= 7, `only ${media.length} media references`);
+    // every screen, clip and figure, all from the tutorial account's own runs on test001
+    assert.ok(media.length >= 41, `only ${media.length} media references`);
     for (const ref of new Set(media)) {
         const file = `public${ref}`;
         assert.ok(existsSync(file), `missing ${file}`);
