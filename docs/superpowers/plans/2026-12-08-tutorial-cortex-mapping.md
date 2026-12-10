@@ -55,11 +55,26 @@ come from the images App.
 
 - [x] Recon: old text, Apps (ids, branches, inputs, settings, stats), data (shells), viewers.
 - [x] Project made; FreeSurfer copied in. Waiting on the DWI (background poll).
-- [ ] Background and diagram (`public/tutorials/cortex-mapping/flow.svg`). References: Fukutomi 2018, Zhang 2012
+- [x] Background and diagram (`public/tutorials/cortex-mapping/flow.svg`). References: Fukutomi 2018, Zhang 2012
   (NODDI), Daducci 2015 (AMICO), Basser 1994 (DTI), Glasser & Van Essen 2011 / Glasser 2013 (HCP pipelines,
   ribbon mapping), Dale/Fischl 1999, Destrieux 2010, Hayashi 2024.
-- [ ] DWI copied in; process *Cortex mapping*; DTIFIT and NODDI launched from capture clips (`fit`).
-- [ ] Cortex Tissue Mapping launched (`map`); images and statistics launched (`results`); viewers, CSV and
+- [x] DWI copied in; process *Cortex mapping*; DTIFIT and NODDI launched from capture clips (`fit`).
+- [x] Cortex Tissue Mapping launched (`map`); images and statistics launched (`results`); viewers, CSV and
   provenance (`final`).
-- [ ] Rewrite the tutorial; `tests/cortex-mapping.test.mjs` fails first, then passes; `npm test`, eslint clean.
-- [ ] Build, serve on port 8777, report.
+- [x] Rewrite the tutorial; `tests/cortex-mapping.test.mjs` fails first, then passes; `npm test`, eslint clean.
+- [x] Build, serve on port 8777, report.
+
+## Found while building (2026-12-09/10)
+
+- **Generate images of data mapped to cortical surface** (v1.0) writes JPEGs without the `images.json` the
+  `generic/images` datatype now requires: its output fails validation, can't be saved to 2. Data, and Image Tile
+  shows nothing. The pictures are only viewable in the process (Visualize → File Viewer). App or datatype fix needed.
+- Both the images App and the statistics App fail (*cannot create symbolic link './cortexmap/'*) when given the
+  mapping's output straight from the process; they work on the archived `cortexmap`. Steps 5-6 stage the saved
+  cortexmap into a new process.
+- A mapping run whose inputs came from tasks on two different computers (slurm147, quartz) stuck on
+  "Synchronizing dependent task directory" and then failed (ssh timeout to the slurm147 node); it was rerun from the
+  archived tensor/NODDI/mask datasets (14 min).
+- The Node `bl app run --branch` check reads only the first page of a repository's branches, so it rejects valid
+  branches of repos with many (app-cortex-tissue-mapping); omitting `--branch` uses the App's own branch.
+- Runs on test001: FSL DTIFIT 22 min, Noddi Amico 36 min, mapping 14 min (rerun), images 18 min, statistics 5 min.
