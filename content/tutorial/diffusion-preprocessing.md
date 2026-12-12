@@ -347,29 +347,22 @@ You don't need to wait for it to finish: the next two steps add the other Apps t
     A bad result shows the brain still stretched or squashed at the front (wrong **acqd**), sudden jumps between
     neighbouring slices (motion not corrected), or the diffusion data shifted against the T1 (failed alignment).
 
-!!! note "Figure coming: noise (denoising)"
-    Before/after: the same b=1000 slice of one subject, raw and after MP-PCA denoising, in the same display range.
-    The grain in the raw image should be gone while edges and white matter contrast remain.
+!!! see "Each correction on its own"
+    The App runs all the corrections in one go, so its output only shows their sum. To see what each one does, we ran
+    the same steps one at a time on test001 (MRtrix3, FSL and ANTs, the tools inside the App) and kept every
+    intermediate. Each figure shows the same slice before and after one step, in the same display range.
 
-!!! note "Figure coming: Gibbs ringing"
-    Before/after: a slice through the edge of the brain and the ventricles, raw and after Gibbs ringing removal. The
-    faint ripples running parallel to the brain–fluid borders should be gone.
+    ![Thermal noise: a b=2500 slice of test001 (Tutorial project) before and after MP-PCA denoising, same window. The grain is gone and the white matter keeps its contrast; what was removed (right) is structureless noise](/tutorials/diffusion-preprocessing/compare-noise.webp)
 
-!!! note "Figure coming: susceptibility distortion"
-    Before/after: the raw PA and AP b=0 images (stretched and squashed in opposite directions at the frontal lobes
-    and temporal poles) and the same slice after topup, where the two agree and the anatomy has its true shape.
+    ![Gibbs ringing: the ventricles in test001's b=0 (Tutorial project) before and after ringing removal, same window. On this scan the ringing is faint; the difference map shows the ripples that were removed at the brain–fluid borders](/tutorials/diffusion-preprocessing/compare-gibbs.webp)
 
-!!! note "Figure coming: eddy currents and motion"
-    Before/after: diffusion-weighted volumes that are sheared or shifted against each other in the raw scan, and the
-    same volumes lined up after eddy, including a slice eddy replaced because of signal dropout.
+    ![Susceptibility distortion: test001's b=0 (Tutorial project) with PA and with AP phase encoding, and after topup, with the T1's brain edge in yellow. The PA scan piles signal into a bright rim at the front, the AP scan stretches the frontal lobes; after topup the brain fills the T1's outline](/tutorials/diffusion-preprocessing/compare-susceptibility.webp)
 
-!!! note "Figure coming: bias field"
-    Before/after: the same b=0 slice before and after ANTs N4, showing the brighter rim near the coils evened out
-    across the brain.
+    ![Eddy currents and motion: one b=1000 volume of test001 (Tutorial project) before and after eddy. Two slices of this volume lost signal (arrows); eddy flagged them as outliers and replaced them, which the change map shows as two lines. test001 kept still, so the shifts eddy corrected elsewhere are under a voxel](/tutorials/diffusion-preprocessing/compare-eddy.webp)
 
-!!! note "Figure coming: alignment to the T1"
-    Before/after: the diffusion b=0 outlined on the aligned T1, before alignment (offset and tilted) and after (the
-    boundaries of ventricles and cortex match).
+    ![Bias field: test001's mean b=0 (Tutorial project) before and after N4, same window. Before, the white matter is brighter at the back and left, near the coils; after, it is even. Right: the smooth field N4 divided out](/tutorials/diffusion-preprocessing/compare-bias.webp)
+
+    ![Alignment to the T1: test001's T1 (Tutorial project) with the fluid of the preprocessed b=0 outlined in cyan. Placed by the scanner header alone, the diffusion data are offset and tilted and its ventricles miss this slice; after rigid alignment they sit on the T1's ventricles](/tutorials/diffusion-preprocessing/compare-t1-alignment.webp)
 
 !!! check "The App aligned the data to the T1, yet it opens on the same voxels as the raw scan. Where did the alignment go?"
     Into the image header: the App computed the rigid transform to the AC–PC aligned T1 (**acpc** on) and stored it in
