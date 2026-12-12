@@ -1,19 +1,22 @@
 ---
 title: Population receptive field (pRF) mapping
-summary: Learn what a population receptive field is and how visual field maps are measured, then predict one person's polar angle, eccentricity and visual areas V1–V3 from the shape of their cortex, and read the maps on the cortical surface.
-time: about 75 minutes (about 10 of them waiting for the App)
+summary: Learn what a population receptive field is and how visual field maps are measured, then predict one person's polar angle, eccentricity and visual areas V1–V3 from the shape of their cortex, read the maps on the cortical surface, and compare them with a measured pRF fit and its variance explained.
+time: about 75 minutes (about 10 of them waiting for the App); the optional measured fit in Step 7 runs for about a day
 level: Intermediate
 captured: 2026-12-08
 before:
 - The Introduction to brainlife.io tutorial (projects, copying data, running an App)
 - Helpful, not required: the Anatomy tutorial, which makes the kind of FreeSurfer reconstruction this one starts from
 - A brainlife.io account
+- For Steps 6 and 7: the public [pRF mapping example data](https://connects.brainlife.io/projects/6b1d5a0242aac8c923ab2234) project (one subject of OpenNeuro ds004698)
 goals:
 - Explain what a population receptive field is and what its position (polar angle, eccentricity) and size mean
 - Describe how a pRF experiment and model fit measure those, and what variance explained tells you
 - Predict a person's retinotopic maps and visual areas from their FreeSurfer reconstruction with the Benson14 App
 - Read polar angle and eccentricity maps on the cortical surface and find the borders of V1, V2 and V3
 - Tell predicted maps from measured ones, and know what data a measured pRF map needs
+- Read a measured pRF fit and use its variance explained to decide where to trust it
+- Optionally, run a measured pRF fit yourself with the pRFLife with mrTools App
 ---
 # Population receptive field (pRF) mapping
 
@@ -39,7 +42,9 @@ To measure them, a participant lies in the scanner looking at a central dot whil
 the screen: bars sweeping in several directions, rotating wedges, expanding rings. For any candidate pRF, the model
 predicts when the voxel should respond: whenever the stimulus overlaps the Gaussian, delayed and smoothed by the
 haemodynamic response. The fit tries many positions and sizes and keeps the one whose prediction best matches the
-voxel's measured signal. The **variance explained** (R²) says how well that best prediction matches: high in V1–V3
+voxel's measured signal. For this the model must know what was on the screen at the moment each fMRI volume
+was taken, so the stimulus is stored as a black-and-white **aperture** image (where the pattern was) with exactly one
+frame per volume. The **variance explained** (R²) says how well that best prediction matches: high in V1–V3
 where the model holds, near zero outside visual cortex or where the data are noisy.
 
 ![The pRF model: a bar stimulus, one voxel's Gaussian pRF and the predicted and measured BOLD time series](/tutorials/prf/prf-model.svg)
@@ -303,38 +308,85 @@ hemisphere of the practice subject, in brainlife.io's PRF viewer.
     reorganised map). Measured maps answer those questions, and come with a variance explained that tells you
     where to trust them[^benson2018].
 
-1. Look at the figure below: measured maps of one person from an open retinotopy dataset (CHN Retinotopic Mapping,
-   OpenNeuro ds004698[^chang2023]), fitted with a pRF model on a log-scaled bar stimulus, shown on the inside face of
-   their left hemisphere. Black lines are the V1, V2 and V3 borders that come with the dataset.
-2. Compare it with your predicted maps.
+    The public **pRF mapping example data** project holds one person from an open retinotopy dataset (CHN
+    Retinotopic Mapping, OpenNeuro ds004698[^chang2023]): their T1, twelve fMRI runs while they watched moving bars,
+    the bar stimulus as apertures, the authors' FreeSurfer reconstruction, and a finished pRF fit made on
+    brainlife.io with the **pRFLife with mrTools** App.
+
+1. Open the [pRF mapping example data](https://connects.brainlife.io/projects/6b1d5a0242aac8c923ab2234) project
+   and go to **2. Data**. Subject **01** has `anat/t1w`, twelve `func/task` runs, six `stimulus` datasets, a
+   `freesurfer` and the fit's output, `prf`.
+2. On the `prf` row, select the **Visualize** (eye) icon and choose **PRF**, as in Step 4.
+3. Set the controls as in Step 4, then turn on **threshold_r2** so only vertices the model fits well are coloured.
+4. Look at **overlay** *r2\*polar_angle*, *r2\*eccentricity* and *r2* on the inside face of the left hemisphere, and
+   compare each with your predicted map.
+
+!!! note "Figure coming: the measured fit in the PRF viewer"
+    Polar angle, eccentricity and variance explained of the measured fit, inside face of the left hemisphere, in the
+    same viewer settings as Step 4. Added when the fit on the example project finishes.
 
 !!! see
     ![Measured pRF maps from OpenNeuro ds004698, subject 01, left hemisphere: polar angle, eccentricity and variance explained](/tutorials/prf/measured-maps.webp)
 
-    The same layout as the prediction: upper field (red) below the calcarine, lower field (blue) above it,
-    eccentricity rising from the pole forward. Unlike the prediction, the measured maps are patchy, they cover only
-    the part of the field the stimulus covered, and they come with **variance explained**: up to 0.7 in V1–V3, falling off
-    in higher areas and outside visual cortex. Only voxels above a threshold (here 0.15) are coloured in the first
-    two panels. (This figure uses its own colours: for polar angle, red upper, green horizontal, blue lower.)
+    The same layout as the prediction: upper field below the calcarine, lower field above it, eccentricity rising
+    from the pole forward. Unlike the prediction, the measured maps are patchy, they cover only the part of the field
+    the stimulus covered (here up to 8° from the centre), and **r2** is now a real variance explained: high in
+    V1–V3, falling off in higher areas and outside visual cortex. (The figure above is the dataset authors' own fit,
+    drawn with its own colours: for polar angle, red upper, green horizontal, blue lower.)
 
 !!! check "A voxel in V3 has a variance explained of 0.05. Should you trust its eccentricity?"
     No. The model's best prediction explains only 5 % of that voxel's signal, so its fitted position is mostly
     noise. Analyses keep voxels above a threshold, typically 0.1–0.2, or combine the measured maps with an
     anatomical prior such as Benson14 to fill in and regularise them[^benson2018].
 
-!!! note "Running a measured pRF fit on brainlife.io"
-    A measured fit needs, for one subject: the retinotopy fMRI runs (`neuro/func/task`), a `neuro/stimulus`
-    dataset with the stimulus aperture at every volume, and the subject's FreeSurfer reconstruction. The App on
-    brainlife.io's public computers for this is **pRFLife with mrTools**; it takes hours per subject. The
-    practice projects hold no retinotopy scans, so this tutorial does not run it. Open retinotopy datasets with
-    the stimulus files exist on OpenNeuro (for example ds004698, used above); bringing one into brainlife.io is
-    covered by the [ezBIDS tutorial](/docs/tutorial/ezBIDS).
+!!! check "Where does the measured map stop, and why there?"
+    At the edge of the stimulus. A voxel whose receptive field lies outside the 8° the bars covered was never
+    driven by them, so its fit explains little and it is not coloured above the threshold. The prediction has no
+    such limit, because it measures nothing.
+
+## Step 7: Optional: run the measured fit yourself {time=15 min + about a day}
+
+!!! why
+    Running the fit shows what a measured pRF map needs, and it is the same recipe for your own retinotopy data:
+    the fMRI runs (`neuro/func/task`), one `neuro/stimulus` dataset per run with the aperture at every volume, and
+    the subject's FreeSurfer reconstruction. The App fits the pRF model to every voxel of occipital cortex, which
+    takes hours to a day.
+
+    In ds004698 the screen changed once per second but a volume was taken every 1.2 s, so the example project's
+    stimuli were made from the authors' own apertures by averaging the frames that fall inside each volume. That
+    gives 305 frames for 305 volumes, the match the App requires.
+
+1. Make a project (or use this tutorial's) and copy from the example project, for subject **01**: the three
+   `func/task` runs tagged *fixedbar* from session 1, the three `stimulus` datasets for the same runs, and the
+   `freesurfer`.
+2. Tick them and select **Stage to process**, into a new process *measured pRF*.
+3. **Add App**, search for *pRFLife* and choose **pRFLife with mrTools**.
+4. **Configure App Settings**: the TR is 1.2 s and the stimulus covers 16° × 16°; use an occipital mask, keep motion
+   and slice-timing correction on, global signal regression off, and the full fit (not the quick fit).
+5. **Select Inputs**: give the three runs and the three stimuli **in the same order** (run 1 with stimulus 1, and so
+   on), and the FreeSurfer.
+6. **Configure Outputs**: tick **Archive Output**, then select **Add App**.
+
+!!! note "Figure coming: the pRFLife settings and inputs"
+    The App's settings and input pages filled in as above. Added when the example fit finishes.
+
+!!! see
+    **Requested**, then **Running** for about a day. When it finishes, a `prf` dataset in **2. Data** that opens in
+    the PRF viewer like the one in Step 6. This App does not always finish: on brainlife.io about one run in three
+    has succeeded, so check the logs if it stops.
+
+!!! failed
+    - **Failed early, with a message about lengths or sizes.** A run and its stimulus don't match: they are in a
+      different order, or a stimulus has a different number of frames than its run has volumes.
+    - **Requested for more than an hour.** The public computers are busy; it starts when one is free.
+    - **Failed after hours.** Open **Run config and logs** → **Logs** and read the last lines, then try again; the
+      fit is long and can be stopped by the computer it runs on.
 
 ## What you did, and where to go next
 
 You copied a cortical reconstruction, predicted its polar angle, eccentricity, pRF size and visual areas with the
-Benson14 template, read the maps in the PRF viewer, and compared them with a measured pRF map and its variance
-explained. The `prf` and `parcellation/volume` datasets you made are inputs to many visual-system Apps: regions of
+Benson14 template, read the maps in the PRF viewer, and compared them with a measured pRF fit and its variance
+explained in the public example project (and, if you did Step 7, ran that fit yourself). The `prf` and `parcellation/volume` datasets you made are inputs to many visual-system Apps: regions of
 interest binned by eccentricity, tracking the optic radiation, or summarising tissue measures per visual area.
 
 - [Cortex tissue mapping](/docs/tutorial/cortex-tissue-mapping): sample diffusion and anatomical measures in the

@@ -13,7 +13,7 @@ const steps = () => html.split(/(?=<h2[^>]*data-step=)/).slice(1).map((s) => s.s
 
 test('every step has why, see and at least one way to check or recover', { skip }, () => {
     const all = steps();
-    assert.equal(all.length, 6);
+    assert.equal(all.length, 7);
     for (const [n, step] of all.entries()) {
         assert.match(step, /data-block="why"/, `step ${n + 1} why`);
         assert.match(step, /data-block="see"/, `step ${n + 1} see`);
