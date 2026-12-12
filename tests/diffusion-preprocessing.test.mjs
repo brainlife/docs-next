@@ -23,13 +23,20 @@ test('every step has why, see and at least one way to check or recover', { skip 
 
 test('every image and clip exists and is within budget', { skip }, () => {
     const media = [...html.matchAll(/(?:src|poster)="(\/tutorials\/diffusion-preprocessing\/[^"]+)"/g)].map((m) => m[1]);
-    assert.ok(media.length >= 20, `only ${media.length} media references`);
+    assert.ok(media.length >= 33, `only ${media.length} media references`);
     for (const ref of new Set(media)) {
         const file = `public${ref}`;
         assert.ok(existsSync(file), `missing ${file}`);
         const limit = ref.endsWith('.mp4') ? 5 * 1024 * 1024 : 400 * 1024;
         assert.ok(statSync(file).size <= limit, `${file} over budget`);
     }
+});
+
+test('each correction has its before/after figure, and no figure is still to come', { skip }, () => {
+    for (const name of ['noise', 'gibbs', 'susceptibility', 'eddy', 'bias', 't1-alignment']) {
+        assert.match(html, new RegExp(`src="/tutorials/diffusion-preprocessing/compare-${name}\\.webp"`), name);
+    }
+    assert.doesNotMatch(html, /Figure coming/);
 });
 
 test('no old screenshots and no links to the old interface', { skip }, () => {
