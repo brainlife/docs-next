@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import DocLayout from '@/components/DocLayout';
 import { TocHeading } from '@/components/TableOfContents';
-import { getAssetPath } from '@/lib/basePath';
+import { getAppPath, getAssetPath } from '@/lib/basePath';
 
 interface EzBidsGuideProps {
     markdownHtml: string;
@@ -67,7 +67,7 @@ export default function EzBidsGuide({
                     </Link>
                     <ChevronRight size={13} className="text-gray-500" />
                     <Link
-                        href="/docs/user/started"
+                        href={getAppPath('/docs/user/started')}
                         className="hover:text-gray-900 dark:hover:text-gray-200 transition-colors"
                     >
                         Using brainlife
@@ -93,7 +93,7 @@ export default function EzBidsGuide({
                     Convert neuroscience data (neurophysiology, neuroimaging and microscopy) to
                     BIDS with ezBIDS on brainlife.io: MRI, PET and MEG on the web; EEG, iEEG,
                     NIRS, EMG and microscopy on your own computer with{' '}
-                    <Link href="/docs/using_aimport" className="text-bl-accent hover:underline">
+                    <Link href={getAppPath('/docs/using_aimport')} className="text-bl-accent hover:underline">
                         aimport
                     </Link>
                     .

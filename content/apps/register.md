@@ -46,6 +46,8 @@ brainlife.io records the branch used for each job, so people can reproduce an ou
 * **Mark as removed**: hide the App from listings.
 * **Delete app**: delete the App. This cannot be undone.
 
+<a id="input-datasets"></a>
+
 ## Inputs
 
 The **Inputs** tab ("Input datasets, datatypes, file mappings, and optional filters.") lists the input data your App expects. Select **Add Input** to add one.
@@ -101,6 +103,8 @@ Your App reads `config.json` and uses the value of `dwi` as the path to the inpu
 !!! note
     If an input has more than one file mapping, the order of the datasets in each array is the same across all mappings.
 
+<a id="output-datasets"></a>
+
 ## Outputs
 
 The **Outputs** tab ("Output directories, datatypes, tags, and archive settings.") lists the datasets your App produces. Select **Add Output** to add one. You choose the datatype (discuss new datatypes in the #datatype Slack channel), and your App must write the files with the names and structure that the datatype defines.
@@ -121,6 +125,8 @@ For each output, set:
 Your App may produce output that no other App is meant to use, at least at first. Use the `raw` datatype to output and archive such data. Avoid `raw` as an input datatype: if you need another App's `raw` output as your input, the other developer and you should define a new datatype so that both Apps can work together through it.
 
 Ask in the #datatype channel on brainlife.slack.com to register a new datatype, or to find other developers interested in it.
+
+<a id="configuration-parameters"></a>
 
 ## Configurations
 

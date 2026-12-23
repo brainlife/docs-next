@@ -11,6 +11,14 @@ export const BASE_PATH =
         ? '/docs-next'
         : '';
 
+// Next adds basePath itself to Link and router URLs. Only the production
+// mount already supplies the docs segment used in our content and search index.
+export const DOCS_AT_BASE = BASE_PATH === '/docs';
+
+export function getAppPath(href: string): string {
+    return DOCS_AT_BASE && href.startsWith('/docs/') ? href.slice('/docs'.length) : href;
+}
+
 /**
  * Prepends the deployment base path to a root-relative asset path.
  * Example: getAssetPath('/img/ezbids/Levitas_etal.png') -> '/docs-next/img/ezbids/Levitas_etal.png'
@@ -26,7 +34,7 @@ export function getAssetPath(path: string | undefined | null): string {
         return path;
     }
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    if (BASE_PATH && cleanPath.startsWith(BASE_PATH)) {
+    if (BASE_PATH && (cleanPath === BASE_PATH || cleanPath.startsWith(BASE_PATH + '/'))) {
         return cleanPath;
     }
     return `${BASE_PATH}${cleanPath}`;

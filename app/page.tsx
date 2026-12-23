@@ -28,7 +28,7 @@ import {
 import DocLayout from '@/components/DocLayout';
 import { TocHeading } from '@/components/TableOfContents';
 import { getGithubEditUrl, SLACK_URL } from '@/lib/docsNavigation';
-import { getAssetPath } from '@/lib/basePath';
+import { getAppPath, getAssetPath } from '@/lib/basePath';
 
 const HOME_HEADINGS: TocHeading[] = [
     { id: 'what-is-brainlife', text: 'What is brainlife.io?', level: 1 },
@@ -135,7 +135,7 @@ export default function HomePage() {
 
                     {/* Projects Card */}
                     <Link
-                        href="/docs/user/project"
+                        href={getAppPath('/docs/user/project')}
                         className="bg-bl-surface border border-bl-line hover:border-bl-accent rounded-xl p-3.5 transition-all hover:shadow-sm group flex items-center justify-between"
                     >
                         <div className="space-y-1 min-w-0">
@@ -150,7 +150,7 @@ export default function HomePage() {
 
                     {/* Datasets Card */}
                     <Link
-                        href="/docs/user/datasets"
+                        href={getAppPath('/docs/user/datasets')}
                         className="bg-bl-surface border border-bl-line hover:border-bl-accent rounded-xl p-3.5 transition-all hover:shadow-sm group flex items-center justify-between"
                     >
                         <div className="space-y-1 min-w-0">
@@ -165,7 +165,7 @@ export default function HomePage() {
 
                     {/* Pipelines Card */}
                     <Link
-                        href="/docs/user/pipeline"
+                        href={getAppPath('/docs/user/pipeline')}
                         className="bg-bl-surface border border-bl-line hover:border-bl-accent rounded-xl p-3.5 transition-all hover:shadow-sm group flex items-center justify-between"
                     >
                         <div className="space-y-1 min-w-0">
@@ -180,7 +180,7 @@ export default function HomePage() {
 
                     {/* Publications Card */}
                     <Link
-                        href="/docs/user/publication"
+                        href={getAppPath('/docs/user/publication')}
                         className="bg-bl-surface border border-bl-line hover:border-bl-accent rounded-xl p-3.5 transition-all hover:shadow-sm group flex items-center justify-between"
                     >
                         <div className="space-y-1 min-w-0">
@@ -200,7 +200,7 @@ export default function HomePage() {
                     <p className="m-0 leading-normal">
                         If you have any questions, do not forget to reach out to us on the{' '}
                         <Link
-                            href="/docs/contact"
+                            href={getAppPath('/docs/contact')}
                             className="text-bl-accent hover:underline font-semibold inline-flex items-center gap-1"
                         >
                             brainlife.io slack channel! <ExternalLink size={12} />
@@ -440,7 +440,7 @@ export default function HomePage() {
                         </p>
                     </div>
                     <Link
-                        href="/docs/user/started"
+                        href={getAppPath('/docs/user/started')}
                         className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-brand-lightblue hover:bg-brand-lightblue/90 text-[#0b1a24] font-normal text-sm transition-all flex-shrink-0"
                     >
                         <span>Get started here!</span>
@@ -469,7 +469,7 @@ export default function HomePage() {
 
                     {/* Next Card */}
                     <Link
-                        href="/docs/apps/introduction"
+                        href={getAppPath('/docs/apps/introduction')}
                         className="bg-bl-surface border border-bl-line hover:border-bl-accent rounded-xl p-4 transition-all hover:shadow-sm group block text-right"
                     >
                         <span className="font-mono text-[11px] text-bl-muted uppercase tracking-[0.14em] block">

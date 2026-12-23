@@ -164,6 +164,8 @@ You can look at images, segmentations and tractography in your browser without d
 
 <a id="data-processing"></a>
 
+<a id="apps"></a>
+
 ## Run Apps on your data
 
 You run Apps in two ways: a **process**, where you choose the data and Apps by hand, and a **pipeline**, where automations run an App for every subject and session.

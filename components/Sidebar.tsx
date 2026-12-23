@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { getAppPath } from '@/lib/basePath';
 import { usePathname } from 'next/navigation';
 import {
     ChevronRight,
@@ -116,7 +117,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         if (!href) return false;
         if (href === '/' && pathname === '/') return true;
         if (href !== '/') {
-            const cleanHref = href.replace(/\/$/, '');
+            const cleanHref = getAppPath(href).replace(/\/$/, '');
             const cleanPath = pathname.replace(/\/$/, '');
             if (cleanPath === cleanHref || cleanPath.startsWith(`${cleanHref}/`)) return true;
         }
@@ -208,7 +209,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                                 return (
                                     <Link
                                         key={child.title}
-                                        href={child.href || '#'}
+                                        href={getAppPath(child.href || '#')}
                                         onClick={onClose}
                                         className={`block px-2.5 py-1.5 text-xs rounded-md transition-colors ${
                                             childActive
@@ -230,7 +231,7 @@ export default function Sidebar({ isOpen = false, onClose }: SidebarProps) {
         return (
             <Link
                 key={item.title}
-                href={item.href || '#'}
+                href={getAppPath(item.href || '#')}
                 onClick={onClose}
                 className={`flex items-center justify-between px-3 py-2 text-sm rounded-md transition-all mb-0.5 ${
                     active

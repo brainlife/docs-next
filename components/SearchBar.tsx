@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Search, X, FileText, ArrowRight } from 'lucide-react';
-import { getAssetPath } from '@/lib/basePath';
+import { getAppPath, getAssetPath } from '@/lib/basePath';
 
 export interface SearchDoc {
     id: string;
@@ -182,7 +182,7 @@ export default function SearchBar({ className = '', isMobileOpen = false, onClos
         setIsOpen(false);
         setQuery('');
         onCloseMobile?.();
-        router.push(result.url);
+        router.push(getAppPath(result.url));
     };
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {

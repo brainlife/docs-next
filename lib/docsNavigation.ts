@@ -20,8 +20,8 @@ export const DOCS_SECTIONS: NavSection[] = [
                 href: '/',
                 icon: 'Home',
                 children: [
-                    { title: 'What is Brainlife?', href: '/#what-is-brainlife' },
-                    { title: 'Key Features', href: '/#key-features' },
+                    { title: 'What is Brainlife?', href: '#what-is-brainlife' },
+                    { title: 'Key Features', href: '#apps' },
                 ],
             },
             {

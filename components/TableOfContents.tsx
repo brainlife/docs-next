@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { getAppPath } from '@/lib/basePath';
 import {
     AlignLeft,
     CheckSquare,
@@ -110,7 +111,7 @@ export default function TableOfContents({ headings = [], githubEditUrl }: TableO
                 <ul className="space-y-2 text-xs">
                     <li>
                         <Link
-                            href="/docs/user/started"
+                            href={getAppPath('/docs/user/started')}
                             className="flex items-center gap-2 text-bl-muted hover:text-bl-ink transition-colors"
                         >
                             <CheckSquare size={14} className="text-bl-accent" />
@@ -119,7 +120,7 @@ export default function TableOfContents({ headings = [], githubEditUrl }: TableO
                     </li>
                     <li>
                         <Link
-                            href="/docs/user/started"
+                            href={getAppPath('/docs/user/started')}
                             className="flex items-center gap-2 text-bl-muted hover:text-bl-ink transition-colors"
                         >
                             <BookOpen size={14} className="text-bl-accent" />
@@ -128,7 +129,7 @@ export default function TableOfContents({ headings = [], githubEditUrl }: TableO
                     </li>
                     <li>
                         <Link
-                            href="/docs/apps/introduction"
+                            href={getAppPath('/docs/apps/introduction')}
                             className="flex items-center gap-2 text-bl-muted hover:text-bl-ink transition-colors"
                         >
                             <Code2 size={14} className="text-bl-accent" />
@@ -137,7 +138,7 @@ export default function TableOfContents({ headings = [], githubEditUrl }: TableO
                     </li>
                     <li>
                         <Link
-                            href="/docs/resources/register"
+                            href={getAppPath('/docs/resources/register')}
                             className="flex items-center gap-2 text-bl-muted hover:text-bl-ink transition-colors"
                         >
                             <Cpu size={14} className="text-bl-accent" />
