@@ -10,7 +10,7 @@ import TutorialHeader from '@/components/TutorialHeader';
 import TutorialProgress from '@/components/TutorialProgress';
 import { processMarkdown } from '@/lib/markdown';
 import { getGithubEditUrl } from '@/lib/docsNavigation';
-import { getAssetPath } from '@/lib/basePath';
+import { DOCS_AT_BASE, getAssetPath } from '@/lib/basePath';
 
 interface PageProps {
     params: Promise<{
@@ -18,8 +18,9 @@ interface PageProps {
     }>;
 }
 
-function resolveDocFile(slug: string[]): { filePath: string; relativePath: string } | null {
-    const slugPath = slug.join('/');
+function resolveDocFile(slug: string[]) {
+    if (!DOCS_AT_BASE && slug[0] !== 'docs') return null;
+    const slugPath = (DOCS_AT_BASE ? slug : slug.slice(1)).join('/');
     const contentDir = path.join(process.cwd(), 'content');
 
     const candidates = [
@@ -29,7 +30,7 @@ function resolveDocFile(slug: string[]): { filePath: string; relativePath: strin
 
     for (const candidate of candidates) {
         if (fs.existsSync(/*turbopackIgnore: true*/ candidate.file)) {
-            return { filePath: candidate.file, relativePath: candidate.rel };
+            return { filePath: candidate.file, relativePath: candidate.rel, slugPath };
         }
     }
 
@@ -78,11 +79,10 @@ export async function generateStaticParams() {
                     // Root index.md is handled by app/page.tsx
                     continue;
                 }
-                if (nameWithoutExt === 'index') {
-                    params.push({ slug: [...base] });
-                } else {
-                    params.push({ slug: [...base, nameWithoutExt] });
-                }
+                const slug = nameWithoutExt === 'index' ? base : [...base, nameWithoutExt];
+                // The dedicated guide already owns /using_ezBIDS.
+                if (DOCS_AT_BASE && slug.join('/') === 'using_ezBIDS') continue;
+                params.push({ slug: DOCS_AT_BASE ? slug : ['docs', ...slug] });
             }
         }
     }
@@ -152,7 +152,7 @@ export default async function DocPage({ params }: PageProps) {
                     <>
                         <div className="prose-docs" dangerouslySetInnerHTML={{ __html: titleHtml }} />
                         <TutorialHeader meta={tutorial} />
-                        <TutorialProgress slug={slug.join('/')} />
+                        <TutorialProgress slug={doc.slugPath} />
                         <div className="prose-docs" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
                     </>
                 ) : (

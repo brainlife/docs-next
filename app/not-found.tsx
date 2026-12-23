@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { getAppPath } from '@/lib/basePath';
 import Header from '@/components/Header';
 import { motion } from 'framer-motion';
 import {
@@ -153,7 +154,7 @@ export default function NotFound() {
                             </a>
 
                             <Link
-                                href="/docs/tutorial/introduction-to-brainlife/"
+                                href={getAppPath('/docs/tutorial/introduction-to-brainlife/')}
                                 className="inline-flex items-center gap-2 px-6 py-3 h-12 rounded-lg bg-white/5 hover:bg-white/10 text-white text-sm font-bold tracking-wide uppercase border border-white/20 hover:border-white/40 hover:-translate-y-0.5 active:scale-[0.98] transition-all"
                             >
                                 <BookOpen size={16} />
@@ -188,7 +189,7 @@ export default function NotFound() {
                                 return (
                                     <Component
                                         key={link.title}
-                                        href={link.href}
+                                        href={getAppPath(link.href)}
                                         {...extraProps}
                                         className="group p-5 rounded-xl bg-slate-900/60 hover:bg-[#15203a]/85 border border-white/10 hover:border-[#5cc5d8]/40 backdrop-blur-md shadow-lg transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/40 flex flex-col justify-between"
                                     >
